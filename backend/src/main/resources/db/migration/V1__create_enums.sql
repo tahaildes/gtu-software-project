@@ -1,0 +1,45 @@
+-- ============================================
+-- ENUM TİPLERİ
+-- ============================================
+
+CREATE TYPE user_role AS ENUM ('USER', 'ADMIN');
+CREATE TYPE product_status AS ENUM ('ACTIVE', 'SOLD', 'PASSIVE', 'DELETED');
+CREATE TYPE product_condition AS ENUM ('NEW', 'LIKE_NEW', 'GOOD', 'USED', 'WORN');
+CREATE TYPE application_status AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED');
+CREATE TYPE auction_status AS ENUM ('ACTIVE', 'ENDED', 'CANCELLED');
+CREATE TYPE notification_type AS ENUM (
+    'FAVORITE_PRICE_DROP',
+    'AUCTION_OUTBID',
+    'AUCTION_WON',
+    'AUCTION_LOST',
+    'AUCTION_ENDING_SOON',
+    'FREE_PRODUCT_ACCEPTED',
+    'FREE_PRODUCT_REJECTED',
+    'FREE_PRODUCT_NEW_APPLICATION',
+    'PRODUCT_PUBLISHED',
+    'PRODUCT_SOLD',
+    'DONATION_POINT_UPDATED',
+    'SYSTEM'
+);
+CREATE TYPE report_reason AS ENUM (
+    'MISLEADING_INFO',
+    'INAPPROPRIATE_CONTENT',
+    'SPAM',
+    'FRAUD',
+    'OTHER'
+);
+CREATE TYPE donation_point_action AS ENUM (
+    'REGISTRATION',
+    'EMAIL_VERIFIED',
+    'PROFILE_COMPLETED',
+    'FREE_PRODUCT_GIVEN',
+    'FIRST_FREE_PRODUCT_BONUS',
+    'PRODUCT_SOLD',
+    'FREE_PRODUCT_DELIVERED',
+    'MONTHLY_ACTIVE',
+    'FREE_PRODUCT_PROMISE_BROKEN',
+    'FREE_PRODUCT_CANCELLED',
+    'FAKE_LISTING',
+    'SPAM_CONTENT',
+    'DELIVERY_DELAY'
+);
