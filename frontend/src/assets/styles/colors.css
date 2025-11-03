@@ -1,0 +1,33 @@
+/* src/assets/styles/colors.css */
+.color1 {
+  color: #558f9e;
+}
+.color2 {
+  color: #469088;
+}
+.color3 {
+  color: #b2c89d;
+}
+.color4 {
+  color: #e0e1c6;
+}
+.color5 {
+  color: #f9f9f9;
+}
+
+/* Eğer arka plan olarak kullanmak istersen */
+.bg-color1 {
+  background-color: #558f9e;
+}
+.bg-color2 {
+  background-color: #469088;
+}
+.bg-color3 {
+  background-color: #b2c89d;
+}
+.bg-color4 {
+  background-color: #e0e1c6;
+}
+.bg-color5 {
+  background-color: #f9f9f9;
+}

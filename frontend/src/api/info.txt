@@ -1,0 +1,1 @@
+# Backend ile iletişim için fetch/axios fonksiyonları
