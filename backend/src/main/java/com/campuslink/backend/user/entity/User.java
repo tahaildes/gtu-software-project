@@ -76,4 +76,8 @@ public class User {
 
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
+
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
 }
