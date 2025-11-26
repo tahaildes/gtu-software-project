@@ -39,7 +39,7 @@ public class SecurityConfig {
                 new JwtAuthenticationFilter(jwtTokenProvider, userRepository);
 
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // ➤ Swagger tamamen açık
