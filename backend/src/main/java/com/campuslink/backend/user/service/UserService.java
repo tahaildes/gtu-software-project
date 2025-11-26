@@ -13,8 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserCreateService userCreateService;
+    private final VerificationService verificationService; // ekle
 
     public RestResponse<Void> create(UserCreateRequestDTO dto) {
         return userCreateService.createUser(dto);
+    }
+
+    public void sendCode(String email) {
+        verificationService.generateAndSendCode(email);
     }
 }

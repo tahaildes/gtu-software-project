@@ -26,10 +26,26 @@ spring:
     clean-disabled: true
     baseline-version: 0
 
+  mail:
+    host: ${SPRING_MAIL_HOST:smtp.gmail.com} # default smtp.gmail.com, istersen değiştir
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:linkcampus65@gmail.com}
+    password: ${SPRING_MAIL_PASSWORD:dgjpdsthpuvlqxdf}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+        # optional: SSL trust
+        ssl:
+          trust: ${SPRING_MAIL_SSL_TRUST:smtp.gmail.com}
+
 server:
   port: 8080
 
 logging:
   level:
+    root: INFO
     org.flywaydb: INFO
     org.hibernate.SQL: DEBUG
