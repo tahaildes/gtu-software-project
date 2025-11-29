@@ -75,6 +75,9 @@ public class SecurityConfig {
                         // Public endpointler
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/create").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/users/send-verification-code").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/users/forgot/send-code").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/users/forgot/reset").permitAll()
                         // Geri kalan her şey JWT ister
                         .anyRequest().authenticated()
                 )
