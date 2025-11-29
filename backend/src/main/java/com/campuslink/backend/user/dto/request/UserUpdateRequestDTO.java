@@ -19,7 +19,7 @@ public record UserUpdateRequestDTO(
         String department,
         @Size(max = 50, message = "Sınıf bilgisi 50 karakterden uzun olamaz.")
         String classLevel,
-        @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Geçerli bir telefon numarası giriniz.")
+        @Pattern(regexp = "^\\+?\\d{10,15}$", message = "Geçerli bir telefon numarası giriniz.")
         String phoneNumber,
         @Size(max = 500, message = "Profil fotoğrafı URL’si 500 karakterden uzun olamaz.")
         String profilePhotoUrl,
