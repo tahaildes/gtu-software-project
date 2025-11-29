@@ -1,6 +1,5 @@
 package com.campuslink.backend.product.controller;
 
-import com.campuslink.backend.common.category.entity.Category;
 import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
 import com.campuslink.backend.product.service.ProductService;
 import com.campuslink.backend.utils.response.RestResponse;
@@ -23,7 +22,7 @@ public class ProductController {
 
     @Operation(summary = "Yeni Ürün Oluştur", description = "Ürün bilgileri ile yeni ürün oluşturur.")
     @PostMapping("/create")
-    public RestResponse<Void> createProducts(@Valid @RequestBody ProductCreateRequestDTO dto, final Category category) {
-        return productService.create(dto, category);
+    public RestResponse<Void> createProducts(@Valid @RequestBody ProductCreateRequestDTO dto) {
+        return productService.create(dto);
     }
 }

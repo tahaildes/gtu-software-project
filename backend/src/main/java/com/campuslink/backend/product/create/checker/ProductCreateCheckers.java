@@ -6,52 +6,69 @@ import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.Objects;
-
 @RequiredArgsConstructor
 @Component
 public class ProductCreateCheckers {
 
+    public void check(final ProductCreateRequestDTO dto, final Category category) {
 
-    public void checkProductCreateRequest(final ProductCreateRequestDTO dto, final Category category) {
+        checkUniversalRules(dto);
+        checkBookCategory(dto, category);
+        checkElectronicCategory(dto, category);
+        checkFurnitureCategory(dto, category);
+    }
 
-        if (Objects.equals(category.getName(), "Kitap")) {
-            if (dto.author() == null)
-                throw new BusinessException("Yazar adı boş bırakılamaz.");
-
-            if (dto.isbn() == null)
-                throw new BusinessException("Uluslararası Standart Numarası boş bırakılamaz");
-
-            if (dto.publicationYear() == null)
-                throw new BusinessException("Yayınlanma tarihi boş bırakılamaz");
-        } else if (Objects.equals(category.getName(), "Elektronik")) {
-            if (dto.department() == null)
-                throw new BusinessException("Departman boş bırakılamaz.");
-
-            if (dto.courseCode() == null)
-                throw new BusinessException("Ders kodu boş bırakılamaz.");
-
-            if (dto.semester() == null)
-                throw new BusinessException("Dönem boş bırakılamaz.");
-        } else if (Objects.equals(category.getName(), "Ev Eşyası")) {
-            if (dto.brand() == null)
-                throw new BusinessException("Marka boş bırakılamaz.");
-
-            if (dto.model() == null)
-                throw new BusinessException("Model boş bırakılamaz.");
-
-            if (dto.color() == null)
-                throw new BusinessException("Renk boş bırakılamaz.");
-
-            if (dto.material() == null)
-                throw new BusinessException("Materyal bilgisi boş bırakılamaz.");
-
-            if (dto.dimensions() == null)
-                throw new BusinessException("Boyut bilgisi boş bırakılamaz.");
-
-            if (dto.sizeCategory() == null)
-                throw new BusinessException("Boyut kategorisi boş bırakılamaz.");
+    private void checkUniversalRules(ProductCreateRequestDTO dto) {
+        if (Boolean.TRUE.equals(dto.isFree()) && dto.price().doubleValue() > 0) {
+            throw new BusinessException("For free products, the price must be 0.");
         }
+    }
 
+    private void checkBookCategory(ProductCreateRequestDTO dto, Category category) {
+        if (!"Kitap".equals(category.getName())) return;
+
+        if (dto.author() == null)
+            throw new BusinessException("Author name cannot be empty.");
+
+        if (dto.isbn() == null)
+            throw new BusinessException("International Standard Number cannot be empty.");
+
+        if (dto.publicationYear() == null)
+            throw new BusinessException("Publication year cannot be empty.");
+    }
+
+    private void checkElectronicCategory(ProductCreateRequestDTO dto, Category category) {
+        if (!"Elektronik".equals(category.getName())) return;
+
+        if (dto.department() == null)
+            throw new BusinessException("Department cannot be empty.");
+
+        if (dto.courseCode() == null)
+            throw new BusinessException("Course code cannot be empty.");
+
+        if (dto.semester() == null)
+            throw new BusinessException("Semester cannot be empty.");
+    }
+
+    private void checkFurnitureCategory(ProductCreateRequestDTO dto, Category category) {
+        if (!"Ev Eşyası".equals(category.getName())) return;
+
+        if (dto.brand() == null)
+            throw new BusinessException("Brand cannot be empty.");
+
+        if (dto.model() == null)
+            throw new BusinessException("Model cannot be empty.");
+
+        if (dto.color() == null)
+            throw new BusinessException("Color cannot be empty.");
+
+        if (dto.material() == null)
+            throw new BusinessException("Material cannot be empty.");
+
+        if (dto.dimensions() == null)
+            throw new BusinessException("Dimensions cannot be empty.");
+
+        if (dto.sizeCategory() == null)
+            throw new BusinessException("Size category cannot be empty.");
     }
 }

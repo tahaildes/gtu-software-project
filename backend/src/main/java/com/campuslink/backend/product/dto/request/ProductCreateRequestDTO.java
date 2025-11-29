@@ -1,10 +1,9 @@
 package com.campuslink.backend.product.dto.request;
 
 import com.campuslink.backend.product.enums.ProductCondition;
-import com.campuslink.backend.product.enums.ProductStatus;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -28,7 +27,8 @@ public record ProductCreateRequestDTO(
         @NotBlank(message = "Açıklama boş bırakılamaz!")
         String description,
 
-        @DecimalMin(value = "0.01", message = "Fiyat 0'dan büyük olmak zorunda.", inclusive = false)
+        @NotNull
+        @Positive
         BigDecimal price,
 
         @NotNull(message = "Ürünün ücretli mi ücretsiz mi olacağının seçilmesi zorunludur.")
@@ -37,11 +37,8 @@ public record ProductCreateRequestDTO(
         @NotNull(message = "Pazarlık bilgisi zorunludur.")
         Boolean isNegotiable,
 
-        @NotNull(message = "Ürün şartı seçilmelidir.")
+        @NotNull(message = "Ürünün durumu seçilmelidir.")
         ProductCondition productCondition,
-
-        @NotNull(message = "Ürün durumu seçilmelidir.")
-        ProductStatus productStatus,
 
         @Size(min = 1, max = 5, message = "En az 1, en fazla 5 fotoğraf yüklenebilir.")
         List<String> imageUrls,
