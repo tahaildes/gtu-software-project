@@ -1,15 +1,12 @@
 package com.campuslink.backend.product.create.action;
 
 import com.campuslink.backend.common.category.entity.Category;
-import com.campuslink.backend.common.category.repository.CategoryRepository;
 import com.campuslink.backend.common.subcategory.entity.SubCategory;
-import com.campuslink.backend.common.subcategory.repository.SubCategoryRepository;
 import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
 import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.product.enums.ProductStatus;
 import com.campuslink.backend.product.repository.ProductRepository;
 import com.campuslink.backend.user.entity.User;
-import com.campuslink.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +15,6 @@ import org.springframework.stereotype.Service;
 public class ProductCreateActions {
 
     private final ProductRepository productRepository;
-    private final UserRepository userRepository;
-    private final CategoryRepository categoryRepository;
-    private final SubCategoryRepository subCategoryRepository;
 
     public Product create(final ProductCreateRequestDTO dto, final User user, final Category category, final SubCategory subCategory) {
         Product product = Product.builder()
