@@ -52,9 +52,6 @@ public class User {
     @Column(name = "donation_points", nullable = false)
     private Integer donationPoints = 5;
 
-    @Column(name = "is_email_verified", nullable = false)
-    private Boolean isEmailVerified = false;
-
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
@@ -76,4 +73,8 @@ public class User {
 
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
+
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
 }
