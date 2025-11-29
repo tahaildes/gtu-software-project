@@ -49,3 +49,9 @@ logging:
     root: INFO
     org.flywaydb: INFO
     org.hibernate.SQL: DEBUG
+
+#TODO: secret'i env icine alabiliriz validity degisebilir bakmaliyiz
+security:
+  jwt:
+    secret: "cok_uzun_ve_random_bir_secret_key_olmasi_gerekir_1234567890"
+    access-token-validity-ms: 3600000
