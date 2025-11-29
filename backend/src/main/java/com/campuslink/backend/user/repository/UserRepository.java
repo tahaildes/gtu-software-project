@@ -1,11 +1,10 @@
 package com.campuslink.backend.user.repository;
 
-import java.util.Optional;
-
+import com.campuslink.backend.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.campuslink.backend.user.entity.User;
+import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -15,6 +14,4 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
     Optional<User> findByPhoneNumber(String phoneNumber);
-
-    Optional<User> findByEmailIgnoreCase(String email);
 }

@@ -1,18 +1,16 @@
 package com.campuslink.backend.user.service;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.Random;
-
+import com.campuslink.backend.user.entity.VerificationCode;
+import com.campuslink.backend.user.repository.VerificationCodeRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.campuslink.backend.user.entity.VerificationCode;
-import com.campuslink.backend.user.repository.VerificationCodeRepository;
-
-import lombok.RequiredArgsConstructor;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Random;
 
 @RequiredArgsConstructor
 @Service
@@ -52,7 +50,6 @@ public class VerificationService {
     @Transactional
     public boolean validateAndConsume(String email, String token) {
         var opt = repo.findFirstByEmailAndTokenAndIsUsedFalseOrderByCreatedAtDesc(email, token);
-        ;
         if (opt.isEmpty()) {
             return false;
         }
@@ -63,7 +60,7 @@ public class VerificationService {
             return false;
         }
 
-        vc.setUsed(true); // ✅ doğru setter
+        vc.setIsUsed(true);
         repo.save(vc);
         return true;
     }
