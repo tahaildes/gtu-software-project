@@ -2,12 +2,19 @@ package com.campuslink.backend.user.controller;
 
 import com.campuslink.backend.user.dto.request.UserCreateRequestDTO;
 import com.campuslink.backend.user.dto.request.UserUpdateRequestDTO;
+import com.campuslink.backend.user.entity.User;
+import com.campuslink.backend.user.service.UserQueryService;
 import com.campuslink.backend.user.service.UserService;
 import com.campuslink.backend.utils.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +27,36 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
+    private final UserQueryService userQueryService;
+
+    // SEARCH -------------------------------------------------------
+    @Operation(
+            summary = "Search users",
+            description = "Dynamically searches users using query filters, sorting and pagination (e.g., id.eq, name.ilike, sort=name,asc, pageNo, pageSize)."
+    )
+    @PostMapping("/search")
+    @RequestBody(
+            description = "Dynamic user search filters",
+            required = false,
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = Map.class),
+                    examples = @ExampleObject(
+                            value = """
+                                    {
+                                      "pageNo": 0,
+                                      "pageSize": 10,
+                                      "department.ilike": "mühendislik",
+                                      "isActive.bool": true,
+                                      "sort": "firstName,asc"
+                                    }
+                                    """
+                    )
+            )
+    )
+    public ResponseEntity<Page<User>> search(@org.springframework.web.bind.annotation.RequestBody Map<String, Object> filters) {
+        return ResponseEntity.ok(userQueryService.search(filters));
+    }
 
     // CREATE -------------------------------------------------------
     @Operation(summary = "Create new user", description = "Creates a new user with GTU email verification.")
