@@ -22,7 +22,6 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class Product {
 
     @Id
@@ -96,55 +95,4 @@ public class Product {
     @UpdateTimestamp
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
-
-
-    @Column(length = 200)
-    private String author;
-
-    @Column(length = 20)
-    private String isbn;
-
-    @Column(name = "PUBLICATION_YEAR")
-    private Integer publicationYear;
-
-
-    @Column(length = 100)
-    private String department;
-
-    @Column(name = "COURSE_CODE", length = 50)
-    private String courseCode;
-
-    @Column(length = 20)
-    private String semester;
-
-
-    @Column(length = 100)
-    private String brand;
-
-    @Column(length = 100)
-    private String model;
-
-    @Column(name = "MODEL_YEAR")
-    private Integer modelYear;
-
-    @Column(name = "HAS_WARRANTY")
-    private Boolean hasWarranty;
-
-    @Column(name = "WARRANTY_MONTHS")
-    private Integer warrantyMonths;
-
-    @Column(length = 50)
-    private String color;
-
-    @Column(length = 100)
-    private String material;
-
-    @Column(length = 100)
-    private String dimensions;
-
-    @Column(name = "SIZE_CATEGORY", length = 20)
-    private String sizeCategory;
-
 }
-
-

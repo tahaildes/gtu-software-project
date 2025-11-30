@@ -44,47 +44,6 @@ public record ProductCreateRequestDTO(
         List<String> imageUrls,
 
         @Size(max = 200, message = "Buluşma noktası en fazla 200 karakter olabilir.")
-        String meetingLocation,
-
-
-        @Size(max = 200, message = "Yazar adı en fazla 200 karakter olabilir.")
-        String author,
-        @Size(max = 20, message = "Uluslararası Standart Numarası en fazla 20 karakter olabilir.")
-        String isbn,
-        Integer publicationYear,
-
-
-        @Size(max = 100, message = "Departman en fazla 100 karakter olabilir.")
-        String department,
-        @Size(max = 50, message = "Ders Kodu en fazla 50 karakter olabilir.")
-        String courseCode,
-        @Size(max = 20, message = "Dönem en fazla 20 karakter olabilir.")
-        String semester,
-
-
-        @Size(max = 100, message = "Marka en fazla 100 karakter olabilir.")
-        String brand,
-
-        @Size(max = 100, message = "Model en fazla 100 karakter olabilir.")
-        String model,
-
-        Integer modelYear,
-
-        Boolean hasWarranty,
-
-        Integer warrantyMonths,
-
-        @Size(max = 50, message = "Renk en fazla 50 karakter olabilir.")
-        String color,
-
-        @Size(max = 100, message = "Materyal en fazla 100 karakter olabilir.")
-        String material,
-
-        @Size(max = 100, message = "Boyutlar en fazla 100 karakter olabilir.")
-        String dimensions,
-
-        @Size(max = 20, message = "Boyut kategorisi en fazla 20 karakter olabilir.")
-        String sizeCategory
-
+        String meetingLocation
 ) {
 }

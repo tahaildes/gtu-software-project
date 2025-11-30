@@ -32,24 +32,6 @@ public class ProductCreateActions {
                 .favoriteCount(0)
                 .meetingLocation(dto.meetingLocation())
                 .isSold(false)
-
-                .author(dto.author())
-                .isbn(dto.isbn())
-                .publicationYear(dto.publicationYear())
-
-                .department(dto.department())
-                .courseCode(dto.courseCode())
-                .semester(dto.semester())
-
-                .brand(dto.brand())
-                .model(dto.model())
-                .modelYear(dto.modelYear())
-                .hasWarranty(dto.hasWarranty())
-                .warrantyMonths(dto.warrantyMonths())
-                .color(dto.color())
-                .material(dto.material())
-                .dimensions(dto.dimensions())
-                .sizeCategory(dto.sizeCategory())
                 .build();
 
         return productRepository.save(product);
