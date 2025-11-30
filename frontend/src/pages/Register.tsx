@@ -1,5 +1,8 @@
+// src/pages/Register.tsx
+import React, { useState } from "react";
 import FormInput from "../components/FormInput";
 import { useRegister } from "../hooks/useRegister";
+import PrivacyModal from "../components/PrivacyModal";
 
 export default function Register() {
   const {
@@ -11,13 +14,18 @@ export default function Register() {
     handleInputChange,
     handleSendCode,
     handleSubmit,
+    isSendingCode,
+    codeSent,
+    cooldown,
   } = useRegister();
 
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+
   return (
-    <div className="flex min-h-screen w-full flex-col bg-gray-50 dark:bg-gray-900">
+    <div className="flex min-h-screen w-full flex-col bg-bg dark:bg-bg-dark">
       <main className="flex flex-1 items-center justify-center py-12 sm:py-16 lg:py-20">
         <div className="w-full max-w-md space-y-8 px-4">
-          <h2 className="text-center text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h2 className="text-center text-3xl font-bold tracking-tight text-text dark:text-text-dark">
             Register
           </h2>
 
@@ -26,33 +34,55 @@ export default function Register() {
             <div className="relative">
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+                className="block text-sm font-medium text-text dark:text-text-dark mb-1"
               >
                 University Email
               </label>
-              <FormInput
-                id="email"
-                name="email"
-                type="email"
-                placeholder="Enter your university email"
-                value={formData.email}
-                onChange={handleInputChange}
-              >
+
+              <div className="relative">
+                <FormInput
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="Enter your university email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  className="pr-28 border border-border dark:border-border-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark rounded-lg p-2"
+                />
+
                 <button
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-sm font-semibold text-teal-600 hover:text-teal-700"
                   type="button"
                   onClick={handleSendCode}
+                  disabled={isSendingCode || cooldown > 0}
+                  className={`absolute right-1 top-1/2 -translate-y-1/2 rounded-md px-3 py-1 text-sm font-semibold
+                  ${
+                    isSendingCode || cooldown > 0
+                      ? "bg-surface text-muted cursor-not-allowed dark:bg-surface-dark dark:text-muted-dark"
+                      : "bg-primary text-primary-contrast hover:bg-accent dark:bg-primary-dark dark:hover:bg-accent-dark"
+                  }
+                `}
                 >
-                  Send Code
+                  {isSendingCode
+                    ? "Sending..."
+                    : cooldown > 0
+                    ? `Wait ${cooldown}s`
+                    : codeSent
+                    ? "Resend"
+                    : "Send Code"}
                 </button>
-              </FormInput>
+              </div>
+
+              <p className="mt-1 text-xs text-muted dark:text-muted-dark">
+                Use your GTÜ email (example@gtu.edu.tr). We will send a
+                verification code.
+              </p>
             </div>
 
             {/* Verification Code */}
             <div>
               <label
                 htmlFor="verificationCode"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+                className="block text-sm font-medium text-text dark:text-text-dark mb-1"
               >
                 Verification Code
               </label>
@@ -61,54 +91,43 @@ export default function Register() {
                 name="verificationCode"
                 type="text"
                 placeholder="Enter verification code"
-                value={formData.verificationCode}
+                value={formData.verificationCode ?? ""}
                 onChange={handleInputChange}
+                className="border border-border dark:border-border-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark rounded-lg p-2 w-full"
               />
             </div>
 
             {/* First + Last Name */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="firstName"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
-                >
-                  First Name
-                </label>
-                <FormInput
-                  id="firstName"
-                  name="firstName"
-                  type="text"
-                  placeholder="First Name"
-                  value={formData.firstName}
-                  onChange={handleInputChange}
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="lastName"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
-                >
-                  Last Name
-                </label>
-                <FormInput
-                  id="lastName"
-                  name="lastName"
-                  type="text"
-                  placeholder="Last Name"
-                  value={formData.lastName}
-                  onChange={handleInputChange}
-                />
-              </div>
+              {(["firstName", "lastName"] as const).map((field) => (
+                <div key={field}>
+                  <label
+                    htmlFor={field}
+                    className="block text-sm font-medium text-text dark:text-text-dark mb-1"
+                  >
+                    {field === "firstName" ? "First Name" : "Last Name"}
+                  </label>
+                  <FormInput
+                    id={field}
+                    name={field}
+                    type="text"
+                    placeholder={
+                      field === "firstName" ? "First Name" : "Last Name"
+                    }
+                    value={formData[field]}
+                    onChange={handleInputChange}
+                    className="border border-border dark:border-border-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark rounded-lg p-2 w-full"
+                  />
+                </div>
+              ))}
             </div>
 
-            {/* Faculty + Class Year (Yan yana) */}
+            {/* Faculty + Class Year */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="faculty"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+                  className="block text-sm font-medium text-text dark:text-text-dark mb-1"
                 >
                   Faculty
                 </label>
@@ -116,7 +135,7 @@ export default function Register() {
                   name="faculty"
                   value={formData.faculty}
                   onChange={handleInputChange}
-                  className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-3 focus:border-teal-600 focus:ring-2 focus:ring-teal-600 focus:outline-none"
+                  className="block w-full rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-3 text-text dark:text-text-dark focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                 >
                   <option value="">Select Faculty</option>
                   <option value="muhendislik">Mühendislik Fakültesi</option>
@@ -130,7 +149,7 @@ export default function Register() {
               <div>
                 <label
                   htmlFor="classYear"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+                  className="block text-sm font-medium text-text dark:text-text-dark mb-1"
                 >
                   Class Year
                 </label>
@@ -138,7 +157,7 @@ export default function Register() {
                   name="classYear"
                   value={formData.classYear}
                   onChange={handleInputChange}
-                  className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-3 focus:border-teal-600 focus:ring-2 focus:ring-teal-600 focus:outline-none"
+                  className="block w-full rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-3 text-text dark:text-text-dark focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                 >
                   <option value="">Select Year</option>
                   <option value="1">1. Sınıf</option>
@@ -153,52 +172,56 @@ export default function Register() {
             <div className="relative">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+                className="block text-sm font-medium text-text dark:text-text-dark mb-1"
               >
                 Password
               </label>
-              <FormInput
-                id="password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
-                value={formData.password}
-                onChange={handleInputChange}
-              >
+              <div className="relative">
+                <FormInput
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  className="border border-border dark:border-border-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark pr-10 rounded-lg p-2 w-full"
+                />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
                 >
                   {showPassword ? "👁️" : "👁️‍🗨️"}
                 </button>
-              </FormInput>
+              </div>
             </div>
 
             {/* Repeat Password */}
             <div className="relative">
               <label
                 htmlFor="repeatPassword"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+                className="block text-sm font-medium text-text dark:text-text-dark mb-1"
               >
                 Repeat Password
               </label>
-              <FormInput
-                id="repeatPassword"
-                name="repeatPassword"
-                type={showRepeatPassword ? "text" : "password"}
-                placeholder="Repeat Password"
-                value={formData.repeatPassword}
-                onChange={handleInputChange}
-              >
+              <div className="relative">
+                <FormInput
+                  id="repeatPassword"
+                  name="repeatPassword"
+                  type={showRepeatPassword ? "text" : "password"}
+                  placeholder="Repeat Password"
+                  value={formData.repeatPassword}
+                  onChange={handleInputChange}
+                  className="border border-border dark:border-border-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark pr-10 rounded-lg p-2 w-full"
+                />
                 <button
                   type="button"
                   onClick={() => setShowRepeatPassword(!showRepeatPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
                 >
                   {showRepeatPassword ? "👁️" : "👁️‍🗨️"}
                 </button>
-              </FormInput>
+              </div>
             </div>
 
             {/* Terms */}
@@ -208,33 +231,34 @@ export default function Register() {
                 name="termsAccepted"
                 checked={formData.termsAccepted}
                 onChange={handleInputChange}
-                className="h-4 w-4 rounded border-gray-300 text-teal-600 focus:ring-teal-600 dark:border-gray-600 dark:bg-gray-800"
+                className="h-4 w-4 rounded border-border text-primary focus:ring-primary dark:border-border-dark dark:bg-surface-dark"
               />
-              <label className="ml-2 block text-sm text-gray-600 dark:text-gray-400">
+              <label className="ml-2 block text-sm text-text dark:text-text-dark">
                 I agree to the{" "}
-                <a
-                  href="#"
-                  className="font-medium text-teal-600 hover:underline"
+                <button
+                  type="button"
+                  onClick={() => setPrivacyOpen(true)}
+                  className="font-medium text-primary hover:underline"
                 >
                   Terms of Use and Privacy Policy
-                </a>
+                </button>
               </label>
             </div>
 
             <button
               type="submit"
-              className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-teal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              className="flex w-full justify-center rounded-lg bg-primary text-primary-contrast px-4 py-3 text-base font-semibold shadow-sm hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               Register
             </button>
           </form>
 
           <div className="flex flex-col items-center justify-center text-center mt-4">
-            <label className="block text-sm text-gray-600 dark:text-gray-200">
+            <label className="block text-sm text-text dark:text-text-dark">
               Already have an account?
               <a
                 href="/login"
-                className="font-medium text-teal-600 hover:underline ml-1"
+                className="font-medium text-primary hover:underline ml-1"
               >
                 Login
               </a>
@@ -242,6 +266,11 @@ export default function Register() {
           </div>
         </div>
       </main>
+
+      <PrivacyModal
+        isOpen={privacyOpen}
+        onClose={() => setPrivacyOpen(false)}
+      />
     </div>
   );
 }

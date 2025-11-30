@@ -28,7 +28,6 @@ public class UserCreateActions {
                 .profilePhotoUrl(dto.profilePhotoUrl())
                 .about(dto.about())
                 .donationPoints(5)
-                .isEmailVerified(false)
                 .isActive(true)
                 .isPhoneVisible(false)
                 .role(UserRole.USER)
