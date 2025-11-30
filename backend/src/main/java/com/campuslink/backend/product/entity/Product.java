@@ -1,7 +1,7 @@
 package com.campuslink.backend.product.entity;
 
 import com.campuslink.backend.common.category.entity.Category;
-import com.campuslink.backend.common.subcategory.entity.SubCategory;
+import com.campuslink.backend.common.category.entity.Subcategory;
 import com.campuslink.backend.product.enums.ProductCondition;
 import com.campuslink.backend.product.enums.ProductStatus;
 import com.campuslink.backend.user.entity.User;
@@ -40,7 +40,7 @@ public class Product {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "SUBCATEGORY_ID", unique = true, nullable = false)
-    private SubCategory subCategory;
+    private Subcategory subCategory;
 
     @Column(nullable = false, length = 100)
     private String title;
