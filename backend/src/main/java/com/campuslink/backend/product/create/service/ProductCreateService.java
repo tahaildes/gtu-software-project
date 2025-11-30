@@ -19,7 +19,7 @@ public class ProductCreateService {
 
     @Transactional
     public RestResponse<Void> createProduct(ProductCreateRequestDTO dto, final User user, final Category category, final Subcategory subCategory) {
-        productCreateCheckers.check(dto, category);
+        productCreateCheckers.check(dto);
 
         productCreateActions.create(dto, user, category, subCategory);
 
