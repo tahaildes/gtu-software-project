@@ -31,15 +31,15 @@ public class Product {
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "USER_ID", nullable = false, unique = true)
+    @JoinColumn(name = "USER_ID", nullable = false)
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "CATEGORY_ID", unique = true, nullable = false)
+    @JoinColumn(name = "CATEGORY_ID", nullable = false)
     private Category category;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "SUBCATEGORY_ID", unique = true, nullable = false)
+    @JoinColumn(name = "SUBCATEGORY_ID", nullable = false)
     private Subcategory subCategory;
 
     @Column(nullable = false, length = 100)
