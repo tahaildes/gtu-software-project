@@ -1,7 +1,9 @@
 package com.campuslink.backend.common.category.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -15,9 +17,11 @@ import java.time.LocalDateTime;
 public class Category {
 
     @Id
+    @NotNull
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
@@ -33,6 +37,7 @@ public class Category {
     @Column(name = "IS_ACTIVE")
     private Boolean isActive = true;
 
+    @CreationTimestamp
     @Column(name = "CREATED_AT", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 }
