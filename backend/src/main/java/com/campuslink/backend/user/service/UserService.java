@@ -2,6 +2,7 @@ package com.campuslink.backend.user.service;
 
 import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.user.create.service.UserCreateService;
+import com.campuslink.backend.user.delete.service.UserDeleteService;
 import com.campuslink.backend.user.dto.request.UserCreateRequestDTO;
 import com.campuslink.backend.user.dto.request.UserUpdateRequestDTO;
 import com.campuslink.backend.user.entity.User;
@@ -19,6 +20,7 @@ public class UserService {
 
     private final UserCreateService userCreateService;
     private final UserUpdateService userUpdateService;
+    private final UserDeleteService userDeleteService;
     private final VerificationService verificationService;
     private final UserRepository userRepository;
 
@@ -26,13 +28,19 @@ public class UserService {
         return userCreateService.createUser(dto);
     }
 
-    public void sendCode(String email) {
-        verificationService.generateAndSendCode(email);
-    }
-
     public RestResponse<Void> update(UserUpdateRequestDTO dto) {
         User user = findByIdInternal(dto.id());
         return userUpdateService.updateUser(dto, user);
+    }
+
+    public RestResponse<Void> delete(Long id) {
+        User user = findByIdInternal(id);
+        
+        return userDeleteService.deleteUser(user);
+    }
+
+    public void sendCode(String email) {
+        verificationService.generateAndSendCode(email);
     }
 
     public User findByIdInternal(Long id) {
