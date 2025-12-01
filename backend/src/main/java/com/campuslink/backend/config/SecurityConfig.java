@@ -1,8 +1,7 @@
 package com.campuslink.backend.config;
 
-import com.campuslink.backend.security.JwtAuthenticationFilter;
-import com.campuslink.backend.security.JwtTokenProvider;
-import com.campuslink.backend.user.repository.UserRepository;
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -19,7 +18,9 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.List;
+import com.campuslink.backend.security.JwtAuthenticationFilter;
+import com.campuslink.backend.security.JwtTokenProvider;
+import com.campuslink.backend.user.repository.UserRepository;
 
 @Configuration
 public class SecurityConfig {
@@ -58,28 +59,29 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-        JwtAuthenticationFilter jwtFilter =
-                new JwtAuthenticationFilter(jwtTokenProvider, userRepository);
+        JwtAuthenticationFilter jwtFilter
+                = new JwtAuthenticationFilter(jwtTokenProvider, userRepository);
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Swagger tamamen açık TODO: Prod ortamında kısıtla
-                        .requestMatchers(
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/swagger-ui.html"
-                        ).permitAll()
-                        // Public endpointler
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/users/create").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/users/send-verification-code").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/users/forgot/send-code").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/users/forgot/reset").permitAll()
-                        // Geri kalan her şey JWT ister
-                        .anyRequest().authenticated()
+                // Swagger tamamen açık TODO: Prod ortamında kısıtla
+                .requestMatchers(
+                        "/swagger-ui/**",
+                        "/v3/api-docs/**",
+                        "/swagger-ui.html"
+                ).permitAll()
+                // Public endpointler
+                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/create").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/send-verification-code").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/forgot/send-code").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/forgot/reset").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
+                // Geri kalan her şey JWT ister
+                .anyRequest().authenticated()
                 )
                 // Basic Auth ve form login kapalı
                 .httpBasic(AbstractHttpConfigurer::disable)

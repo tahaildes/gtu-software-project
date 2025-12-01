@@ -1,98 +1,138 @@
-import React, {useEffect, useMemo, useState} from "react";
-import type {User} from "../types/user";
-import {storage} from "../utils/storage.ts";
-import axios from "../api/axios.ts";
-import {AuthContext} from "../context/AuthContext.tsx";
+// src/context/AuthProvider.tsx
+import React, { useEffect, useMemo, useState } from "react";
+import type { User } from "../types/user";
+import { storage } from "../utils/storage";
+import { AuthContext } from ".././context/AuthContext";
+import { jwtDecode } from "jwt-decode";
 
 interface AuthProviderProps {
-    children: React.ReactNode;
+  children: React.ReactNode;
 }
 
-export const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
-    const [user, setUser] = useState<User | null>(null);
-    const [token, setToken] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true);
+interface TokenPayload {
+  userId: number;
+  email: string;
+  fullName: string;
+  role: string;
+  profilePhotoUrl?: string;
+  donation_points?: number;
+  iat?: number;
+  exp?: number;
+}
 
-    // =======================
-    // INITIAL LOAD
-    // =======================
-    useEffect(() => {
-        const t = storage.getToken();
-        const u = storage.getUser();
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-        if (t && u) {
-            setToken(t);
-            setUser(u);
-        } else {
-            storage.clearAuth();
-        }
+  const applyTokenToApi = (t: string | null) => {
+    if (t) {
+      // API default Authorization header
+      import("../api/axios").then(({ default: api }) => {
+        api.defaults.headers.common["Authorization"] = `Bearer ${t}`;
+      });
+    } else {
+      import("../api/axios").then(({ default: api }) => {
+        delete api.defaults.headers.common["Authorization"];
+      });
+    }
+  };
 
-        setLoading(false);
-    }, []);
+  const parseToken = (t: string) => {
+    try {
+      const decoded = jwtDecode<TokenPayload>(t);
+      const userFromToken: User = {
+        userId: decoded.userId,
+        email: decoded.email,
+        fullName: decoded.fullName,
+        role: decoded.role,
+        profilePhotoUrl: decoded.profilePhotoUrl ?? null,
+        donationPoints: decoded.donation_points ?? 0,
+      };
+      return userFromToken;
+    } catch (err) {
+      console.error("Invalid token:", err);
+      return null;
+    }
+  };
 
-    // =======================
-    // LOGIN
-    // =======================
-    const login = async (email: string, password: string, remember: boolean) => {
-        setLoading(true);
+  useEffect(() => {
+    setLoading(true);
+    const t = storage.getToken(); // localStorage / sessionStorage
+    if (!t) {
+      storage.clearAuth();
+      setUser(null);
+      setToken(null);
+      setLoading(false);
+      return;
+    }
 
-        try {
-            const res = await axios.post("/auth/login", {email, password});
+    const userFromToken = parseToken(t);
+    if (!userFromToken) {
+      storage.clearAuth();
+      setUser(null);
+      setToken(null);
+      setLoading(false);
+      return;
+    }
 
-            const data = res?.data?.data;
-            if (!data?.accessToken) {
-                throw new Error("No token returned from server");
-            }
+    setToken(t);
+    setUser(userFromToken);
+    applyTokenToApi(t);
+    storage.setUserLocal(userFromToken); // güncel user’ı localStorage’a kaydet
+    setLoading(false);
+  }, []);
 
-            const accessToken = data.accessToken;
+  const login = async (email: string, password: string, remember: boolean) => {
+    setLoading(true);
+    try {
+      const { default: api } = await import("../api/axios");
+      const res = await api.post("/auth/login", { email, password });
+      const data = res?.data?.data ?? res?.data;
 
-            const userData: User = {
-                userId: data.userId,
-                email: data.email,
-                fullName: data.fullName,
-                role: data.role,
-            };
+      const accessToken: string =
+        data?.accessToken ?? data?.token ?? data?.access_token;
+      if (!accessToken) throw new Error("No token returned from server");
 
-            if (remember) {
-                storage.setTokenLocal(accessToken);
-                storage.setUserLocal(userData);
-            } else {
-                storage.setTokenSession(accessToken);
-                storage.setUserSession(userData);
-            }
+      const userFromToken = parseToken(accessToken);
+      if (!userFromToken) throw new Error("Invalid token");
 
-            setToken(accessToken);
-            setUser(userData);
-        } catch (error) {
-            storage.clearAuth();
-            setToken(null);
-            setUser(null);
-            throw error;
-        } finally {
-            setLoading(false);
-        }
-    };
+      if (remember) {
+        storage.setTokenLocal(accessToken);
+        storage.setUserLocal(userFromToken);
+      } else {
+        storage.setTokenSession(accessToken);
+        storage.setUserSession(userFromToken);
+      }
 
-    // =======================
-    // LOGOUT
-    // =======================
-    const logout = () => {
-        storage.clearAuth();
-        setToken(null);
-        setUser(null);
-    };
+      setToken(accessToken);
+      setUser(userFromToken);
+      applyTokenToApi(accessToken);
+    } catch (err) {
+      console.error(err);
+      storage.clearAuth();
+      setToken(null);
+      setUser(null);
+      applyTokenToApi(null);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    // =======================
-    // MEMOIZED CONTEXT VALUE (SonarQube fix)
-    // =======================
-    const contextValue = useMemo(
-        () => ({user, token, loading, login, logout}),
-        [user, token, loading, login, logout]
-    );
+  const logout = () => {
+    storage.clearAuth();
+    setToken(null);
+    setUser(null);
+    applyTokenToApi(null);
+  };
 
-    return (
-        <AuthContext.Provider value={contextValue}>
-            {children}
-        </AuthContext.Provider>
-    );
+  const contextValue = useMemo(
+    () => ({ user, token, loading, login, logout }),
+    [user, token, loading]
+  );
+
+  return (
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
+  );
 };
