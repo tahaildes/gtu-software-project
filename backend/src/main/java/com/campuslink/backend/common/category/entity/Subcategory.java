@@ -1,6 +1,5 @@
-package com.campuslink.backend.common.subcategory.entity;
+package com.campuslink.backend.common.category.entity;
 
-import com.campuslink.backend.common.category.entity.Category;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -15,7 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class SubCategory {
+public class Subcategory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,7 +22,7 @@ public class SubCategory {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "CATEGORY_ID", unique = true, nullable = false)
+    @JoinColumn(name = "CATEGORY_ID", nullable = false)
     private Category category;
 
     @NotNull
@@ -42,6 +41,4 @@ public class SubCategory {
     @CreationTimestamp
     @Column(name = "CREATED_AT", insertable = false, updatable = false)
     private LocalDateTime createdAt;
-
-
 }
