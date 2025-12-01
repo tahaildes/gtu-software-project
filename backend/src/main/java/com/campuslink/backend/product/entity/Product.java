@@ -95,4 +95,9 @@ public class Product {
     @UpdateTimestamp
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
+
+    /*
+    //TODO: TAHAYA SORULACAK.
+    @Transient
+    private List<String> imageUrls;*/
 }

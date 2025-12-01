@@ -44,6 +44,9 @@ public record ProductCreateRequestDTO(
         List<String> imageUrls,
 
         @Size(max = 200, message = "Buluşma noktası en fazla 200 karakter olabilir.")
-        String meetingLocation
+        String meetingLocation,
+
+        @Size(max = 50, message = "Teslim şekli en fazla 50 karakter olabilir.")
+        String deliveryMethod
 ) {
 }

@@ -4,8 +4,13 @@ import com.campuslink.backend.common.category.entity.Category;
 import com.campuslink.backend.common.category.entity.Subcategory;
 import com.campuslink.backend.common.category.service.CategoryService;
 import com.campuslink.backend.common.category.service.SubcategoryService;
+import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.create.service.ProductCreateService;
 import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
+import com.campuslink.backend.product.dto.request.ProductUpdateRequestDTO;
+import com.campuslink.backend.product.entity.Product;
+import com.campuslink.backend.product.repository.ProductRepository;
+import com.campuslink.backend.product.update.service.ProductUpdateService;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.service.UserService;
 import com.campuslink.backend.utils.response.RestResponse;
@@ -22,6 +27,8 @@ public class ProductService {
     private final UserService userService;
     private final CategoryService categoryService;
     private final SubcategoryService subCategoryService;
+    private final ProductUpdateService productUpdateService;
+    private final ProductRepository productRepository;
 
     public RestResponse<Void> create(ProductCreateRequestDTO dto) {
         User user = userService.findByIdInternal(dto.userId());
@@ -29,5 +36,19 @@ public class ProductService {
         Subcategory subCategory = subCategoryService.findById(dto.subcategoryId());
 
         return productCreateService.createProduct(dto, user, category, subCategory);
+    }
+
+    public RestResponse<Void> update(ProductUpdateRequestDTO dto) {
+        Product product = findByIdInternal(dto.productId());
+        Category category = categoryService.findById(dto.categoryId());
+        Subcategory subCategory = subCategoryService.findById(dto.subcategoryId());
+
+        return productUpdateService.updateProduct(product, dto, category, subCategory);
+    }
+
+    //Userdan kopyaladım. Bunu kullanabilmek için productId ekledim DTO'ya ama emin değilim
+    public Product findByIdInternal(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("User not found."));
     }
 }
