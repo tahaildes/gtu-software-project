@@ -1,0 +1,39 @@
+/* src/assets/colors/index.css  */
+:root {
+  --color-1: #558f9e;
+  --color-2: #469088;
+  --color-3: #b2c89d;
+  --color-4: #e0e1c6;
+  --color-5: #f9f9f9;
+
+  /* semantic tokens (isteğe göre) */
+  --bg: var(--color-5);
+  --surface: var(--color-4);
+  --primary: var(--color-2);
+  --primary-contrast: var(--color-5);
+  --muted: var(--color-3);
+  --accent: var(--color-1);
+  --text: #0f172a; /* koyu metin (ayarlanabilir) */
+}
+
+/* Koyu tema örneği */
+.dark {
+  --bg: #0b1220; /* örnek koyu background */
+  --surface: #09202a;
+  --primary: var(--color-1);
+  --primary-contrast: var(--color-5);
+  --muted: var(--color-3);
+  --accent: var(--color-2);
+  --text: #f8fafc;
+}
+
+/* Basit yardımcı sınıflar (opsiyonel) */
+.bg-app {
+  background-color: var(--bg);
+}
+.text-app {
+  color: var(--text);
+}
+.surface {
+  background-color: var(--surface);
+}

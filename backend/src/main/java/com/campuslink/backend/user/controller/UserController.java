@@ -1,16 +1,24 @@
 package com.campuslink.backend.user.controller;
 
 import com.campuslink.backend.user.dto.request.UserCreateRequestDTO;
+import com.campuslink.backend.user.dto.request.UserUpdateRequestDTO;
+import com.campuslink.backend.user.entity.User;
+import com.campuslink.backend.user.service.UserQueryService;
 import com.campuslink.backend.user.service.UserService;
 import com.campuslink.backend.utils.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -19,10 +27,78 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserService userService;
+    private final UserQueryService userQueryService;
 
-    @Operation(summary = "Yeni kullanıcı oluştur", description = "GTÜ e-posta adresiyle yeni kullanıcı kaydı oluşturur.")
+    // SEARCH -------------------------------------------------------
+    @Operation(
+            summary = "Search users",
+            description = "Dynamically searches users using query filters, sorting and pagination (e.g., id.eq, name.ilike, sort=name,asc, pageNo, pageSize)."
+    )
+    @PostMapping("/search")
+    @RequestBody(
+            description = "Dynamic user search filters",
+            required = false,
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = Map.class),
+                    examples = @ExampleObject(
+                            value = """
+                                    {
+                                      "pageNo": 0,
+                                      "pageSize": 10,
+                                      "department.ilike": "mühendislik",
+                                      "isActive.bool": true,
+                                      "sort": "firstName,asc"
+                                    }
+                                    """
+                    )
+            )
+    )
+    public ResponseEntity<Page<User>> search(@org.springframework.web.bind.annotation.RequestBody Map<String, Object> filters) {
+        return ResponseEntity.ok(userQueryService.search(filters));
+    }
+
+    // CREATE -------------------------------------------------------
+    @Operation(summary = "Create new user", description = "Creates a new user with GTU email verification.")
     @PostMapping("/create")
     public RestResponse<Void> createUser(@Valid @RequestBody UserCreateRequestDTO dto) {
         return userService.create(dto);
+    }
+
+    // UPDATE -------------------------------------------------------
+    @Operation(
+            summary = "Update user",
+            description = "Updates a user’s profile information such as name, department, phone number and about section."
+    )
+    @PutMapping("/update")
+    public RestResponse<Void> update(@Valid @RequestBody UserUpdateRequestDTO dto) {
+        return userService.update(dto);
+    }
+
+    // DELETE -------------------------------------------------------
+    @Operation(
+            summary = "Delete user",
+            description = "Deletes a user by ID after verifying that the user has no active dependencies."
+    )
+    @DeleteMapping("/delete")
+    public RestResponse<Void> delete(@RequestParam Long id) {
+        return userService.delete(id);
+    }
+
+    // SEND CODE ----------------------------------------------------
+    @Operation(summary = "Send verification code", description = "Sends a verification code to a GTU email address.")
+    @PostMapping("/send-verification-code")
+    public ResponseEntity<Map<String, Object>> sendCode(@RequestBody Map<String, String> body) {
+        String email = body.get("email");
+        try {
+            userService.sendCode(email);
+            return ResponseEntity.ok(Map.of("success", true, "message", "Verification code sent."));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", ex.getMessage()));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(429).body(Map.of("success", false, "message", ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.internalServerError().body(Map.of("success", false, "message", "Failed to send code."));
+        }
     }
 }
