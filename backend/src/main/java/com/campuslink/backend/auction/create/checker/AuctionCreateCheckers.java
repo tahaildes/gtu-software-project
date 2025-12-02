@@ -7,7 +7,6 @@ import com.campuslink.backend.product.entity.Product;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
@@ -16,10 +15,6 @@ import java.time.LocalDateTime;
 public class AuctionCreateCheckers {
 
     private final AuctionRepository auctionRepository;
-
-    // Sabit değerler
-    private static final BigDecimal MIN_STARTING_PRICE = new BigDecimal("0.01");
-    private static final BigDecimal MAX_STARTING_PRICE = new BigDecimal("1000000.00");
 
     private static final long MIN_AUCTION_DAYS = 1;
     private static final long MAX_AUCTION_DAYS = 7;
