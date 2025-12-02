@@ -1,5 +1,6 @@
 package com.campuslink.backend.auction.entity;
 
+import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
@@ -18,15 +19,15 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class Auction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // TODO: Foreign Key -> t_products.id
-    @Column(name = "product_id", nullable = false, unique = true)
-    private Long productId;
+    // Foreign Key -> t_products.id
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", nullable = false, unique = true)
+    private Product product;
 
     @Column(name = "starting_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal startingPrice;
@@ -43,12 +44,9 @@ public class Auction {
     @Column(name = "end_time", nullable = false)
     private LocalDateTime endTime;
 
-    @Column(name = "extension_count")
-    private Integer extensionCount = 0;
-
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(columnDefinition = "auction_status")
+    @Column(name = "status", columnDefinition = "auction_status")
     private AuctionStatus status = AuctionStatus.ACTIVE;
 
     // Foreign Key -> t_users.id
@@ -66,6 +64,4 @@ public class Auction {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
-
 }
