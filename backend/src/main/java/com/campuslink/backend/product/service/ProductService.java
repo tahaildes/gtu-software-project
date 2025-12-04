@@ -41,7 +41,7 @@ public class ProductService {
     }
 
     public RestResponse<Void> update(ProductUpdateRequestDTO dto) {
-        Product product = findByIdInternal(dto.productId());
+        Product product = findByIdInternal(dto.id());
         Category category = categoryService.findById(dto.categoryId());
         Subcategory subCategory = subCategoryService.findById(dto.subcategoryId());
 

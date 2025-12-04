@@ -97,7 +97,10 @@ public class Product {
     private LocalDateTime updatedAt;
 
     /*
-    //TODO: TAHAYA SORULACAK.
-    @Transient
-    private List<String> imageUrls;*/
+    @OneToMany
+    @JoinColumn(name = "PRODUCT_ID")
+    private ArrayList<ProductImages> images;
+
+     */
+
 }

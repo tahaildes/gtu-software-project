@@ -17,6 +17,7 @@ public class ProductUpdateCheckers {
 
     private final ProductRepository productRepository;
 
+    //TODO: CHECKERLAR GÜZEL OLSUN AYRI AYRI OLSUN.
     public void check(Product product, ProductUpdateRequestDTO dto,
                       Category category, Subcategory subcategory) {
 
@@ -24,19 +25,12 @@ public class ProductUpdateCheckers {
         //Product product1 = productRepository.findById(product.getId()).get();
 
         // 1. Ürün sahibi kontrolü
-        if (!product.getUser().getId().equals(dto.userId())) {
-            throw new BusinessException("Bu ürünü sadece sahibi güncelleyebilir.");
-        }
+
 
         //TODO: Satılmış ürün zaten listeden kaldırılacaksa buna da gerek yok.
         // 2. Satılmış ürün güncellenemez
         if (product.getIsSold()) {
             throw new BusinessException("Satılmış bir ürün güncellenemez.");
-        }
-
-        // 3. Alt kategori → kategori uyumu
-        if (!subcategory.getCategory().getId().equals(category.getId())) {
-            throw new BusinessException("Alt kategori seçilen kategoriye ait değil.");
         }
 
         //TODO: Bu zaten dto'da kontrol ediliyor bunu kaldırabilirim bence.

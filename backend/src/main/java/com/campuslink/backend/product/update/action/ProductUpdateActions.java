@@ -10,8 +10,6 @@ import com.campuslink.backend.product.repository.ProductRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @AllArgsConstructor
 @Component
 public class ProductUpdateActions {
@@ -26,8 +24,6 @@ public class ProductUpdateActions {
     public Product update(ProductUpdateRequestDTO dto, final Product product,
                           final Category category, final Subcategory subcategory) {
 
-        List<String> updatedUrls = dto.imageUrls();
-
 
         //Aşağıdaki yorum satırını kullanabilmek için entity'e ekledim aslında.
         product.setCategory(category);
@@ -38,7 +34,6 @@ public class ProductUpdateActions {
         product.setIsFree(dto.isFree());
         product.setIsNegotiable(dto.isNegotiable());
         product.setConditionStatus(dto.productCondition());
-        // product.setImageUrls(dto.getImageUrls());
         product.setMeetingLocation(product.getMeetingLocation());
 
         return productRepository.save(product);
