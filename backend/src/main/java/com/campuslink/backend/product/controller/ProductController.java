@@ -8,10 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/products")
@@ -33,6 +30,16 @@ public class ProductController {
     @PostMapping("/update")
     public RestResponse<Void> updateProducts(@Valid @RequestBody ProductUpdateRequestDTO dto) {
         return productService.update(dto);
+    }
+
+    // DELETE ----------------------------------------------------------------------------------------
+    @Operation(
+            summary = "Delete product.",
+            description = "Deletes a product by id after verifying user"
+    )
+    @DeleteMapping
+    public RestResponse<Void> deleteProducts(@RequestParam Long productId, Long userId) {
+        return productService.delete(productId, userId);
     }
 
 
