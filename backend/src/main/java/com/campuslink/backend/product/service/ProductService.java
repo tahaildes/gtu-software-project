@@ -11,6 +11,8 @@ import com.campuslink.backend.product.dto.request.ProductUpdateRequestDTO;
 import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.product.repository.ProductRepository;
 import com.campuslink.backend.product.update.service.ProductUpdateService;
+import com.campuslink.backend.product.entity.Product;
+import com.campuslink.backend.product.repository.ProductRepository;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.service.UserService;
 import com.campuslink.backend.utils.response.RestResponse;
@@ -49,6 +51,6 @@ public class ProductService {
     //Userdan kopyaladım. Bunu kullanabilmek için productId ekledim DTO'ya ama emin değilim
     public Product findByIdInternal(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("User not found."));
+                .orElseThrow(() -> new BusinessException("Product not found."));
     }
 }
