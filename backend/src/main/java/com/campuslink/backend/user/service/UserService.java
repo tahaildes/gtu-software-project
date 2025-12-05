@@ -1,5 +1,8 @@
 package com.campuslink.backend.user.service;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.user.create.service.UserCreateService;
 import com.campuslink.backend.user.delete.service.UserDeleteService;
@@ -9,9 +12,8 @@ import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.repository.UserRepository;
 import com.campuslink.backend.user.update.service.UserUpdateService;
 import com.campuslink.backend.utils.response.RestResponse;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 @Transactional
@@ -35,7 +37,7 @@ public class UserService {
 
     public RestResponse<Void> delete(Long id) {
         User user = findByIdInternal(id);
-        
+
         return userDeleteService.deleteUser(user);
     }
 

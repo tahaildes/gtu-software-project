@@ -1,9 +1,10 @@
 package com.campuslink.backend.common.category.mapper;
 
-import com.campuslink.backend.common.category.dto.response.CategoryResponseDTO;
-import com.campuslink.backend.common.category.entity.Category;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
+
+import com.campuslink.backend.common.category.dto.response.CategoryResponseDTO;
+import com.campuslink.backend.common.category.entity.Category;
 
 @Mapper(
         componentModel = "spring",
