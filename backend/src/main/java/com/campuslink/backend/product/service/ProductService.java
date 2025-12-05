@@ -4,11 +4,8 @@ import com.campuslink.backend.common.category.entity.Category;
 import com.campuslink.backend.common.category.entity.Subcategory;
 import com.campuslink.backend.common.category.service.CategoryService;
 import com.campuslink.backend.common.category.service.SubcategoryService;
-import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.create.service.ProductCreateService;
 import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
-import com.campuslink.backend.product.entity.Product;
-import com.campuslink.backend.product.repository.ProductRepository;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.service.UserService;
 import com.campuslink.backend.utils.response.RestResponse;
@@ -25,7 +22,6 @@ public class ProductService {
     private final UserService userService;
     private final CategoryService categoryService;
     private final SubcategoryService subCategoryService;
-    private final ProductRepository productRepository;
 
     public RestResponse<Void> create(ProductCreateRequestDTO dto) {
         User user = userService.findByIdInternal(dto.userId());
@@ -34,10 +30,4 @@ public class ProductService {
 
         return productCreateService.createProduct(dto, user, category, subCategory);
     }
-
-    public Product findByIdInternal(Long id) {
-        return productRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Product not found."));
-    }
-
 }
