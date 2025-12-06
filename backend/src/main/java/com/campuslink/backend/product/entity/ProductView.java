@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @ToString
-@Immutable // Read-only view
+@Immutable
 public class ProductView {
     @Id
     private Long id;

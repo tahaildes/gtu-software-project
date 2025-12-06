@@ -2,7 +2,7 @@ package com.campuslink.backend.product.service;
 
 import com.campuslink.backend.common.query.BaseQueryService;
 import com.campuslink.backend.product.entity.ProductView;
-import com.campuslink.backend.product.repository.VProductRepository;
+import com.campuslink.backend.product.repository.ProductViewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,10 +13,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ProductQueryService extends BaseQueryService<ProductView> {
 
-    private final VProductRepository vProductRepository;
+    private final ProductViewRepository productViewRepository;
 
     @Override
     protected Page<ProductView> execute(Specification<ProductView> spec, Pageable pageable) {
-        return vProductRepository.findAll(spec, pageable);
+        return productViewRepository.findAll(spec, pageable);
     }
 }

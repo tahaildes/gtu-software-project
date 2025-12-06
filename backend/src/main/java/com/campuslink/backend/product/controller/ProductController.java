@@ -76,16 +76,13 @@ public class ProductController {
                     )
             )
     )
-    public ResponseEntity<Page<ProductView>> search(
-            @org.springframework.web.bind.annotation.RequestBody Map<String, Object> filters
-    ) {
+    public ResponseEntity<Page<ProductView>> search(@RequestBody Map<String, Object> filters) {
 
-        // conditionStatus.eq -> enum'a çevir
         Object conditionVal = filters.get("conditionStatus.eq");
         if (conditionVal != null) {
             try {
                 ProductCondition condition = ProductCondition.valueOf(conditionVal.toString());
-                filters.put("conditionStatus.eq", condition); // String yerine Enum koyuyoruz
+                filters.put("conditionStatus.eq", condition);
             } catch (IllegalArgumentException e) {
                 throw new BusinessException("Invalid product condition: " + conditionVal);
             }

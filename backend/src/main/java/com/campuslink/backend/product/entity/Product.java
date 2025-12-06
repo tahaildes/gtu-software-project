@@ -24,8 +24,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class Product {
 
-    //LAZY OLAN HER YERE @com.fasterxml.jackson.annotation.JsonIgnore BUNU EKLEMEMİ İSTEDİ ANLAMADIM ama çalıştı.
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
