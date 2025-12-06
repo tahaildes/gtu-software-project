@@ -109,14 +109,9 @@ public class ProductController {
     }
 
     // DELETE ----------------------------------------------------------------------------------------
-    @Operation(
-            summary = "Delete product.",
-            description = "Deletes a product by id after verifying user"
-    )
+    @Operation(summary = "Delete product.", description = "Deletes a product by id after verifying user")
     @DeleteMapping
-    public RestResponse<Void> deleteProducts(@RequestParam Long productId, Long userId) {
-        return productService.delete(productId, userId);
+    public RestResponse<Void> deleteProducts(@RequestParam Long productId) {
+        return productService.delete(productId);
     }
-
-
 }

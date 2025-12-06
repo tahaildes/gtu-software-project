@@ -48,13 +48,12 @@ public class ProductService {
         return productUpdateService.updateProduct(product, dto, category, subCategory);
     }
 
-    public RestResponse<Void> delete(Long productId, Long userId) {
+    public RestResponse<Void> delete(Long productId) {
         Product product = findByIdInternal(productId);
 
-        return productDeleteService.deleteProduct(product, userId);
+        return productDeleteService.deleteProduct(product);
     }
 
-    //Userdan kopyaladım. Bunu kullanabilmek için productId ekledim DTO'ya ama emin değilim
     public Product findByIdInternal(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Product not found."));

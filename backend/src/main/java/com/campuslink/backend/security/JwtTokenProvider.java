@@ -1,16 +1,19 @@
 package com.campuslink.backend.security;
 
+import java.time.Instant;
+import java.util.Date;
+
+import javax.crypto.SecretKey;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import com.campuslink.backend.user.entity.User;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
-import javax.crypto.SecretKey;
-import java.time.Instant;
-import java.util.Date;
 
 @Component
 public class JwtTokenProvider {
@@ -35,6 +38,8 @@ public class JwtTokenProvider {
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().name())
                 .claim("fullName", user.getFullName())
+                .claim("profilePhotoUrl", user.getProfilePhotoUrl())
+                .claim("donation_points", user.getDonationPoints())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiry))
                 .signWith(secretKey)
@@ -59,17 +64,22 @@ public class JwtTokenProvider {
     }
 
     public Long getUserId(String token) {
-        Claims claims = getClaims(token);
-        return Long.parseLong(claims.getSubject());
+        return Long.parseLong(getClaims(token).getSubject());
     }
 
     public String getEmail(String token) {
-        Claims claims = getClaims(token);
-        return claims.get("email", String.class);
+        return getClaims(token).get("email", String.class);
     }
 
     public String getRole(String token) {
-        Claims claims = getClaims(token);
-        return claims.get("role", String.class);
+        return getClaims(token).get("role", String.class);
+    }
+
+    public String getFullName(String token) {
+        return getClaims(token).get("fullName", String.class);
+    }
+
+    public String getProfilePhotoUrl(String token) {
+        return getClaims(token).get("profilePhotoUrl", String.class);
     }
 }

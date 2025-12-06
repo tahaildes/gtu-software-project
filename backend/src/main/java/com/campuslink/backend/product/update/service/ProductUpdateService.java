@@ -21,15 +21,12 @@ public class ProductUpdateService {
     private final ProductRepository productRepository;
 
     @Transactional
-    public RestResponse<Void> updateProduct(Product product, ProductUpdateRequestDTO dto,
-                                            Category category, Subcategory subcategory) {
+    public RestResponse<Void> updateProduct(Product product, ProductUpdateRequestDTO dto, Category category, Subcategory subcategory) {
 
-        //Aynı şekil product olmadan oluşturabilir miyim?
-        Product product1 = productRepository.findById(product.getId()).get();
+        checkers.check(product);
 
-        checkers.check(product, dto, category, subcategory);
         actions.update(dto, product, category, subcategory);
 
-        return RestResponse.success(null, "Ürün başarıyla güncellendi.");
+        return RestResponse.success(null, "Product updated successfully.");
     }
 }
