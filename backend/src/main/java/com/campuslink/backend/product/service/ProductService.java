@@ -6,6 +6,7 @@ import com.campuslink.backend.common.category.service.CategoryService;
 import com.campuslink.backend.common.category.service.SubcategoryService;
 import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.create.service.ProductCreateService;
+import com.campuslink.backend.product.delete.service.ProductDeleteService;
 import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
 import com.campuslink.backend.product.dto.request.ProductUpdateRequestDTO;
 import com.campuslink.backend.product.entity.Product;
@@ -28,6 +29,7 @@ public class ProductService {
     private final CategoryService categoryService;
     private final SubcategoryService subCategoryService;
     private final ProductUpdateService productUpdateService;
+    private final ProductDeleteService productDeleteService;
     private final ProductRepository productRepository;
 
     public RestResponse<Void> create(ProductCreateRequestDTO dto) {
@@ -44,6 +46,12 @@ public class ProductService {
         Subcategory subCategory = subCategoryService.findById(dto.subcategoryId());
 
         return productUpdateService.updateProduct(product, dto, category, subCategory);
+    }
+
+    public RestResponse<Void> delete(Long productId) {
+        Product product = findByIdInternal(productId);
+
+        return productDeleteService.deleteProduct(product);
     }
 
     public Product findByIdInternal(Long id) {
