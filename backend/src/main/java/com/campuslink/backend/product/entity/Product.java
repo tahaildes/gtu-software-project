@@ -28,7 +28,6 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "USER_ID", nullable = false)
     private User user;
@@ -95,4 +94,12 @@ public class Product {
     @UpdateTimestamp
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
+
+    /*
+    @OneToMany
+    @JoinColumn(name = "PRODUCT_ID")
+    private ArrayList<ProductImages> images;
+
+     */
+
 }

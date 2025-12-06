@@ -102,12 +102,4 @@ export async function sendVerificationCodeRequest(
   return data;
 }
 
-// Me endpoint
-export async function meRequest(token: string) {
-  const res = await api.get("/auth/me", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return res.data;
-}
-
 export default api;

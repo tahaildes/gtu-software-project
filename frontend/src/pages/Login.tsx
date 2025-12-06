@@ -1,13 +1,11 @@
 // src/pages/Login.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Eye, EyeOff, Link as LucideLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import PrivacyModal from "../components/PrivacyModal";
-
-// forgot password
 import ForgotPasswordModal from "../components/ForgotPasswordModal";
 import { useForgotPassword } from "../hooks/useForgotPassword";
+import PrivacyModal from "../components/PrivacyModal"; // <-- import ettim
 
 export default function CampusLinkLogin() {
   const [showPassword, setShowPassword] = useState(false);
@@ -16,15 +14,23 @@ export default function CampusLinkLogin() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-
-  // forgot password modal open
-  const [forgotOpen, setForgotOpen] = useState(false);
-  // controller (logic) for forgot password flow
-  const forgotController = useForgotPassword();
 
   const auth = useAuth();
   const navigate = useNavigate();
+
+  // forgot modal state + controller
+  const [isForgotOpen, setIsForgotOpen] = useState(false);
+  const forgotController = useForgotPassword();
+
+  // privacy modal state
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+
+  // Eğer kullanıcı zaten login ise direkt home'a at
+  useEffect(() => {
+    if (auth.user) {
+      navigate("/home", { replace: true });
+    }
+  }, [auth.user, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +38,8 @@ export default function CampusLinkLogin() {
     setSubmitting(true);
     try {
       await auth.login(email.trim(), password, rememberMe);
-      navigate("/home");
+      // başarılı -> dashboard'a yönlendir
+      navigate("/home", { replace: true });
     } catch (err: any) {
       console.error(err);
       const msg =
@@ -43,142 +50,145 @@ export default function CampusLinkLogin() {
     }
   };
 
+  const togglePasswordVisibility = () => setShowPassword((s) => !s);
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-bg dark:bg-bg-dark p-4 text-text dark:text-text-dark font-sans">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <div className="mx-auto h-12 w-12 text-primary">
-            <LucideLink size={48} strokeWidth={1.5} />
-          </div>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-primary dark:text-text-dark">
-            CampusLink
-          </h1>
-          <p className="mt-2 text-lg text-text dark:text-text-dark">
-            Welcome back!
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label htmlFor="email" className="sr-only">
-              GTU email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="GTU email"
-              className="block w-full rounded-lg border border-border bg-surface text-text p-3 placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none dark:border-border-dark dark:bg-surface-dark dark:text-text-dark dark:placeholder:text-muted-dark sm:text-sm"
-            />
-          </div>
-
-          <div className="relative">
-            <label htmlFor="password" className="sr-only">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              className="block w-full rounded-lg border border-border bg-surface text-text p-3 pr-10 placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none dark:border-border-dark dark:bg-surface-dark dark:text-text-dark dark:placeholder:text-muted-dark sm:text-sm"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
-            >
-              {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <input
-                id="remember-me"
-                name="remember-me"
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-border text-primary focus:ring-primary dark:border-border-dark dark:bg-surface-dark"
-              />
-              <label
-                htmlFor="remember-me"
-                className="ml-2 block text-sm text-text dark:text-text-dark"
-              >
-                Remember me
-              </label>
+    <>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center p-4 font-sans text-gray-900 dark:text-gray-50">
+        <div className="w-full max-w-md space-y-8">
+          <div className="text-center">
+            <div className="mx-auto h-12 w-12 text-teal-600">
+              <LucideLink size={48} strokeWidth={1.5} />
             </div>
-            <div className="text-sm">
-              {/* open forgot modal */}
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-teal-700 dark:text-gray-50">
+              CampusLink
+            </h1>
+            <p className="mt-2 text-lg text-gray-900 dark:text-gray-50">
+              Welcome back!
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label htmlFor="email" className="sr-only">
+                GTU email
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="GTU email"
+                className="relative block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3 py-3 text-gray-900 placeholder-gray-400 focus:z-10 focus:border-teal-600 focus:outline-none focus:ring-teal-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-50 dark:placeholder-gray-500 sm:text-sm"
+              />
+            </div>
+
+            <div className="relative">
+              <label htmlFor="password" className="sr-only">
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                className="relative block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3 py-3 pr-10 text-gray-900 placeholder-gray-400 focus:z-10 focus:border-teal-600 focus:outline-none focus:ring-teal-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-50 dark:placeholder-gray-500 sm:text-sm"
+              />
               <button
                 type="button"
-                onClick={() => setForgotOpen(true)}
-                className="font-medium text-primary hover:text-accent dark:text-primary-dark dark:hover:text-accent-dark"
+                onClick={togglePasswordVisibility}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                Forgot password?
+                {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
               </button>
             </div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <input
+                  id="remember-me"
+                  name="remember-me"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-teal-600 focus:ring-teal-600 dark:border-gray-600 dark:bg-gray-800"
+                />
+                <label
+                  htmlFor="remember-me"
+                  className="ml-2 block text-sm text-gray-900 dark:text-gray-50"
+                >
+                  Remember me
+                </label>
+              </div>
+              <div className="text-sm">
+                {/* changed to button to prevent navigation reload */}
+                <button
+                  type="button"
+                  onClick={() => setIsForgotOpen(true)}
+                  className="font-medium text-teal-600 hover:text-teal-500"
+                >
+                  Forgot password?
+                </button>
+              </div>
+            </div>
+
+            {error && <div className="text-red-600 text-sm">{error}</div>}
+
+            <div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="group relative flex w-full justify-center rounded-lg border border-transparent bg-teal-600 px-4 py-3 text-base font-bold text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 dark:focus:ring-offset-gray-900 disabled:opacity-60"
+              >
+                {submitting ? "Logging in..." : "Log in"}
+              </button>
+            </div>
+          </form>
+
+          <div className="text-center text-sm text-gray-900 dark:text-gray-50">
+            <p>
+              Don't have an account?{" "}
+              <a
+                href="/register"
+                className="font-medium text-teal-600 hover:text-teal-500"
+              >
+                Register
+              </a>
+            </p>
           </div>
-
-          {error && <div className="text-red-600 text-sm">{error}</div>}
-
-          <div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex w-full justify-center rounded-lg bg-primary text-primary-contrast px-4 py-3 text-base font-semibold shadow-sm hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 dark:bg-primary-dark dark:hover:bg-accent-dark dark:text-primary-contrast"
-            >
-              {submitting ? "Logging in..." : "Log in"}
-            </button>
-          </div>
-        </form>
-
-        <div className="text-center text-sm">
-          <p>
-            Don't have an account?{" "}
-            <a
-              href="/register"
-              className="font-medium text-primary hover:text-accent dark:text-primary-dark dark:hover:text-accent-dark"
-            >
-              Register
-            </a>
-          </p>
         </div>
+
+        <footer className="absolute bottom-4 text-center text-sm text-gray-900 dark:text-gray-50">
+          <button
+            type="button"
+            onClick={() => setIsPrivacyOpen(true)} // <-- burada modal açılıyor
+            className="font-medium text-teal-600 hover:text-teal-500"
+          >
+            Privacy Policy
+          </button>
+        </footer>
       </div>
 
-      <footer className="absolute bottom-4 text-center text-sm">
-        <button
-          type="button"
-          onClick={() => setPrivacyOpen(true)}
-          className="font-medium text-primary hover:text-accent dark:text-primary-dark dark:hover:text-accent-dark"
-        >
-          Privacy Policy
-        </button>
-      </footer>
-
-      <PrivacyModal
-        isOpen={privacyOpen}
-        onClose={() => setPrivacyOpen(false)}
-      />
-
-      {/* Forgot password modal (controller: logic from hook) */}
+      {/* Forgot Password Modal */}
       <ForgotPasswordModal
-        isOpen={forgotOpen}
-        onClose={() => {
-          setForgotOpen(false);
-          forgotController.resetAll();
-        }}
-        controller={forgotController}
+        isOpen={isForgotOpen}
+        onClose={() => setIsForgotOpen(false)}
+        controller={forgotController as any}
       />
-    </div>
+
+      {/* Privacy Modal */}
+      <PrivacyModal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
+      />
+    </>
   );
 }

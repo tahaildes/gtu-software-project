@@ -3,7 +3,7 @@ package com.campuslink.backend.product.dto.request;
 import com.campuslink.backend.product.enums.ProductCondition;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -28,7 +28,7 @@ public record ProductCreateRequestDTO(
         String description,
 
         @NotNull
-        @Positive
+        @PositiveOrZero
         BigDecimal price,
 
         @NotNull(message = "Ürünün ücretli mi ücretsiz mi olacağının seçilmesi zorunludur.")
@@ -44,6 +44,9 @@ public record ProductCreateRequestDTO(
         List<String> imageUrls,
 
         @Size(max = 200, message = "Buluşma noktası en fazla 200 karakter olabilir.")
-        String meetingLocation
+        String meetingLocation,
+
+        @Size(max = 50, message = "Teslim şekli en fazla 50 karakter olabilir.")
+        String deliveryMethod
 ) {
 }
