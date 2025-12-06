@@ -35,11 +35,12 @@ public class FavoritesService {
 
     public RestResponse<Void> delete(Long id) {
         Favorites favorite = findByIdInternal(id);
+
         return favoritesDeleteService.deleteFavorite(favorite);
     }
 
     public Favorites findByIdInternal(Long id) {
         return favoritesRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Favorilenmiş ürün bulunamadı."));
+                .orElseThrow(() -> new BusinessException("No favorited product found."));
     }
 }

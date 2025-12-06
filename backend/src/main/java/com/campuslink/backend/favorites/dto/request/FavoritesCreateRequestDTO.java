@@ -4,10 +4,10 @@ import jakarta.validation.constraints.NotNull;
 
 public record FavoritesCreateRequestDTO(
 
-        @NotNull(message = "Kullanıcı ID boş olamaz.")
+        @NotNull(message = "User cannot be empty.")
         Long userId,
 
-        @NotNull(message = "Ürün ID boş olamaz.")
+        @NotNull(message = "Product cannot be empty.")
         Long productId
 ) {
 }

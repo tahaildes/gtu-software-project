@@ -17,6 +17,7 @@ public class FavoritesController {
 
     private final FavoritesService favoritesService;
 
+    // CREATE -------------------------------------------------------
     @Operation(summary = "Yeni favori ekle", description = "Bir ürünü favorilere ekler.")
     @PostMapping("/create")
     public RestResponse<Void> createFavorite(@Valid @RequestBody FavoritesCreateRequestDTO dto) {
@@ -24,10 +25,7 @@ public class FavoritesController {
     }
 
     // DELETE -------------------------------------------------------
-    @Operation(
-            summary = "Favori sil",
-            description = "Favori kaydını ID ile siler."
-    )
+    @Operation(summary = "Favori sil", description = "Favori kaydını ID ile siler.")
     @DeleteMapping("/delete")
     public RestResponse<Void> deleteFavorite(@RequestParam Long id) {
         return favoritesService.delete(id);
