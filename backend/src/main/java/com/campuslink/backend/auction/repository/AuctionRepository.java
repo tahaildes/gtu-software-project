@@ -9,4 +9,5 @@ import org.springframework.stereotype.Repository;
 public interface AuctionRepository extends JpaRepository<Auction, Long> {
 
     boolean existsByProduct(Product product);
+
 }
