@@ -15,8 +15,6 @@ public class ProductUpdateCheckers {
     public void check(Product product) {
 
         // TODO: Ürün sahibi kontrolü
-
-
         if (Boolean.TRUE.equals(product.getIsSold())) {
             throw new BusinessException("Satılmış bir ürün güncellenemez.");
         }

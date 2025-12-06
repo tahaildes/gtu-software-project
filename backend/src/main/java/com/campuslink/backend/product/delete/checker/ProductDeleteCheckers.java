@@ -12,13 +12,13 @@ public class ProductDeleteCheckers {
 
     private final ProductRepository productRepository;
 
-    public void check(Product product, Long userId) {
-        checkOnlyOwnerCanDelete(product, userId);
+    public void check(Product product) {
+        checkOnlyOwnerCanDelete(product, product.getUser().getId());
     }
 
-    //Ürün sahibi silme kontrolü
     private void checkOnlyOwnerCanDelete(Product product, Long currentUserId) {
 
+        //TODO: Ürün sahibi kontrolü
         if (!product.getUser().getId().equals(currentUserId)) {
             throw new BusinessException("Only owner user can delete products.");
         }

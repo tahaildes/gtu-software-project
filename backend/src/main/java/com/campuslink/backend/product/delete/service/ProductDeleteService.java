@@ -16,8 +16,10 @@ public class ProductDeleteService {
     private final ProductDeleteCheckers productDeleteCheckers;
 
     @Transactional
-    public RestResponse<Void> deleteProduct(final Product product, Long userId) {
-        productDeleteCheckers.check(product, userId);
+    public RestResponse<Void> deleteProduct(final Product product) {
+        
+        productDeleteCheckers.check(product);
+
         productDeleteActions.delete(product);
 
         return RestResponse.success(null, "Product deleted successfully.");
