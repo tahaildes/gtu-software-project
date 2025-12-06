@@ -54,7 +54,6 @@ public class ProductService {
         return productDeleteService.deleteProduct(product, userId);
     }
 
-    //Userdan kopyaladım. Bunu kullanabilmek için productId ekledim DTO'ya ama emin değilim
     public Product findByIdInternal(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Product not found."));

@@ -1,14 +1,16 @@
 package com.campuslink.backend.common.category.service;
 
-import com.campuslink.backend.common.category.entity.Category;
-import com.campuslink.backend.common.category.repository.CategoryRepository;
-import com.campuslink.backend.exception.BusinessException;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import com.campuslink.backend.common.category.entity.Category;
+import com.campuslink.backend.common.category.repository.CategoryRepository;
+import com.campuslink.backend.exception.BusinessException;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +26,7 @@ public class CategoryService {
 
     @Transactional(readOnly = true)
     public List<Category> findAll() {
+        System.out.print(categoryRepository.findAll());
         return categoryRepository.findAll();
     }
 }

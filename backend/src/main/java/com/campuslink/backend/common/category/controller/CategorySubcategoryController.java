@@ -1,5 +1,11 @@
 package com.campuslink.backend.common.category.controller;
 
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.campuslink.backend.common.category.dto.response.CategoryResponseDTO;
 import com.campuslink.backend.common.category.dto.response.SubCategoryResponseDTO;
 import com.campuslink.backend.common.category.mapper.CategoryMapper;
@@ -7,14 +13,10 @@ import com.campuslink.backend.common.category.mapper.SubcategoryMapper;
 import com.campuslink.backend.common.category.service.CategoryService;
 import com.campuslink.backend.common.category.service.SubcategoryService;
 import com.campuslink.backend.utils.response.RestResponse;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/categories")
@@ -37,7 +39,7 @@ public class CategorySubcategoryController {
                 .stream()
                 .map(categoryMapper::toDTO)
                 .toList();
-
+        
         return RestResponse.success(data, "Categories retrieved successfully.");
     }
 

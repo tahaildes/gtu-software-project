@@ -1,24 +1,30 @@
 package com.campuslink.backend.user.controller;
 
+import java.util.Map;
+
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.campuslink.backend.user.dto.request.UserCreateRequestDTO;
 import com.campuslink.backend.user.dto.request.UserUpdateRequestDTO;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.service.UserQueryService;
 import com.campuslink.backend.user.service.UserService;
 import com.campuslink.backend.utils.response.RestResponse;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -35,7 +41,7 @@ public class UserController {
             description = "Dynamically searches users using query filters, sorting and pagination (e.g., id.eq, name.ilike, sort=name,asc, pageNo, pageSize)."
     )
     @PostMapping("/search")
-    @RequestBody(
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Dynamic user search filters",
             required = false,
             content = @Content(
@@ -61,7 +67,7 @@ public class UserController {
     // CREATE -------------------------------------------------------
     @Operation(summary = "Create new user", description = "Creates a new user with GTU email verification.")
     @PostMapping("/create")
-    public RestResponse<Void> createUser(@Valid @RequestBody UserCreateRequestDTO dto) {
+    public RestResponse<Void> createUser(@Valid @org.springframework.web.bind.annotation.RequestBody UserCreateRequestDTO dto) {
         return userService.create(dto);
     }
 
@@ -71,7 +77,7 @@ public class UserController {
             description = "Updates a user’s profile information such as name, department, phone number and about section."
     )
     @PutMapping("/update")
-    public RestResponse<Void> update(@Valid @RequestBody UserUpdateRequestDTO dto) {
+    public RestResponse<Void> update(@Valid @org.springframework.web.bind.annotation.RequestBody UserUpdateRequestDTO dto) {
         return userService.update(dto);
     }
 
@@ -88,7 +94,7 @@ public class UserController {
     // SEND CODE ----------------------------------------------------
     @Operation(summary = "Send verification code", description = "Sends a verification code to a GTU email address.")
     @PostMapping("/send-verification-code")
-    public ResponseEntity<Map<String, Object>> sendCode(@RequestBody Map<String, String> body) {
+    public ResponseEntity<Map<String, Object>> sendCode(@org.springframework.web.bind.annotation.RequestBody Map<String, String> body) {
         String email = body.get("email");
         try {
             userService.sendCode(email);
