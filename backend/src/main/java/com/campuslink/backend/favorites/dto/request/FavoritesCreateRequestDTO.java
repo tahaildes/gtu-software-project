@@ -9,6 +9,5 @@ public record FavoritesCreateRequestDTO(
 
         @NotNull(message = "Ürün ID boş olamaz.")
         Long productId
-
 ) {
 }

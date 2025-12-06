@@ -9,9 +9,7 @@ import java.util.Optional;
 @Repository
 public interface FavoritesRepository extends JpaRepository<Favorites, Long> {
 
-    // Aynı kullanıcı aynı ürünü favoriye eklemiş mi?
     boolean existsByUserIdAndProductId(Long userId, Long productId);
-    /*TODO: Optional favorites kısmını sor */
-    // (Delete için kullanılabilir)
+
     Optional<Favorites> findByUserIdAndProductId(Long userId, Long productId);
 }
