@@ -51,7 +51,7 @@ public class AuctionView {
     @Column(name = "auction_updated_at")
     private LocalDateTime auctionUpdatedAt;
 
-    // --- Product Bilgileri (t_products) ---
+
     @Column(name = "product_id")
     private Long productId;
 
@@ -73,7 +73,6 @@ public class AuctionView {
     @Column(name = "favorite_count")
     private Integer favoriteCount;
 
-    // --- Seller Bilgileri (t_users) ---
     @Column(name = "seller_user_id")
     private Long sellerUserId;
 
@@ -89,7 +88,7 @@ public class AuctionView {
     @Column(name = "seller_department")
     private String sellerDepartment;
 
-    // --- Winner Bilgileri (t_users) ---
+
     @Column(name = "winner_user_id")
     private Long winnerUserId;
 
