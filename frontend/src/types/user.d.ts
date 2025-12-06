@@ -1,8 +1,8 @@
-export type UserRole = "USER" | "ADMIN";
-
 export interface User {
-    userId: number;
-    email: string;
-    fullName: string;
-    role: UserRole;
+  userId?: number;
+  email?: string | null;
+  fullName?: string | null;
+  role?: string | null;
+  profilePhotoUrl?: string | null;
+  donationPoints?: number | null;
 }

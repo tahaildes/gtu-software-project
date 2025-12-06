@@ -11,7 +11,7 @@ const instance = axios.create({
 // Request interceptor: local/session storage içindeki token'ı ekle
 instance.interceptors.request.use((config) => {
   const token =
-    localStorage.getItem("token") ?? sessionStorage.getItem("token");
+    localStorage.getItem("auth_token") ?? sessionStorage.getItem("auth_token");
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
