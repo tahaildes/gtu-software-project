@@ -9,8 +9,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 public record ProductUpdateRequestDTO(
-        //TODO: TAHAYA SOR
-        // Bence gerek yok ama bazı yerlerde kullanmam gerekti galiba
+
         @NotNull
         Long id,
 

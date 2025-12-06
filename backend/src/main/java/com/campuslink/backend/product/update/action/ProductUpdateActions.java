@@ -13,19 +13,14 @@ import org.springframework.stereotype.Component;
 @AllArgsConstructor
 @Component
 public class ProductUpdateActions {
+    
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final SubcategoryRepository subcategoryRepository;
 
-    // Entity'de imageUrls olmadığı için getter setter kullanamaıyorum.
-    //TODO: Taha'ya nasıl yapılacağını sor!
-    // TODO: Product Entity'de değişiklik yaptım.
-
     public Product update(ProductUpdateRequestDTO dto, final Product product,
                           final Category category, final Subcategory subcategory) {
 
-
-        //Aşağıdaki yorum satırını kullanabilmek için entity'e ekledim aslında.
         product.setCategory(category);
         product.setSubCategory(subcategory);
         product.setTitle(dto.title());

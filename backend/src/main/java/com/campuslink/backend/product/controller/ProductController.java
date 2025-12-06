@@ -34,6 +34,4 @@ public class ProductController {
     public RestResponse<Void> updateProducts(@Valid @RequestBody ProductUpdateRequestDTO dto) {
         return productService.update(dto);
     }
-
-
 }
