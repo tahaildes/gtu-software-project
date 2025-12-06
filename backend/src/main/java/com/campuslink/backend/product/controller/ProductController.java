@@ -84,6 +84,7 @@ public class ProductController {
             @org.springframework.web.bind.annotation.RequestBody Map<String, Object> filters
     ) {
 
+        
         //TODO: Bu kısmı gpt önerdi o yüzden tahaya sorulacak önce.
 
         // conditionStatus.eq -> enum'a çevir
