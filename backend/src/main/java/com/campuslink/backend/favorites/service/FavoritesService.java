@@ -37,9 +37,9 @@ public class FavoritesService {
         Favorites favorite = findByIdInternal(id);
         return favoritesDeleteService.deleteFavorite(favorite);
     }
-    
+
     public Favorites findByIdInternal(Long id) {
         return favoritesRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Favorite not found."));
+                .orElseThrow(() -> new BusinessException("Favorilenmiş ürün bulunamadı."));
     }
 }

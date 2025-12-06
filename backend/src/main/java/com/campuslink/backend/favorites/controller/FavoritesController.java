@@ -17,7 +17,6 @@ public class FavoritesController {
 
     private final FavoritesService favoritesService;
 
-    // CREATE -------------------------------------------------------
     @Operation(summary = "Yeni favori ekle", description = "Bir ürünü favorilere ekler.")
     @PostMapping("/create")
     public RestResponse<Void> createFavorite(@Valid @RequestBody FavoritesCreateRequestDTO dto) {
