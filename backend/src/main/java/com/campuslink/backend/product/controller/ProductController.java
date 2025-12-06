@@ -50,7 +50,6 @@ public class ProductController {
     @PostMapping("/search")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Dinamik ürün arama filtreleri",
-            required = false,
             content = @Content(
                     mediaType = "application/json",
                     schema = @Schema(implementation = Map.class),
