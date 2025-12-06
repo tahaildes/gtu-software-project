@@ -1,7 +1,5 @@
 package com.campuslink.backend.product.controller;
 
-import com.campuslink.backend.common.category.repository.CategoryRepository;
-import com.campuslink.backend.common.category.repository.SubcategoryRepository;
 import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
 import com.campuslink.backend.product.dto.request.ProductUpdateRequestDTO;
@@ -31,8 +29,6 @@ public class ProductController {
 
     private final ProductService productService;
     private final ProductQueryService productQueryService;
-    private final CategoryRepository categoryRepository;
-    private final SubcategoryRepository subcategoryRepository;
 
     // SEARCH ----------------------------------------------------------------------------------------
     @Operation(
@@ -83,7 +79,7 @@ public class ProductController {
     public ResponseEntity<Page<ProductView>> search(
             @org.springframework.web.bind.annotation.RequestBody Map<String, Object> filters
     ) {
-        
+
         // conditionStatus.eq -> enum'a çevir
         Object conditionVal = filters.get("conditionStatus.eq");
         if (conditionVal != null) {
