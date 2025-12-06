@@ -83,10 +83,7 @@ public class ProductController {
     public ResponseEntity<Page<ProductView>> search(
             @org.springframework.web.bind.annotation.RequestBody Map<String, Object> filters
     ) {
-
         
-        //TODO: Bu kısmı gpt önerdi o yüzden tahaya sorulacak önce.
-
         // conditionStatus.eq -> enum'a çevir
         Object conditionVal = filters.get("conditionStatus.eq");
         if (conditionVal != null) {
