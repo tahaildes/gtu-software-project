@@ -95,4 +95,12 @@ public class Product {
     @UpdateTimestamp
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
+
+    /*
+    @OneToMany
+    @JoinColumn(name = "PRODUCT_ID")
+    private ArrayList<ProductImages> images;
+
+     */
+
 }
