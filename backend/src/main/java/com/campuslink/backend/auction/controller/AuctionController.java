@@ -40,7 +40,6 @@ public class AuctionController {
     @PostMapping("/search")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Dynamic auction search filters",
-            required = false,
             content = @Content(
                     mediaType = "application/json",
                     schema = @Schema(implementation = Map.class),
