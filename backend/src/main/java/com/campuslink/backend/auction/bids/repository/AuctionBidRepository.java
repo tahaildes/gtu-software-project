@@ -8,5 +8,6 @@ import java.util.Optional;
 
 @Repository
 public interface AuctionBidRepository extends JpaRepository<AuctionBid, Long> {
+
     Optional<AuctionBid> findByAuction_IdAndIsWinning(Long auctionId, Boolean isWinning);
 }
