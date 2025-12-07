@@ -12,14 +12,13 @@ import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-
 @Getter
 @Setter
 @ToString
 @Entity
 @Table(name = "v_auction_bid")
 @Immutable
-public class AuctionBidView{
+public class AuctionBidView {
 
     @Id
     @Column(name = "bid_id")
@@ -33,7 +32,6 @@ public class AuctionBidView{
 
     @Column(name = "bid_created_at")
     private Instant bidCreatedAt;
-
 
     @Column(name = "auction_id")
     private Long auctionId;
@@ -55,7 +53,6 @@ public class AuctionBidView{
     @Column(name = "auction_status")
     private AuctionStatus auctionStatus;
 
-
     @Column(name = "user_id")
     private Long userId;
 
@@ -70,5 +67,4 @@ public class AuctionBidView{
 
     @Column(name = "user_department")
     private String userDepartment;
-
 }

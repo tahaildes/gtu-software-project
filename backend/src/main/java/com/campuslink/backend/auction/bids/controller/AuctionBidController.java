@@ -40,20 +40,19 @@ public class AuctionBidController {
     @PostMapping("/search")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Dynamic auction bid search filters",
-            required = false,
             content = @Content(
                     mediaType = "application/json",
                     schema = @Schema(implementation = Map.class),
                     examples = @ExampleObject(
                             value = """
-                                {
-                                  "pageNo": 0,
-                                  "pageSize": 10,
-                                  "userEmail.ilike": "test@gtu.edu.tr",
-                                  "auctionStatus.eq": "ACTIVE",
-                                  "sort": "bidCreatedAt,desc"
-                                }
-                                """
+                                    {
+                                      "pageNo": 0,
+                                      "pageSize": 10,
+                                      "userEmail.ilike": "test@gtu.edu.tr",
+                                      "auctionStatus.eq": "ACTIVE",
+                                      "sort": "bidCreatedAt,desc"
+                                    }
+                                    """
                     )
             )
     )
