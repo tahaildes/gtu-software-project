@@ -7,6 +7,7 @@ import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -21,7 +22,6 @@ public class AuctionView {
     @Column(name = "auction_id")
     private Long auctionId;
 
-    // --- Auction Bilgileri (t_auctions) ---
     @Column(name = "starting_price")
     private BigDecimal startingPrice;
 
@@ -51,7 +51,6 @@ public class AuctionView {
     @Column(name = "auction_updated_at")
     private LocalDateTime auctionUpdatedAt;
 
-
     @Column(name = "product_id")
     private Long productId;
 
@@ -60,7 +59,6 @@ public class AuctionView {
 
     @Column(name = "product_description")
     private String productDescription;
-
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
@@ -87,7 +85,6 @@ public class AuctionView {
 
     @Column(name = "seller_department")
     private String sellerDepartment;
-
 
     @Column(name = "winner_user_id")
     private Long winnerUserId;
