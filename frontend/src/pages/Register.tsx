@@ -1,5 +1,5 @@
 // src/pages/Register.tsx
-import React, { useState } from "react";
+import { useState } from "react";
 import FormInput from "../components/FormInput";
 import { useRegister } from "../hooks/useRegister";
 import PrivacyModal from "../components/PrivacyModal";

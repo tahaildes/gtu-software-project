@@ -1,5 +1,4 @@
 // src/components/ForgotPasswordModal.tsx
-import React from "react";
 
 type Controller = ReturnType<
   typeof import("../hooks/useForgotPassword").useForgotPassword

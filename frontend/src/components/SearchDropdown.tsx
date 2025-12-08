@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useSearch } from "../context/SearchContext";
 import { fetchCategories } from "../api/categories";
 import { searchProducts } from "../api/search";

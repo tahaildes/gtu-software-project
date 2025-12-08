@@ -80,6 +80,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/users/send-verification-code").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/users/forgot/send-code").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/users/forgot/reset").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/products/search").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
                 // Geri kalan her şey JWT ister
                 .anyRequest().authenticated()

@@ -1,36 +1,54 @@
 // src/App.tsx
 import React from "react";
-import {BrowserRouter as Router, Navigate, Route, Routes,} from "react-router-dom";
-import {AuthProvider} from "./auth/AuthProvider";
-import Home from "./pages/Home";
-import CampusLinkLogin from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
+import { AuthProvider } from "./auth/AuthProvider";
 
-import ProtectedRoute from "./routes/ProtectedRoute";
+import Home from "./pages/Home";
+import AddListingPage from "./pages/AddListingPage";
+// import Auctions from "./pages/Auctions"; // oluşturmadıysan ekle veya değiştir
+// import Market from "./pages/Market"; // Products listing page (opsiyonel)
+// import ProductDetails from "./pages/ProductDetails"; // opsiyonel
+import CampusLinkLogin from "./pages/Login";
 import Register from "./pages/Register";
 
+import ProtectedRoute from "./routes/ProtectedRoute";
+
 const App: React.FC = () => {
-    return (
-        <AuthProvider>
-            <Router>
-                <Routes>
-                    <Route path="/" element={<Home/>}/>
-                    <Route path="/login" element={<CampusLinkLogin/>}/>
-                    <Route path="/register" element={<Register/>}/>
-                    {/* Dashboard örneği: guest görebilir ama ProtectedRoute kullanalım - redirect login'a gider */}
-                    <Route
-                        path="/dashboard"
-                        element={
-                            <ProtectedRoute>
-                                <Dashboard/>
-                            </ProtectedRoute>
-                        }
-                    />
-                    <Route path="*" element={<Navigate to="/" replace/>}/>
-                </Routes>
-            </Router>
-        </AuthProvider>
-    );
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          {/* Public */}
+          <Route path="/" element={<Home />} />
+          {/* 
+          <Route path="/market" element={<Market />} />
+          <Route path="/products/:id" element={<ProductDetails />} />
+          <Route path="/auctions" element={<Auctions />} /> */}
+
+          <Route path="/login" element={<CampusLinkLogin />} />
+          <Route path="/register" element={<Register />} />
+
+          {/* Post ad / Add listing should be protected (require login) */}
+          <Route
+            path="/add-listing"
+            element={
+              <ProtectedRoute>
+                <AddListingPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
+  );
 };
 
 export default App;
