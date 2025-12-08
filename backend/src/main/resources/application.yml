@@ -3,7 +3,7 @@ spring:
     name: backend
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/gtu_takas_db
+    url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -53,5 +53,5 @@ logging:
 #TODO: secret'i env icine alabiliriz validity degisebilir bakmaliyiz
 security:
   jwt:
-    secret: "cok_uzun_ve_random_bir_secret_key_olmasi_gerekir_1234567890"
+    secret: ${JWT_SECRET}
     access-token-validity-ms: 3600000
