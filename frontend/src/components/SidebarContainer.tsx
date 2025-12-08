@@ -1,10 +1,27 @@
 // src/components/SidebarContainer.tsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar, { type CategoryDTO } from "./Sidebar";
 import { fetchCategories } from "../api/categories";
 import { useAuth } from "../hooks/useAuth";
 
-export default function SidebarContainer() {
+type Props = {
+  selectedCategory?: string | null;
+  // onSelectCategory now accepts (id|null, label?)
+  onSelectCategory?: (catId: string | null, catLabel?: string | null) => void;
+  // allow null to clear quick filters
+  onQuickFilter?: (filters: Record<string, any> | null) => void;
+  showInactive?: boolean;
+  // optional filter label to show active quick-filter
+  selectedFilterLabel?: string | null;
+};
+
+export default function SidebarContainer({
+  selectedCategory = null,
+  onSelectCategory,
+  onQuickFilter,
+  showInactive = false,
+  selectedFilterLabel = null,
+}: Props) {
   const { token } = useAuth();
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -16,7 +33,7 @@ export default function SidebarContainer() {
     fetchCategories()
       .then((data) => {
         if (!mounted) return;
-        setCategories(data);
+        setCategories(data ?? []);
         setError(null);
       })
       .catch((err) => {
@@ -36,7 +53,6 @@ export default function SidebarContainer() {
 
   if (loading) {
     return (
-      // basit skeleton / placeholder
       <aside className="col-span-3 space-y-6">
         <div className="bg-gray-200 animate-pulse h-40 rounded-xl" />
         <div className="bg-gray-200 animate-pulse h-60 rounded-xl" />
@@ -52,5 +68,15 @@ export default function SidebarContainer() {
     );
   }
 
-  return <Sidebar categories={categories} />;
+  return (
+    <Sidebar
+      categories={categories}
+      donationItems={[]}
+      showInactive={showInactive}
+      selectedCategory={selectedCategory}
+      selectedFilterLabel={selectedFilterLabel}
+      onSelectCategory={onSelectCategory}
+      onQuickFilter={onQuickFilter}
+    />
+  );
 }

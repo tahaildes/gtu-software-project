@@ -1,10 +1,10 @@
 // src/components/Header.tsx
-import React, { useContext, useMemo } from "react";
-import { Search } from "lucide-react";
+import { useContext, useMemo } from "react";
+
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { storage } from "../utils/storage";
-import { useSearch } from "../context/SearchContext";
+
 import type { User } from "../types/user";
 import SearchDropdown from "./SearchDropdown";
 

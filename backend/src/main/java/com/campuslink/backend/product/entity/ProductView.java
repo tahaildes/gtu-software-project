@@ -1,16 +1,24 @@
 package com.campuslink.backend.product.entity;
 
-import com.campuslink.backend.product.enums.ProductCondition;
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import com.campuslink.backend.product.enums.ProductCondition;
+import com.campuslink.backend.product.enums.ProductStatus;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "v_products")
@@ -19,6 +27,7 @@ import java.time.LocalDateTime;
 @ToString
 @Immutable
 public class ProductView {
+
     @Id
     private Long id;
 
@@ -48,7 +57,10 @@ public class ProductView {
     @Column(name = "condition_status")
     private ProductCondition conditionStatus;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "status")
+    private ProductStatus status;
 
     @Column(name = "view_count")
     private Integer viewCount;
