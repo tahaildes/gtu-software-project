@@ -1,13 +1,25 @@
 package com.campuslink.backend.favorites.controller;
 
+import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.favorites.dto.request.FavoritesCreateRequestDTO;
+import com.campuslink.backend.favorites.entity.FavoritesView;
+import com.campuslink.backend.favorites.service.FavoritesQueryService;
 import com.campuslink.backend.favorites.service.FavoritesService;
+import com.campuslink.backend.product.enums.ProductCondition;
+import com.campuslink.backend.product.enums.ProductStatus;
 import com.campuslink.backend.utils.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/favorites")
@@ -16,6 +28,58 @@ import org.springframework.web.bind.annotation.*;
 public class FavoritesController {
 
     private final FavoritesService favoritesService;
+    private final FavoritesQueryService favoritesQueryService;
+
+    // SEARCH -------------------------------------------------------
+    @Operation(
+            summary = "Search favorites",
+            description = "Dynamically searches favorites using query filters, sorting and pagination (e.g., favoriteUserId.eq, productTitle.ilike, sort=favoriteCreatedAt,desc, pageNo, pageSize)."
+    )
+    @PostMapping("/search")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Dynamic favorites search filters",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = Map.class),
+                    examples = @ExampleObject(
+                            value = """
+                                    {
+                                      "pageNo": 0,
+                                      "pageSize": 10,
+                                      "favoriteUserId.eq": 1,
+                                      "productTitle.ilike": "mouse",
+                                      "productCondition.eq": "USED",
+                                      "sort": "favoriteCreatedAt,desc"
+                                    }
+                                    """
+                    )
+            )
+    )
+    public ResponseEntity<Page<FavoritesView>> search(@RequestBody Map<String, Object> filters) {
+
+        Object conditionVal = filters.get("productCondition.eq");
+        if (conditionVal != null) {
+            try {
+                ProductCondition condition = ProductCondition.valueOf(conditionVal.toString());
+                filters.put("productCondition.eq", condition);
+            } catch (IllegalArgumentException e) {
+                throw new BusinessException("Invalid product condition: " + conditionVal);
+            }
+        }
+
+        Object statusVal = filters.get("productStatus.eq");
+        if (statusVal != null) {
+            try {
+                ProductStatus status = ProductStatus.valueOf(statusVal.toString());
+                filters.put("productStatus.eq", status);
+            } catch (IllegalArgumentException e) {
+                throw new BusinessException("Invalid product status: " + statusVal);
+            }
+        }
+        
+
+        return ResponseEntity.ok(favoritesQueryService.search(filters));
+    }
 
     // CREATE -------------------------------------------------------
     @Operation(summary = "Yeni favori ekle", description = "Bir ürünü favorilere ekler.")
