@@ -10,12 +10,9 @@ import { AuthProvider } from "./auth/AuthProvider";
 
 import Home from "./pages/Home";
 import AddListingPage from "./pages/AddListingPage";
-// import Auctions from "./pages/Auctions"; // oluşturmadıysan ekle veya değiştir
-// import Market from "./pages/Market"; // Products listing page (opsiyonel)
-// import ProductDetails from "./pages/ProductDetails"; // opsiyonel
 import CampusLinkLogin from "./pages/Login";
 import Register from "./pages/Register";
-
+import ProfilePage from "./pages/ProfilePage"
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 const App: React.FC = () => {
@@ -42,6 +39,16 @@ const App: React.FC = () => {
               </ProtectedRoute>
             }
           />
+
+            { /* PROFILE PAGE */}
+            <Route
+                path="/profile"
+                element={
+                    <ProtectedRoute>
+                        <ProfilePage />
+                    </ProtectedRoute>
+                }
+            />
 
           {/* fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

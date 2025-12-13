@@ -107,4 +107,7 @@ public class ProductView {
 
     @Column(name = "subcategory_name")
     private String subcategoryName;
+
+    @Column(name = "main_image_url")
+    private String mainImageUrl;
 }

@@ -8,6 +8,7 @@ import com.campuslink.backend.user.create.service.UserCreateService;
 import com.campuslink.backend.user.delete.service.UserDeleteService;
 import com.campuslink.backend.user.dto.request.UserCreateRequestDTO;
 import com.campuslink.backend.user.dto.request.UserUpdateRequestDTO;
+import com.campuslink.backend.user.dto.response.UserProfileResponseDTO;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.repository.UserRepository;
 import com.campuslink.backend.user.update.service.UserUpdateService;
@@ -43,6 +44,22 @@ public class UserService {
 
     public void sendCode(String email) {
         verificationService.generateAndSendCode(email);
+    }
+
+    @Transactional(readOnly = true)
+    public UserProfileResponseDTO getProfile(Long userId) {
+        User user = findByIdInternal(userId);
+        return UserProfileResponseDTO.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .fullName(user.getFullName())
+                .department(user.getDepartment())
+                .phoneNumber(user.getPhoneNumber())
+                .profilePhotoUrl(user.getProfilePhotoUrl())
+                .about(user.getAbout())
+                .donationPoints(user.getDonationPoints())
+                .createdAt(user.getCreatedAt())
+                .build();
     }
 
     public User findByIdInternal(Long id) {
