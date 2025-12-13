@@ -10,12 +10,15 @@ interface AuthProviderProps {
 }
 
 interface TokenPayload {
-  userId: number;
+  sub?: string;
+  userId?: number;
   email: string;
   fullName: string;
   role: string;
   profilePhotoUrl?: string;
   donation_points?: number;
+  department?: string;
+  memberSince?: number;
   iat?: number;
   exp?: number;
 }
@@ -41,13 +44,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const parseToken = (t: string) => {
     try {
       const decoded = jwtDecode<TokenPayload>(t);
+      // userId claim veya sub claim'inden al
+      const userId = decoded.userId ?? (decoded.sub ? parseInt(decoded.sub, 10) : undefined);
       const userFromToken: User = {
-        userId: decoded.userId,
+        userId: userId,
         email: decoded.email,
         fullName: decoded.fullName,
         role: decoded.role,
         profilePhotoUrl: decoded.profilePhotoUrl ?? null,
         donationPoints: decoded.donation_points ?? 0,
+        department: decoded.department ?? null,
+        memberSince: decoded.memberSince ?? undefined,
       };
       return userFromToken;
     } catch (err) {
@@ -127,8 +134,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     applyTokenToApi(null);
   };
 
+  const updateUser = (updates: Partial<User>) => {
+    setUser(prev => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...updates };
+      storage.setUserLocal(updated);
+      return updated;
+    });
+  };
+
   const contextValue = useMemo(
-    () => ({ user, token, loading, login, logout }),
+    () => ({ user, token, loading, login, logout, updateUser }),
     [user, token, loading]
   );
 

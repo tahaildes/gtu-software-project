@@ -53,6 +53,12 @@ public class AuctionBidView {
     @Column(name = "auction_status")
     private AuctionStatus auctionStatus;
 
+    @Column(name = "product_title")
+    private String productTitle;
+
+    @Column(name = "product_image_url")
+    private String productImageUrl;
+
     @Column(name = "user_id")
     private Long userId;
 

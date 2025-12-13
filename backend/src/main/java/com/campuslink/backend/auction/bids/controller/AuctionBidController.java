@@ -6,21 +6,21 @@ import com.campuslink.backend.auction.bids.service.AuctionBidQueryService;
 import com.campuslink.backend.auction.bids.service.AuctionBidService;
 import com.campuslink.backend.auction.entity.AuctionStatus;
 import com.campuslink.backend.exception.BusinessException;
+import com.campuslink.backend.security.JwtTokenProvider;
 import com.campuslink.backend.utils.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -31,6 +31,7 @@ public class AuctionBidController {
 
     private final AuctionBidService auctionBidService;
     private final AuctionBidQueryService auctionBidQueryService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     // SEARCH
     @Operation(
@@ -75,5 +76,41 @@ public class AuctionBidController {
     @PostMapping("/create")
     public RestResponse<Long> createAuctionBid(@Valid @RequestBody AuctionBidCreateRequestDTO dto) {
         return auctionBidService.create(dto);
+    }
+
+    @Operation(
+            summary = "Get my bids",
+            description = "Returns the current user's auction bids with optional status filter and pagination."
+    )
+    @GetMapping("/my-bids")
+    public ResponseEntity<Page<AuctionBidView>> getMyBids(
+            HttpServletRequest request,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int pageNo,
+            @RequestParam(defaultValue = "10") int pageSize
+    ) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            throw new BusinessException("Authorization header missing");
+        }
+        String token = authHeader.substring(7);
+        Long userId = jwtTokenProvider.getUserId(token);
+
+        Map<String, Object> filters = new HashMap<>();
+        filters.put("userId.eq", userId);
+        filters.put("pageNo", pageNo);
+        filters.put("pageSize", pageSize);
+        filters.put("sort", "bidCreatedAt,desc");
+
+        if (status != null && !status.isEmpty() && !status.equalsIgnoreCase("All")) {
+            try {
+                AuctionStatus auctionStatus = AuctionStatus.valueOf(status.toUpperCase());
+                filters.put("auctionStatus.eq", auctionStatus);
+            } catch (IllegalArgumentException e) {
+                throw new BusinessException("Invalid auction status: " + status);
+            }
+        }
+
+        return ResponseEntity.ok(auctionBidQueryService.search(filters));
     }
 }

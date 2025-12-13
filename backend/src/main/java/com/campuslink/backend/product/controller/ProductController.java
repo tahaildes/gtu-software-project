@@ -7,6 +7,7 @@ import com.campuslink.backend.product.entity.ProductView;
 import com.campuslink.backend.product.enums.ProductCondition;
 import com.campuslink.backend.product.service.ProductQueryService;
 import com.campuslink.backend.product.service.ProductService;
+import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.utils.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -17,6 +18,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -29,6 +31,17 @@ public class ProductController {
 
     private final ProductService productService;
     private final ProductQueryService productQueryService;
+
+    // MY LISTINGS -----------------------------------------------------------------------------------
+    @Operation(summary = "Kullanıcının kendi ürünlerini getir", description = "Oturum açmış kullanıcının tüm ürünlerini listeler.")
+    @GetMapping("/my-listings")
+    public ResponseEntity<Page<ProductView>> getMyListings(
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int pageNo,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        User user = (User) authentication.getPrincipal();
+        return ResponseEntity.ok(productQueryService.getMyListings(user.getId(), pageNo, pageSize));
+    }
 
     // SEARCH ----------------------------------------------------------------------------------------
     @Operation(
