@@ -29,7 +29,7 @@ public class AuctionFinalizationService {
     private final ProductRepository productRepository;
     private final AuctionNotificationService notificationService;
 
-    @Scheduled(cron = "0 * * * * *")
+    @Scheduled(cron = "0 0 * * * *")
     @Transactional
     public void finalizeExpiredAuctions() {
         LocalDateTime now = LocalDateTime.now();
