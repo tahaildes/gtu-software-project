@@ -8,6 +8,7 @@ import com.campuslink.backend.auction.repository.AuctionRepository;
 import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.product.enums.ProductStatus;
 import com.campuslink.backend.product.repository.ProductRepository;
+import com.campuslink.backend.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -15,8 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +29,7 @@ public class AuctionFinalizationService {
     private final ProductRepository productRepository;
     private final AuctionNotificationService notificationService;
 
-    @Scheduled(cron = "0 0 * * * *")
+    @Scheduled(cron = "0 * * * * *")
     @Transactional
     public void finalizeExpiredAuctions() {
         LocalDateTime now = LocalDateTime.now();
@@ -73,5 +74,17 @@ public class AuctionFinalizationService {
 
         notificationService.notifyWinner(auction, winningBid);
 
+        List<AuctionBid> uniqueLoserBids =
+                auctionBidRepository.findUniqueLoserBidsPerUser(auction.getId());
+
+        Long winnerUserId = winningBid.getUser() != null ? winningBid.getUser().getId() : null;
+
+        Set<User> losingUsers = uniqueLoserBids.stream()
+                .map(AuctionBid::getUser)
+                .filter(Objects::nonNull)
+                .filter(u -> winnerUserId == null || !winnerUserId.equals(u.getId()))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+
+        notificationService.notifyLosers(auction, winningBid.getBidAmount(), losingUsers);
     }
 }
