@@ -1,28 +1,35 @@
 package com.campuslink.backend.favorites.controller;
 
+import java.util.Map;
+
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.favorites.dto.request.FavoritesCreateRequestDTO;
 import com.campuslink.backend.favorites.dto.response.FavoriteItemDTO;
-import com.campuslink.backend.security.JwtTokenProvider;
 import com.campuslink.backend.favorites.entity.FavoritesView;
 import com.campuslink.backend.favorites.service.FavoritesQueryService;
 import com.campuslink.backend.favorites.service.FavoritesService;
 import com.campuslink.backend.product.enums.ProductCondition;
 import com.campuslink.backend.product.enums.ProductStatus;
+import com.campuslink.backend.security.JwtTokenProvider;
 import com.campuslink.backend.utils.response.RestResponse;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/favorites")
@@ -80,7 +87,6 @@ public class FavoritesController {
                 throw new BusinessException("Invalid product status: " + statusVal);
             }
         }
-        
 
         return ResponseEntity.ok(favoritesQueryService.search(filters));
     }
@@ -88,7 +94,27 @@ public class FavoritesController {
     // CREATE -------------------------------------------------------
     @Operation(summary = "Yeni favori ekle", description = "Bir ürünü favorilere ekler.")
     @PostMapping("/create")
-    public RestResponse<Void> createFavorite(@Valid @RequestBody FavoritesCreateRequestDTO dto) {
+    public RestResponse<Void> createFavorite(@RequestBody Map<String, Object> payload, HttpServletRequest request) {
+        Object productIdObj = payload.get("productId");
+        if (productIdObj == null) {
+            throw new BusinessException("Product id is required.");
+        }
+
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            throw new BusinessException("Authorization header missing");
+        }
+        String token = authHeader.substring(7);
+        Long userId = jwtTokenProvider.getUserId(token);
+
+        Long productId;
+        try {
+            productId = Long.valueOf(productIdObj.toString());
+        } catch (NumberFormatException e) {
+            throw new BusinessException("Invalid product id: " + productIdObj);
+        }
+
+        FavoritesCreateRequestDTO dto = new FavoritesCreateRequestDTO(userId, productId);
         return favoritesService.create(dto);
     }
 

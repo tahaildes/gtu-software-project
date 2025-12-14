@@ -7,9 +7,44 @@ import {
   List,
   ChevronLeft,
   ChevronRight,
+  User,
 } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import LoginModal from "./LoginModal";
+import {
+  getMyFavorites,
+  createFavorite,
+  removeFavorite,
+} from "../api/favoritesService";
 import { searchProducts, makeSearchRequest } from "../api/productsService";
 import type { ProductDto } from "../types/ProductDto";
+
+// helpers similar to ProductsCatalogBig
+function normalizeImageValue(v: any): string | null {
+  if (!v) return null;
+  if (typeof v === "string") return v;
+  if (typeof v === "object") {
+    if (typeof v.url === "string") return v.url;
+    if (typeof v.src === "string") return v.src;
+    if (typeof v.path === "string") return v.path;
+    try {
+      if (typeof v.toString === "function") return String(v.toString());
+    } catch {}
+  }
+  return null;
+}
+
+function formatPrice(p: number | string | undefined | null) {
+  if (p == null || p === "") return "";
+  const n = Number(p);
+  if (!Number.isFinite(n)) return String(p);
+  return (
+    n.toLocaleString(undefined, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }) + " ₺"
+  );
+}
 
 type Props = {
   pageSize?: number;
@@ -32,9 +67,13 @@ export default function ProductsCatalog({
   const [sort, setSort] = useState<string>(initialSort);
   const [pageNo, setPageNo] = useState<number>(0);
   const [items, setItems] = useState<ProductDto[]>([]);
+  const { user } = useAuth();
+  const [favoritesMap, setFavoritesMap] = useState<Record<number, number>>({});
+  const [favLoading, setFavLoading] = useState<Record<number, boolean>>({});
   const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
   const sortOptions = useMemo(
     () => [
@@ -68,6 +107,74 @@ export default function ProductsCatalog({
     }
   }
 
+  // load current user's favorites
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      if (!user?.userId) {
+        if (mounted) setFavoritesMap({});
+        return;
+      }
+      try {
+        const res = await getMyFavorites({ pageNo: 0, pageSize: 1000 });
+        if (!mounted) return;
+        const map: Record<number, number> = {};
+        (res?.content ?? []).forEach((f: any) => {
+          const pid = Number(f?.product_id ?? f?.productId ?? f?.productId);
+          const fid = Number(
+            f?.favorite_id ?? f?.favoriteId ?? f?.id ?? f?.favoriteId
+          );
+          if (pid) map[pid] = fid;
+        });
+        setFavoritesMap(map);
+      } catch (e) {
+        // ignore
+      }
+    };
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, [user?.userId]);
+
+  const toggleFavorite = async (productId: number) => {
+    if (!user?.userId) {
+      setShowLoginModal(true);
+      return;
+    }
+    const existing = favoritesMap[productId];
+    if (favLoading[productId]) return;
+    setFavLoading((s) => ({ ...s, [productId]: true }));
+    try {
+      if (existing) {
+        await removeFavorite(Number(existing));
+        setFavoritesMap((s) => {
+          const copy = { ...s };
+          delete copy[productId];
+          return copy;
+        });
+      } else {
+        await createFavorite(Number(productId));
+        try {
+          const res = await getMyFavorites({ pageNo: 0, pageSize: 1000 });
+          const map: Record<number, number> = {};
+          (res?.content ?? []).forEach((f: any) => {
+            const pid = Number(f?.product_id ?? f?.productId ?? f?.productId);
+            const fid2 = Number(
+              f?.favorite_id ?? f?.favoriteId ?? f?.id ?? f?.favoriteId
+            );
+            if (pid) map[pid] = fid2;
+          });
+          setFavoritesMap(map);
+        } catch (e) {}
+      }
+    } catch (e) {
+      // ignore
+    } finally {
+      setFavLoading((s) => ({ ...s, [productId]: false }));
+    }
+  };
+
   // initial load & sort/filter change
   useEffect(() => {
     setPageNo(0);
@@ -87,15 +194,20 @@ export default function ProductsCatalog({
   }
 
   function getImage(p: ProductDto) {
-    return (
-      (p.images?.[0] as any)?.url ??
-      (Array.isArray(p.images) && typeof p.images[0] === "string"
-        ? p.images[0]
-        : undefined) ??
-      p.imageUrl ??
-      p.image ??
-      ""
-    );
+    const main = normalizeImageValue((p as any).mainImageUrl);
+    if (main) return main;
+    const arr = (p as any).images;
+    if (Array.isArray(arr) && arr.length > 0) {
+      for (let i = 0; i < arr.length; i++) {
+        const v = normalizeImageValue(arr[i]);
+        if (v) return v;
+      }
+    }
+    const v1 = normalizeImageValue((p as any).imageUrl);
+    if (v1) return v1;
+    const v2 = normalizeImageValue((p as any).image);
+    if (v2) return v2;
+    return "";
   }
 
   function renderCard(p: ProductDto) {
@@ -110,8 +222,18 @@ export default function ProductsCatalog({
           className="relative w-full aspect-square bg-cover bg-center"
           style={{ backgroundImage: `url("${img}")` }}
         >
-          <div className="absolute top-2 left-2 px-2 py-1 text-xs font-bold text-white uppercase bg-[#469088] rounded">
-            {p.isFree ? "Free" : p.status ?? "Item"}
+          <div
+            className="absolute top-2 left-2 px-2 py-1 text-xs font-bold text-white uppercase rounded"
+            style={{
+              backgroundColor: "rgb(85 143 158 / var(--tw-bg-opacity, 1))",
+            }}
+          >
+            {(() => {
+              const donation =
+                Boolean(p.isFree) || (p as any)?.listingType === "DONATION";
+              const auction = Boolean((p as any)?.isNegotiable);
+              return donation ? "Donation" : auction ? "Auction" : "For Sale";
+            })()}
           </div>
 
           <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -120,8 +242,30 @@ export default function ProductsCatalog({
             </button>
           </div>
 
-          <button className="absolute top-2 right-2 p-1.5 rounded-full bg-white/20 text-white backdrop-blur-sm">
-            <Heart size={18} />
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFavorite(Number(p.id));
+            }}
+            aria-label={
+              favoritesMap[Number(p.id)]
+                ? "Remove favorite"
+                : "Add to favorites"
+            }
+            className={`absolute top-2 right-2 p-1.5 rounded-full bg-white/20 text-white backdrop-blur-sm transition-transform duration-150 ${
+              favLoading[Number(p.id)] ? "opacity-60" : "hover:scale-105"
+            }`}
+          >
+            <Heart
+              size={18}
+              className={`${
+                favoritesMap[Number(p.id)] ? "text-red-600" : "text-white"
+              } `}
+              {...(favoritesMap[Number(p.id)]
+                ? { fill: "currentColor", stroke: "none" }
+                : {})}
+            />
           </button>
         </div>
 
@@ -130,20 +274,35 @@ export default function ProductsCatalog({
             {p.title}
           </p>
           <p className="text-lg font-bold text-gray-900 dark:text-white">
-            {p.isFree ? "Donation" : p.price ? `$${p.price}` : ""}
+            {(() => {
+              const donation =
+                Boolean(p.isFree) || (p as any)?.listingType === "DONATION";
+              return donation ? "Donation" : formatPrice(p.price as any);
+            })()}
           </p>
 
           <div className="flex items-center gap-2 mt-2">
-            {p.user && (p.user as any)?.avatarUrl && (
+            {p.user && (p.user as any)?.avatarUrl ? (
               <div
                 className="w-6 h-6 rounded-full bg-cover bg-center"
                 style={{
                   backgroundImage: `url("${(p.user as any).avatarUrl}")`,
                 }}
               />
+            ) : (
+              <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                <User size={14} className="text-gray-500 dark:text-gray-400" />
+              </div>
             )}
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              {(p.user as any)?.firstName ?? (p.user as any)?.name ?? ""}
+              {[
+                (p.user as any)?.firstName ?? (p as any)?.sellerFirstName ?? "",
+                (p.user as any)?.lastName ?? (p as any)?.sellerLastName ?? "",
+              ]
+                .filter(Boolean)
+                .join(" ") ||
+                (p.user as any)?.name ||
+                ""}
             </p>
           </div>
 
@@ -168,9 +327,35 @@ export default function ProductsCatalog({
         onClick={() => onItemClick?.(p)}
       >
         <div
-          className="w-28 min-w-[7rem] h-28 bg-cover bg-center rounded"
+          className="w-28 min-w-[7rem] h-28 bg-cover bg-center rounded relative"
           style={{ backgroundImage: `url("${img}")` }}
-        />
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFavorite(Number(p.id));
+            }}
+            aria-label={
+              favoritesMap[Number(p.id)]
+                ? "Remove favorite"
+                : "Add to favorites"
+            }
+            className={`absolute top-2 right-2 p-1.5 rounded-full bg-white/90 text-gray-800 dark:bg-black/60 transition-transform duration-150 ${
+              favLoading[Number(p.id)] ? "opacity-60" : "hover:scale-105"
+            }`}
+          >
+            <Heart
+              size={16}
+              className={`${
+                favoritesMap[Number(p.id)] ? "text-red-600" : "text-gray-600"
+              } `}
+              {...(favoritesMap[Number(p.id)]
+                ? { fill: "currentColor", stroke: "none" }
+                : {})}
+            />
+          </button>
+        </div>
         <div className="flex-1">
           <p className="font-medium text-gray-800 dark:text-gray-200">
             {p.title}
@@ -180,7 +365,11 @@ export default function ProductsCatalog({
           </p>
           <div className="mt-3 flex items-center justify-between">
             <div className="text-sm font-bold">
-              {p.isFree ? "Donation" : p.price ? `$${p.price}` : ""}
+              {(() => {
+                const donation =
+                  Boolean(p.isFree) || (p as any)?.listingType === "DONATION";
+                return donation ? "Donation" : formatPrice(p.price as any);
+              })()}
             </div>
             <div className="text-xs text-gray-500 dark:text-gray-400">
               {p.meetingLocation ?? ""}
@@ -309,6 +498,13 @@ export default function ProductsCatalog({
           </button>
         </nav>
       </div>
+
+      {/* Login Modal for protected actions */}
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        message="Favorilere eklemek için giriş yapmalısınız"
+      />
     </div>
   );
 }
