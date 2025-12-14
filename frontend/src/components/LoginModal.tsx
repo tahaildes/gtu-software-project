@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
 type LoginModalProps = {
@@ -21,6 +22,7 @@ export default function LoginModal({
   const [submitting, setSubmitting] = useState(false);
 
   const auth = useAuth();
+  const navigate = useNavigate();
 
   if (!isOpen) return null;
 
@@ -169,7 +171,10 @@ export default function LoginModal({
         <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 px-6 py-4 text-center text-sm text-gray-600 dark:text-gray-400">
           Hesabınız yok mu?{" "}
           <button
-            onClick={handleClose}
+            onClick={() => {
+              handleClose();
+              navigate("/register");
+            }}
             className="text-teal-600 hover:text-teal-700 font-semibold dark:text-teal-400 dark:hover:text-teal-300"
           >
             Kayıt olun
