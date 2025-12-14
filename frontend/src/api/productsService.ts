@@ -136,6 +136,39 @@ export async function createProduct(
   }
 }
 
+/** Get product by ID */
+export async function getProductById(
+  id: number,
+  opts?: { signal?: AbortSignal }
+): Promise<ProductDto> {
+  try {
+    const res = await api.get(`/products/${id}`, { signal: opts?.signal });
+    return res.data ?? res.data?.data ?? res;
+  } catch (err: any) {
+    if (isCanceledError(err)) throw new Error("request-cancelled");
+    throw err;
+  }
+}
+
+/** Increment product view count (auth required) */
+export async function incrementProductView(
+  id: number,
+  opts?: { signal?: AbortSignal }
+): Promise<number> {
+  try {
+    const res = await api.post(`/products/${id}/view`, null, {
+      signal: opts?.signal,
+    });
+    const data = res?.data ?? {};
+    // RestResponse<T>: data may live at data.data
+    const value = data?.data ?? data;
+    return Number(value);
+  } catch (err: any) {
+    if (isCanceledError(err)) throw new Error("request-cancelled");
+    throw err;
+  }
+}
+
 /** Donation search builder */
 export function makeDonationSearchRequest(
   overrides?: Partial<SearchRequest>
@@ -164,6 +197,7 @@ export function makeSearchRequest(
 export default {
   searchProducts,
   createProduct,
+  incrementProductView,
   makeDonationSearchRequest,
   makeSearchRequest,
 };

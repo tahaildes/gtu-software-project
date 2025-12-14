@@ -1,5 +1,11 @@
 package com.campuslink.backend.auth.service;
 
+import java.time.LocalDateTime;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
 import com.campuslink.backend.auth.dto.request.LoginRequestDTO;
 import com.campuslink.backend.auth.dto.response.LoginResponseDTO;
 import com.campuslink.backend.exception.BusinessException;
@@ -7,13 +13,9 @@ import com.campuslink.backend.security.JwtTokenProvider;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.repository.UserRepository;
 import com.campuslink.backend.utils.response.RestResponse;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -27,11 +29,11 @@ public class AuthService {
 
         User user = userRepository
                 .findByEmailIgnoreCase(request.email())
-                .orElseThrow(() ->
-                        new BusinessException(
-                                "User with this email does not exist.",
-                                HttpStatus.NOT_FOUND
-                        )
+                .orElseThrow(()
+                        -> new BusinessException(
+                        "User with this email does not exist.",
+                        HttpStatus.NOT_FOUND
+                )
                 );
 
         if (Boolean.FALSE.equals(user.getIsActive())) {
@@ -63,5 +65,17 @@ public class AuthService {
         );
 
         return RestResponse.success(response, "Login successful.");
+    }
+
+    public boolean validateToken(String token) {
+        return tokenProvider.validateToken(token);
+    }
+
+    public Long getUserIdFromToken(String token) {
+        return tokenProvider.getUserId(token);
+    }
+
+    public String generateTokenForUser(User user) {
+        return tokenProvider.generateAccessToken(user);
     }
 }

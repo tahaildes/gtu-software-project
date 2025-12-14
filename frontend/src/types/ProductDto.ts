@@ -5,7 +5,10 @@ export type UserLiteDto = {
   firstName?: string | null;
   lastName?: string | null;
   email?: string | null;
+  phone?: string | null;
+  phoneNumber?: string | null;
   avatarUrl?: string | null;
+  profilePhotoUrl?: string | null;
 };
 
 export type CategoryLiteDto = {
@@ -41,6 +44,17 @@ export type ProductCreateRequestDTO = {
 
   isFree: boolean; // @NotNull
   isNegotiable: boolean; // @NotNull
+
+  // Listing type info (backend may use this to branch behaviour)
+  listingType?: "SALE" | "AUCTION" | "DONATION";
+
+  // Auction-specific fields
+  auctionStartingPrice?: number | string | null;
+  auctionDurationDays?: number | null;
+
+  // Donation-specific fields
+  donationStartingPoints?: number | string | null;
+  donationDurationDays?: number | null;
 
   // ProductCondition enum (backend'de enum isimleri neyse onu gönder)
   productCondition: string;
