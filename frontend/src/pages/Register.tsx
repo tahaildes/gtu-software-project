@@ -138,11 +138,11 @@ export default function Register() {
                   className="block w-full rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-3 text-text dark:text-text-dark focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                 >
                   <option value="">Select Faculty</option>
-                  <option value="muhendislik">Mühendislik Fakültesi</option>
+                  <option value="muhendislik">Engineering Faculty</option>
                   <option value="iktisadi">
-                    İktisadi ve İdari Bilimler Fakültesi
+                    Faculty of Economics and Administrative Sciences
                   </option>
-                  <option value="egitim">Eğitim Fakültesi</option>
+                  <option value="egitim">Education Faculty</option>
                 </select>
               </div>
 
@@ -160,10 +160,10 @@ export default function Register() {
                   className="block w-full rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-3 text-text dark:text-text-dark focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                 >
                   <option value="">Select Year</option>
-                  <option value="1">1. Sınıf</option>
-                  <option value="2">2. Sınıf</option>
-                  <option value="3">3. Sınıf</option>
-                  <option value="4">4. Sınıf</option>
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
                 </select>
               </div>
             </div>
