@@ -6,7 +6,6 @@ import org.springframework.data.jpa.domain.Specification;
 
 public class ProductSpecification {
 
-    // 🔒 Utility class → instance alınmasın
     private ProductSpecification() {
         throw new BusinessException("Utility class");
     }

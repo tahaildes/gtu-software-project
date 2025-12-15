@@ -17,13 +17,12 @@ export interface CategoryResponseDTO {
   isActive: boolean;
 }
 
-// Subcategory DTO (backend'de varsa)
+// Subcategory DTO
 export interface SubCategoryResponseDTO {
   id: number;
+  category: CategoryResponseDTO;
   name: string;
   description: string | null;
-  iconUrl: string | null;
   orderIndex: number | null;
   isActive: boolean;
-  parentCategoryId: number;
 }

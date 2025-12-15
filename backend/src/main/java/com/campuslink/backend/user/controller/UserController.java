@@ -46,6 +46,13 @@ public class UserController {
         return ResponseEntity.ok(userService.getProfile(currentUser.getId()));
     }
 
+    // GET USER BY ID -----------------------------------------------
+    @Operation(summary = "Get user by ID", description = "Returns public user profile information including contact details.")
+    @GetMapping("/{id}")
+    public ResponseEntity<UserProfileResponseDTO> getUserById(@org.springframework.web.bind.annotation.PathVariable Long id) {
+        return ResponseEntity.ok(userService.getProfile(id));
+    }
+
     // SEARCH -------------------------------------------------------
     @Operation(
             summary = "Search users",

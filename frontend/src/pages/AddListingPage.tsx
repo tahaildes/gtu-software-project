@@ -6,29 +6,44 @@ import productsService from "../api/productsService";
 import api from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
 import type { ProductCreateRequestDTO } from "../types/ProductDto";
+import { fetchCategories, fetchSubcategories } from "../api/categories";
+import type { CategoryResponseDTO, SubCategoryResponseDTO } from "../types/api";
 
 const MAX_IMAGES = 5;
 
 export default function AddListingPage(): JSX.Element {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const userId = (user as any)?.id ?? 1; // auth yoksa test için 1 kullan
+  const userId = user?.userId; // create için login zorunlu
 
   // form state
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<number | "">("");
   const [subcategory, setSubcategory] = useState<number | "">("");
-  const [condition, setCondition] = useState<"NEW" | "USED">("USED");
+  const [condition, setCondition] = useState<
+    "NEW" | "LIKE_NEW" | "GOOD" | "USED" | "WORN"
+  >("USED");
   const [description, setDescription] = useState("");
   const [specifications, setSpecifications] = useState("");
   const [listingType, setListingType] = useState<
     "SALE" | "AUCTION" | "DONATION"
   >("SALE");
   const [price, setPrice] = useState<string>("0");
+  const [auctionStartPrice, setAuctionStartPrice] = useState<string>("0");
+  const [auctionDuration, setAuctionDuration] = useState<number>(7); // days
+  const [donationStartPoints, setDonationStartPoints] = useState<string>("0");
+  const [donationDuration, setDonationDuration] = useState<number>(7); // days
   const [meetingLocation, setMeetingLocation] = useState<string>(""); // will send null if empty
   const [deliveryMethod, setDeliveryMethod] = useState<string>(""); // will send null if empty
-  const [showPhone, setShowPhone] = useState(true);
-  const [showEmail, setShowEmail] = useState(false);
+
+  // category/subcategory data
+  const [categories, setCategories] = useState<CategoryResponseDTO[]>([]);
+  const [subcategories, setSubcategories] = useState<SubCategoryResponseDTO[]>(
+    []
+  );
+  const [filteredSubcategories, setFilteredSubcategories] = useState<
+    SubCategoryResponseDTO[]
+  >([]);
 
   // images
   const [files, setFiles] = useState<File[]>([]);
@@ -40,6 +55,37 @@ export default function AddListingPage(): JSX.Element {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Load categories and subcategories on mount
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [cats, subs] = await Promise.all([
+          fetchCategories(),
+          fetchSubcategories(),
+        ]);
+        setCategories(cats || []);
+        setSubcategories(subs || []);
+      } catch (err) {
+        console.error("Failed to load categories/subcategories:", err);
+      }
+    };
+    loadData();
+  }, []);
+
+  // Filter subcategories when category changes
+  useEffect(() => {
+    if (category) {
+      const filtered = subcategories.filter(
+        (sub) => sub.category.id === Number(category)
+      );
+      setFilteredSubcategories(filtered);
+    } else {
+      setFilteredSubcategories([]);
+    }
+    // Reset subcategory when category changes
+    setSubcategory("");
+  }, [category, subcategories]);
 
   useEffect(() => {
     const urls = files.map((f) => URL.createObjectURL(f));
@@ -57,6 +103,20 @@ export default function AddListingPage(): JSX.Element {
     if (!subcategory) return "Please select a subcategory.";
     if (listingType === "SALE" && (!price || isNaN(Number(price))))
       return "Please enter a valid price for sale listing.";
+    if (
+      listingType === "AUCTION" &&
+      (!auctionStartPrice || isNaN(Number(auctionStartPrice)))
+    )
+      return "Please enter a valid starting price for auction.";
+    if (listingType === "AUCTION" && auctionDuration <= 0)
+      return "Please enter a valid auction duration (days).";
+    if (
+      listingType === "DONATION" &&
+      (!donationStartPoints || isNaN(Number(donationStartPoints)))
+    )
+      return "Please enter a valid starting donation points.";
+    if (listingType === "DONATION" && donationDuration <= 0)
+      return "Please enter a valid donation duration (days).";
     if (files.length === 0) return "Please upload at least one photo.";
     if (files.length > MAX_IMAGES)
       return `You can upload up to ${MAX_IMAGES} images.`;
@@ -65,8 +125,17 @@ export default function AddListingPage(): JSX.Element {
 
   const onFilesChosen = (chosen: FileList | null) => {
     if (!chosen) return;
+    const MAX_SIZE_MB = 8; // frontend limiti: 8MB
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
     const arr = Array.from(chosen);
-    const next = [...files, ...arr].slice(0, MAX_IMAGES);
+    const validated = arr.filter((f) => {
+      const okType = allowedTypes.includes(f.type);
+      const okSize = f.size <= MAX_SIZE_MB * 1024 * 1024;
+      return okType && okSize;
+    });
+
+    const next = [...files, ...validated].slice(0, MAX_IMAGES);
     setFiles(next);
   };
 
@@ -83,10 +152,12 @@ export default function AddListingPage(): JSX.Element {
     setSpecifications("");
     setListingType("SALE");
     setPrice("0");
+    setAuctionStartPrice("0");
+    setAuctionDuration(7);
+    setDonationStartPoints("0");
+    setDonationDuration(7);
     setMeetingLocation("");
     setDeliveryMethod("");
-    setShowPhone(true);
-    setShowEmail(false);
     setFiles([]);
     setPreviews([]);
     setError(null);
@@ -101,30 +172,30 @@ export default function AddListingPage(): JSX.Element {
     if (!filesToUpload || filesToUpload.length === 0) return [];
 
     const fd = new FormData();
-    filesToUpload.forEach((f) => fd.append("files", f)); // backend should accept 'files'
+    filesToUpload.forEach((f) => fd.append("files", f)); // backend 'files' alanı ile çoklu dosya
 
     const res = await api.post("/media/upload", fd, {
       headers: { "Content-Type": "multipart/form-data" },
     });
 
     const data = res?.data;
-    if (!data) return [];
+    // Beklenen standart cevap: { urls: string[] }
+    if (data && Array.isArray(data.urls)) return data.urls as string[];
 
-    if (Array.isArray(data)) return data as string[];
-    if (Array.isArray(data.urls)) return data.urls as string[];
-    if (data.data && Array.isArray(data.data.urls))
-      return data.data.urls as string[];
-    if (Array.isArray(data.data)) return data.data as string[];
-    if (Array.isArray((data as any).result)) return (data as any).result;
-    if (Array.isArray((data as any).files)) return (data as any).files;
-
-    return [];
+    // Geriye uyumsuz cevap geldiyse, hata verip kullanıcıya bildir.
+    throw new Error("Upload response malformed: expected { urls: string[] }.");
   };
 
   const onSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setError(null);
     setSuccessMsg(null);
+
+    // Login kontrolü
+    if (!userId) {
+      setError("Please log in to create a listing.");
+      return;
+    }
 
     const v = validate();
     if (v) {
@@ -149,20 +220,40 @@ export default function AddListingPage(): JSX.Element {
         subcategoryId: Number(subcategory), // MUST be a number (backend @NotNull)
         title: title.trim(),
         description: description || "",
-        price: listingType === "SALE" ? Number(price || 0) : 0,
+        price:
+          listingType === "SALE"
+            ? Number(price || 0)
+            : listingType === "AUCTION"
+            ? Number(auctionStartPrice || 0)
+            : 0,
         isFree: listingType === "DONATION",
         isNegotiable: false,
-        productCondition: condition === "NEW" ? "NEW" : "USED",
+        listingType,
+        auctionStartingPrice:
+          listingType === "AUCTION" ? Number(auctionStartPrice || 0) : null,
+        auctionDurationDays:
+          listingType === "AUCTION" ? Number(auctionDuration) : null,
+        donationStartingPoints:
+          listingType === "DONATION" ? Number(donationStartPoints || 0) : null,
+        donationDurationDays:
+          listingType === "DONATION" ? Number(donationDuration) : null,
+        productCondition: condition,
         imageUrls: imageUrls, // backend requires at least one
         meetingLocation: meetingLocation ? meetingLocation : null,
         deliveryMethod: deliveryMethod ? deliveryMethod : null,
       };
 
       // 3) Send create request
-      await productsService.createProduct(dto);
+      const created = await productsService.createProduct(dto);
 
       setSuccessMsg("Listing created successfully.");
-      navigate("/"); // your createProduct does not return id in current service
+      // Eğer backend id döndürüyorsa detay sayfasına yönlen, yoksa ana sayfa
+      const createdId = (created as any)?.id ?? (created as any)?.data?.id;
+      if (createdId) {
+        navigate(`/product/${createdId}`);
+      } else {
+        navigate("/");
+      }
     } catch (err: any) {
       console.error("create product error:", err);
       const msg =
@@ -176,7 +267,7 @@ export default function AddListingPage(): JSX.Element {
   };
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+    <div className="min-h-screen bg-background-light dark:bg-background-dark text-gray-800 dark:text-gray-200">
       <Header />
       <main className="mx-auto w-full max-w-4xl py-8 px-4 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white mb-2">
@@ -280,11 +371,11 @@ export default function AddListingPage(): JSX.Element {
                     className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
                   >
                     <option value="">Select category</option>
-                    <option value={1}>Textbooks</option>
-                    <option value={2}>Electronics</option>
-                    <option value={3}>Furniture</option>
-                    <option value={4}>Clothing</option>
-                    <option value={5}>Other</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -303,12 +394,19 @@ export default function AddListingPage(): JSX.Element {
                         e.target.value ? Number(e.target.value) : ""
                       )
                     }
-                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                    disabled={!category}
+                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <option value="">Select subcategory</option>
-                    <option value={11}>Laptops</option>
-                    <option value={12}>Phones</option>
-                    <option value={13}>Headphones</option>
+                    <option value="">
+                      {category
+                        ? "Select subcategory"
+                        : "Select category first"}
+                    </option>
+                    {filteredSubcategories.map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -317,7 +415,7 @@ export default function AddListingPage(): JSX.Element {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Condition
                 </label>
-                <div className="flex gap-4 mt-2">
+                <div className="flex flex-wrap gap-3 mt-2">
                   <label className="flex items-center">
                     <input
                       name="condition"
@@ -334,12 +432,48 @@ export default function AddListingPage(): JSX.Element {
                     <input
                       name="condition"
                       type="radio"
+                      checked={condition === "LIKE_NEW"}
+                      onChange={() => setCondition("LIKE_NEW")}
+                      className="h-4 w-4 text-primary border-light-green focus:ring-primary"
+                    />
+                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                      Like New
+                    </span>
+                  </label>
+                  <label className="flex items-center">
+                    <input
+                      name="condition"
+                      type="radio"
+                      checked={condition === "GOOD"}
+                      onChange={() => setCondition("GOOD")}
+                      className="h-4 w-4 text-primary border-light-green focus:ring-primary"
+                    />
+                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                      Good
+                    </span>
+                  </label>
+                  <label className="flex items-center">
+                    <input
+                      name="condition"
+                      type="radio"
                       checked={condition === "USED"}
                       onChange={() => setCondition("USED")}
                       className="h-4 w-4 text-primary border-light-green focus:ring-primary"
                     />
                     <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
                       Used
+                    </span>
+                  </label>
+                  <label className="flex items-center">
+                    <input
+                      name="condition"
+                      type="radio"
+                      checked={condition === "WORN"}
+                      onChange={() => setCondition("WORN")}
+                      className="h-4 w-4 text-primary border-light-green focus:ring-primary"
+                    />
+                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                      Worn
                     </span>
                   </label>
                 </div>
@@ -423,28 +557,125 @@ export default function AddListingPage(): JSX.Element {
               </button>
             </div>
 
-            <div className="mt-6">
-              <label
-                htmlFor="price"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Price
-              </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
-                  ₺
-                </span>
-                <input
-                  disabled={listingType !== "SALE"}
-                  id="price"
-                  type="text"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full pl-8 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                />
+            {listingType === "SALE" && (
+              <div className="mt-6">
+                <label
+                  htmlFor="price"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >
+                  Price
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+                    ₺
+                  </span>
+                  <input
+                    id="price"
+                    type="text"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="0.00"
+                    className="w-full pl-8 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                  />
+                </div>
               </div>
-            </div>
+            )}
+
+            {listingType === "AUCTION" && (
+              <div className="mt-6 space-y-4">
+                <div>
+                  <label
+                    htmlFor="auctionStartPrice"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  >
+                    Starting Price
+                  </label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+                      ₺
+                    </span>
+                    <input
+                      id="auctionStartPrice"
+                      type="text"
+                      value={auctionStartPrice}
+                      onChange={(e) => setAuctionStartPrice(e.target.value)}
+                      placeholder="0.00"
+                      className="w-full pl-8 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label
+                    htmlFor="auctionDuration"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  >
+                    Auction Duration (Days)
+                  </label>
+                  <select
+                    id="auctionDuration"
+                    value={auctionDuration}
+                    onChange={(e) => setAuctionDuration(Number(e.target.value))}
+                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                  >
+                    <option value={1}>1 Day</option>
+                    <option value={3}>3 Days</option>
+                    <option value={5}>5 Days</option>
+                    <option value={7}>7 Days</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {listingType === "DONATION" && (
+              <div className="mt-6 space-y-4">
+                <div>
+                  <label
+                    htmlFor="donationStartPoints"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  >
+                    Starting Donation Points
+                  </label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+                      pts
+                    </span>
+                    <input
+                      id="donationStartPoints"
+                      type="text"
+                      value={donationStartPoints}
+                      onChange={(e) => setDonationStartPoints(e.target.value)}
+                      placeholder="0"
+                      className="w-full pl-12 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    Donations are still free; points help surface the listing.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="donationDuration"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  >
+                    Donation Duration (Days)
+                  </label>
+                  <select
+                    id="donationDuration"
+                    value={donationDuration}
+                    onChange={(e) =>
+                      setDonationDuration(Number(e.target.value))
+                    }
+                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                  >
+                    <option value={1}>1 Day</option>
+                    <option value={3}>3 Days</option>
+                    <option value={5}>5 Days</option>
+                    <option value={7}>7 Days</option>
+                  </select>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Location & contact */}
@@ -486,37 +717,6 @@ export default function AddListingPage(): JSX.Element {
                   placeholder="e.g. In-person pickup"
                   className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
                 />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Contact Preferences
-                </label>
-                <div className="flex gap-4 mt-2">
-                  <label className="flex items-center">
-                    <input
-                      className="h-4 w-4 rounded text-primary border-light-green focus:ring-primary"
-                      type="checkbox"
-                      checked={showPhone}
-                      onChange={(e) => setShowPhone(e.target.checked)}
-                    />
-                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                      Show Phone Number
-                    </span>
-                  </label>
-
-                  <label className="flex items-center">
-                    <input
-                      className="h-4 w-4 rounded text-primary border-light-green focus:ring-primary"
-                      type="checkbox"
-                      checked={showEmail}
-                      onChange={(e) => setShowEmail(e.target.checked)}
-                    />
-                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                      Show University Email
-                    </span>
-                  </label>
-                </div>
               </div>
             </div>
           </section>
