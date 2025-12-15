@@ -139,7 +139,7 @@ public class ProductController {
 
     // UPDATE ----------------------------------------------------------------------------------------
     @Operation(summary = "Ürün güncelle", description = "Ürün bilgilerini günceller, ürün ismi, açıklaması, resimler vb. gibi")
-    @PostMapping("/update")
+    @PutMapping("/update")
     public RestResponse<Void> updateProducts(@Valid @RequestBody ProductUpdateRequestDTO dto) {
         return productService.update(dto);
     }

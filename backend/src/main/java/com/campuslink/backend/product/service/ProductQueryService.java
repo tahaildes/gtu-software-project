@@ -1,5 +1,11 @@
 package com.campuslink.backend.product.service;
 
+import com.campuslink.backend.common.query.BaseQueryService;
+import com.campuslink.backend.product.entity.ProductView;
+import com.campuslink.backend.product.repository.ProductViewRepository;
+import lombok.RequiredArgsConstructor;
+import com.campuslink.backend.product.specification.ProductSpecification;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +32,20 @@ public class ProductQueryService extends BaseQueryService<ProductView> {
         return productViewRepository.findAll(spec, pageable);
     }
 
+    @Override
+    public Page<ProductView> search(Map<String, Object> filters) {
+        String rawSearch = filters.containsKey("search") ? String.valueOf(filters.get("search")) : null;
+
+        Specification<ProductView> baseSpec = buildSpecification(filters);
+        Specification<ProductView> searchSpec = ProductSpecification.searchInTitleOrDescription(rawSearch);
+
+        Specification<ProductView> combined = baseSpec;
+        if (searchSpec != null) {
+            combined = (combined == null) ? searchSpec : combined.and(searchSpec);
+        }
+
+        Pageable pageable = buildPageable(filters);
+        return execute(combined, pageable);
     public Page<ProductView> getMyListings(Long userId, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         return productViewRepository.findByUserId(userId, pageable);
