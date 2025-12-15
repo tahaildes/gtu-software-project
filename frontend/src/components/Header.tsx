@@ -164,7 +164,7 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
                       className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
                     >
                       <UserIcon size={16} />
-                      Profilim
+                      Profile
                     </button>
                     <button
                       onClick={() => {
@@ -175,7 +175,7 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
                       className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
                     >
                       <LogOutIcon size={16} />
-                      Log out
+                      Log Out
                     </button>
                   </div>
                 </div>,
