@@ -1,10 +1,10 @@
-// src/components/Header.tsx
 import { useContext, useMemo, useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { storage } from "../utils/storage";
+import { User as UserIcon, LogOut as LogOutIcon, Link as LucideLink } from "lucide-react";
 
 import type { User } from "../types/user";
 import SearchDropdown from "./SearchDropdown";
@@ -95,17 +95,8 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
       {/* LOGO */}
       <div className="flex items-center gap-8">
         <div className="flex items-center gap-3 text-gray-900 dark:text-white">
-          <div className="size-6 text-[#558f9e]">
-            <svg
-              fill="none"
-              viewBox="0 0 48 48"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M24 45.8096C19.6865 45.8096 15.4698 44.5305 11.8832 42.134C8.29667 39.7376 5.50128 36.3314 3.85056 32.3462C2.19985 28.361 1.76794 23.9758 2.60947 19.7452C3.451 15.5145 5.52816 11.6284 8.57829 8.5783C11.6284 5.52817 15.5145 3.45101 19.7452 2.60948C23.9758 1.76795 28.361 2.19986 32.3462 3.85057C36.3314 5.50129 39.7376 8.29668 42.134 11.8833C44.5305 15.4698 45.8096 19.6865 45.8096 24L24 24L24 45.8096Z"
-                fill="currentColor"
-              ></path>
-            </svg>
+          <div className="size-6 text-teal-700">
+            <LucideLink size={24} strokeWidth={1.5} />
           </div>
           <h2
             className="text-xl font-bold cursor-pointer"
@@ -140,13 +131,10 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
                 <div
                   className="h-10 w-10 rounded-full bg-cover bg-center relative"
                   style={{ backgroundImage: `url("${user.profilePhotoUrl}")` }}
-                >
-                  <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-[#469088] border-2 border-[#f9f9f9] dark:border-[#101922]" />
-                </div>
+                />
               ) : (
                 <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm font-semibold text-gray-700 dark:text-gray-200 relative">
                   {initials(user)}
-                  <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-[#469088] border-2 border-[#f9f9f9] dark:border-[#101922]" />
                 </div>
               )}
               <span className="hidden sm:inline text-sm text-gray-900 dark:text-white">
@@ -173,8 +161,9 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
                       onClick={() => {
                         handleProfileClick();
                       }}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
                     >
+                      <UserIcon size={16} />
                       Profilim
                     </button>
                     <button
@@ -183,8 +172,9 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
                         setOpen(false);
                         navigate("/");
                       }}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
                     >
+                      <LogOutIcon size={16} />
                       Log out
                     </button>
                   </div>
