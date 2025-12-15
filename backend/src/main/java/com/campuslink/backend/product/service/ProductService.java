@@ -1,5 +1,8 @@
 package com.campuslink.backend.product.service;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.campuslink.backend.common.category.entity.Category;
 import com.campuslink.backend.common.category.entity.Subcategory;
 import com.campuslink.backend.common.category.service.CategoryService;
@@ -15,9 +18,8 @@ import com.campuslink.backend.product.update.service.ProductUpdateService;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.service.UserService;
 import com.campuslink.backend.utils.response.RestResponse;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -57,5 +59,14 @@ public class ProductService {
     public Product findByIdInternal(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Product not found."));
+    }
+
+    public RestResponse<Integer> incrementViewCount(Long productId) {
+        Product product = findByIdInternal(productId);
+        Integer current = product.getViewCount();
+        int safeCurrent = current == null ? 0 : current;
+        product.setViewCount(safeCurrent + 1);
+        productRepository.save(product);
+        return RestResponse.success(product.getViewCount(), "View count incremented");
     }
 }

@@ -10,12 +10,10 @@ import { AuthProvider } from "./auth/AuthProvider";
 
 import Home from "./pages/Home";
 import AddListingPage from "./pages/AddListingPage";
-// import Auctions from "./pages/Auctions"; // oluşturmadıysan ekle veya değiştir
-// import Market from "./pages/Market"; // Products listing page (opsiyonel)
-// import ProductDetails from "./pages/ProductDetails"; // opsiyonel
 import CampusLinkLogin from "./pages/Login";
 import Register from "./pages/Register";
-
+import ProfilePage from "./pages/ProfilePage";
+import ProductDetailPage from "./pages/ProductDetailPage.tsx";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 const App: React.FC = () => {
@@ -25,10 +23,7 @@ const App: React.FC = () => {
         <Routes>
           {/* Public */}
           <Route path="/" element={<Home />} />
-          {/* 
-          <Route path="/market" element={<Market />} />
-          <Route path="/products/:id" element={<ProductDetails />} />
-          <Route path="/auctions" element={<Auctions />} /> */}
+          <Route path="/product/:productId" element={<ProductDetailPage />} />
 
           <Route path="/login" element={<CampusLinkLogin />} />
           <Route path="/register" element={<Register />} />
@@ -39,6 +34,16 @@ const App: React.FC = () => {
             element={
               <ProtectedRoute>
                 <AddListingPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* PROFILE PAGE */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
               </ProtectedRoute>
             }
           />

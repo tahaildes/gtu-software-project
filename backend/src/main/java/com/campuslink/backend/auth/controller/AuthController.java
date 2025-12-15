@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -56,6 +57,35 @@ public class AuthController {
     @PostMapping("/login")
     public RestResponse<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO dto) {
         return authService.login(dto);
+    }
+
+    @PostMapping("/refresh")
+    public RestResponse<LoginResponseDTO> refreshToken(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            throw new com.campuslink.backend.exception.BusinessException("Authorization header missing", org.springframework.http.HttpStatus.UNAUTHORIZED);
+        }
+        String token = authHeader.substring(7);
+
+        if (!authService.validateToken(token)) {
+            throw new com.campuslink.backend.exception.BusinessException("Invalid or expired token", org.springframework.http.HttpStatus.UNAUTHORIZED);
+        }
+
+        Long userId = authService.getUserIdFromToken(token);
+        var user = userService.findByIdInternal(userId);
+
+        String newToken = authService.generateTokenForUser(user);
+
+        LoginResponseDTO response = new LoginResponseDTO(
+                newToken,
+                "Bearer",
+                user.getId(),
+                user.getEmail(),
+                user.getFullName(),
+                user.getRole().name()
+        );
+
+        return com.campuslink.backend.utils.response.RestResponse.success(response, "Token refreshed.");
     }
 
 }

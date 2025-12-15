@@ -4,7 +4,9 @@ import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.campuslink.backend.user.dto.request.UserCreateRequestDTO;
 import com.campuslink.backend.user.dto.request.UserUpdateRequestDTO;
+import com.campuslink.backend.user.dto.response.UserProfileResponseDTO;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.service.UserQueryService;
 import com.campuslink.backend.user.service.UserService;
@@ -34,6 +37,21 @@ public class UserController {
 
     private final UserService userService;
     private final UserQueryService userQueryService;
+
+    // GET CURRENT USER (ME) ----------------------------------------
+    @Operation(summary = "Get current user", description = "Returns the authenticated user's profile information including sensitive data like phone number.")
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileResponseDTO> getMe(Authentication authentication) {
+        User currentUser = (User) authentication.getPrincipal();
+        return ResponseEntity.ok(userService.getProfile(currentUser.getId()));
+    }
+
+    // GET USER BY ID -----------------------------------------------
+    @Operation(summary = "Get user by ID", description = "Returns public user profile information including contact details.")
+    @GetMapping("/{id}")
+    public ResponseEntity<UserProfileResponseDTO> getUserById(@org.springframework.web.bind.annotation.PathVariable Long id) {
+        return ResponseEntity.ok(userService.getProfile(id));
+    }
 
     // SEARCH -------------------------------------------------------
     @Operation(

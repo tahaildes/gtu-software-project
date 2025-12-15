@@ -38,4 +38,23 @@ instance.interceptors.request.use((config) => {
   return config;
 });
 
+// Response interceptor: handle 401/403 centrally
+instance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    if (status === 401 || status === 403) {
+      // notify app to logout or show message
+      try {
+        window.dispatchEvent(
+          new CustomEvent("auth:unauthorized", { detail: { status } })
+        );
+      } catch (e) {
+        // ignore
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default instance;

@@ -7,6 +7,7 @@ import SidebarContainer from "../components/SidebarContainer";
 import DonationsScroller from "../components/DonationScroller";
 import ProductsCatalog from "../components/ProductsCatalog";
 import ProductsCatalogBig from "../components/ProductsCatalogBig";
+import api from "../api/axios";
 
 const STORAGE_SELECTED = "campusex_selectedCategory_v1";
 const STORAGE_QUICK = "campusex_quickFilters_v1";
@@ -47,6 +48,38 @@ export default function CampusExchange() {
       }
     }
   );
+
+  const [stats, setStats] = useState({
+    totalProducts: 0,
+    totalUsers: 0,
+  });
+
+  // Fetch statistics
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        // Fetch total active products
+        const productsRes = await api.post("/products/search", {
+          pageNo: 0,
+          pageSize: 1,
+          "status.eq": "ACTIVE",
+        });
+        const totalProducts = productsRes?.data?.totalElements ?? 0;
+
+        // Fetch total users
+        const usersRes = await api.post("/users/search", {
+          pageNo: 0,
+          pageSize: 1,
+        });
+        const totalUsers = usersRes?.data?.totalElements ?? 0;
+
+        setStats({ totalProducts, totalUsers });
+      } catch (e) {
+        console.error("Failed to fetch stats:", e);
+      }
+    };
+    fetchStats();
+  }, []);
 
   // Persist to sessionStorage
   useEffect(() => {
@@ -201,7 +234,9 @@ export default function CampusExchange() {
                     pageSize={6}
                     initialFilters={{ "status.eq": "ACTIVE" }}
                     initialSort="createdAt,desc"
-                    onItemClick={(p) => console.log("Katalog öğesi:", p)}
+                    onItemClick={(p) =>
+                      navigate(`/product/${p.id}`, { state: { product: p } })
+                    }
                   />
                 </div>
               </>
@@ -242,7 +277,9 @@ export default function CampusExchange() {
                   pageSize={6}
                   initialFilters={bigCatalogFilters}
                   initialSort="createdAt,desc"
-                  onItemClick={(p) => console.log("Big catalog item:", p)}
+                  onItemClick={(p) =>
+                    navigate(`/product/${p.id}`, { state: { product: p } })
+                  }
                   onClose={closeBigCatalog}
                 />
               </div>
@@ -254,7 +291,7 @@ export default function CampusExchange() {
           <div className="grid grid-cols-2 gap-8 text-center">
             <div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                1,452
+                {stats.totalProducts.toLocaleString()}
               </p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Toplam aktif ilan sayısı
@@ -262,7 +299,7 @@ export default function CampusExchange() {
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                3,281
+                {stats.totalUsers.toLocaleString()}
               </p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Toplam kayıtlı kullanıcı sayısı
