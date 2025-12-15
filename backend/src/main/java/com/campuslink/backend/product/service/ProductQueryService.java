@@ -47,7 +47,7 @@ public class ProductQueryService extends BaseQueryService<ProductView> {
         Pageable pageable = buildPageable(filters);
         return execute(combined, pageable);
     }
-    
+
     public Page<ProductView> getMyListings(Long userId, int pageNo, int pageSize) {
         Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         return productViewRepository.findByUserId(userId, pageable);
