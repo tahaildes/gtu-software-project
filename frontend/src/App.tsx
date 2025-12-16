@@ -38,6 +38,16 @@ const App: React.FC = () => {
             }
           />
 
+          {/* Edit listing */}
+          <Route
+            path="/add-listing/:productId"
+            element={
+              <ProtectedRoute>
+                <AddListingPage />
+              </ProtectedRoute>
+            }
+          />
+
           {/* PROFILE PAGE */}
           <Route
             path="/profile"

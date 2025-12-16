@@ -15,12 +15,15 @@ import {
   Package,
   MapPin,
   Calendar,
+  AlertTriangle,
 } from "lucide-react";
 import type { ProductDto } from "../types/ProductDto";
 import Header from "../components/Header";
 import LoginModal from "../components/LoginModal";
+import ReportListingModal from "../components/ReportListingModal";
 import * as productsService from "../api/productsService";
 import * as favoritesService from "../api/favoritesService";
+import * as reportService from "../api/reportService";
 import api from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
 
@@ -44,6 +47,7 @@ export default function ProductDetailPage() {
   const [thumbIndex, setThumbIndex] = useState(0);
   const [showContact, setShowContact] = useState(false);
   const [showOffer, setShowOffer] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
   const [favoriteId, setFavoriteId] = useState<number | null>(null);
   const [offerAmount, setOfferAmount] = useState<number | "">("");
@@ -355,6 +359,18 @@ export default function ProductDetailPage() {
     navigator.clipboard.writeText(text).then(() => {
       setCopiedField(field);
       setTimeout(() => setCopiedField(null), 2000);
+    });
+  };
+
+  const handleReportSubmit = async (reason: string, description: string) => {
+    if (!user?.userId || !product?.id) return;
+
+    await reportService.reportListing({
+      reporterUserId: user.userId,
+      reportedProductId: product.id,
+      reportedUserId: product.userId,
+      reason,
+      description: description || undefined,
     });
   };
 
@@ -716,12 +732,25 @@ export default function ProductDetailPage() {
                 {isFavorited ? "Remove from Favorites" : "Add to Favorites"}
               </button>
 
-              <a
-                className="block text-center text-sm text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary"
-                href="#"
-              >
-                Report Listing
-              </a>
+              <div className="flex justify-center">
+                <button
+                  onClick={() => {
+                    if (!user?.userId) {
+                      setLoginModalMessage(
+                        "You need to log in to report this listing"
+                      );
+                      setShowLoginModal(true);
+                    } else {
+                      setShowReportModal(true);
+                    }
+                  }}
+                  title="Report this listing"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/15 hover:bg-red-100 dark:hover:bg-red-900/25 border border-red-200 dark:border-red-800/30 transition-all duration-200 hover:shadow-sm"
+                >
+                  <AlertTriangle size={14} />
+                  Report
+                </button>
+              </div>
             </div>
           </aside>
         </div>
@@ -1084,6 +1113,16 @@ export default function ProductDetailPage() {
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
         message={loginModalMessage}
+      />
+
+      {/* Report Listing Modal */}
+      <ReportListingModal
+        isOpen={showReportModal}
+        productId={product?.id ?? 0}
+        productTitle={product?.title ?? "Product"}
+        sellerUserId={product?.userId}
+        onClose={() => setShowReportModal(false)}
+        onSubmit={handleReportSubmit}
       />
     </>
   );
