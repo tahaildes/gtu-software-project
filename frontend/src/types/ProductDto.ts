@@ -28,7 +28,8 @@ export type ImageDto = {
   url?: string;
   alt?: string | null;
   order?: number | null;
-  // backend'de farklı alanlar varsa ekle
+  isMain?: boolean | null;
+  orderIndex?: number | null;
 };
 
 export type ProductCreateRequestDTO = {

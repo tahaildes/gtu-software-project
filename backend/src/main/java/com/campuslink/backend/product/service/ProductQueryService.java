@@ -1,11 +1,16 @@
 package com.campuslink.backend.product.service;
 
 import com.campuslink.backend.common.query.BaseQueryService;
+import com.campuslink.backend.product.dto.response.ProductDetailResponseDTO;
+import com.campuslink.backend.product.entity.ProductImages;
 import com.campuslink.backend.product.entity.ProductView;
+import com.campuslink.backend.product.repository.ProductImagesRepository;
 import com.campuslink.backend.product.repository.ProductViewRepository;
 import lombok.RequiredArgsConstructor;
 import com.campuslink.backend.product.specification.ProductSpecification;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 public class ProductQueryService extends BaseQueryService<ProductView> {
 
     private final ProductViewRepository productViewRepository;
+    private final ProductImagesRepository productImagesRepository;
 
     @Override
     protected Page<ProductView> execute(Specification<ProductView> spec, Pageable pageable) {
@@ -56,5 +62,54 @@ public class ProductQueryService extends BaseQueryService<ProductView> {
     public ProductView getProductById(Long id) {
         return productViewRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Ürün bulunamadı", HttpStatus.NOT_FOUND));
+    }
+
+    /**
+     * Get product details with all images (not just main image)
+     */
+    public ProductDetailResponseDTO getProductDetailWithImages(Long id) {
+        ProductView productView = getProductById(id);
+
+        // Fetch all images for this product
+        List<ProductImages> productImages = productImagesRepository.findAllByProductId(id);
+        List<ProductDetailResponseDTO.ProductImageDTO> imageDTOs = productImages.stream()
+                .map(img -> ProductDetailResponseDTO.ProductImageDTO.builder()
+                .id(img.getId())
+                .url(img.getImageUrl())
+                .isMain(img.getIsMain())
+                .orderIndex(img.getOrderIndex())
+                .build())
+                .collect(Collectors.toList());
+
+        // Map ProductView to ProductDetailResponseDTO
+        return ProductDetailResponseDTO.builder()
+                .id(productView.getId())
+                .userId(productView.getUserId())
+                .categoryId(productView.getCategoryId())
+                .subcategoryId(productView.getSubcategoryId())
+                .buyerId(productView.getBuyerId())
+                .title(productView.getTitle())
+                .description(productView.getDescription())
+                .price(productView.getPrice())
+                .isFree(productView.getIsFree())
+                .isNegotiable(productView.getIsNegotiable())
+                .conditionStatus(productView.getConditionStatus())
+                .status(productView.getStatus())
+                .viewCount(productView.getViewCount())
+                .favoriteCount(productView.getFavoriteCount())
+                .meetingLocation(productView.getMeetingLocation())
+                .deliveryMethod(productView.getDeliveryMethod())
+                .isSold(productView.getIsSold())
+                .soldAt(productView.getSoldAt())
+                .createdAt(productView.getCreatedAt())
+                .updatedAt(productView.getUpdatedAt())
+                .sellerFirstName(productView.getSellerFirstName())
+                .sellerLastName(productView.getSellerLastName())
+                .buyerFirstName(productView.getBuyerFirstName())
+                .buyerLastName(productView.getBuyerLastName())
+                .categoryName(productView.getCategoryName())
+                .subcategoryName(productView.getSubcategoryName())
+                .images(imageDTOs)
+                .build();
     }
 }

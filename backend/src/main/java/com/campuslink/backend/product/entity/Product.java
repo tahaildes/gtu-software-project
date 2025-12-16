@@ -15,6 +15,7 @@ import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "t_products")
@@ -39,7 +40,7 @@ public class Product {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "SUBCATEGORY_ID", nullable = false)
-    private Subcategory subCategory;
+    private Subcategory subcategory;
 
     @Column(nullable = false, length = 100)
     private String title;
@@ -96,7 +97,7 @@ public class Product {
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "PRODUCT_ID")
-    private ArrayList<ProductImages> images = new ArrayList<>();
+    private List<ProductImages> images;
 }

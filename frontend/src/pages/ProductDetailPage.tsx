@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   ShoppingCart,
   Phone,
@@ -35,14 +35,10 @@ function formatPrice(value: number | string | null | undefined) {
 
 export default function ProductDetailPage() {
   const { productId } = useParams();
-  const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const navState = location.state as { product?: ProductDto } | null;
-  const [product, setProduct] = useState<ProductDto | null>(
-    navState?.product ?? null
-  );
+  const [product, setProduct] = useState<ProductDto | null>(null);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("description");
   const [thumbIndex, setThumbIndex] = useState(0);
@@ -65,8 +61,7 @@ export default function ProductDetailPage() {
   );
 
   useEffect(() => {
-    async function ensureProduct() {
-      if (product) return;
+    async function loadProduct() {
       if (!productId) return;
       setLoading(true);
       try {
@@ -79,7 +74,7 @@ export default function ProductDetailPage() {
         setLoading(false);
       }
     }
-    ensureProduct();
+    loadProduct();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId]);
 

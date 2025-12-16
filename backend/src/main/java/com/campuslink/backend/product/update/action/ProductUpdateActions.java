@@ -13,23 +13,23 @@ import org.springframework.stereotype.Component;
 @AllArgsConstructor
 @Component
 public class ProductUpdateActions {
-    
+
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final SubcategoryRepository subcategoryRepository;
 
     public Product update(ProductUpdateRequestDTO dto, final Product product,
-                          final Category category, final Subcategory subcategory) {
+            final Category category, final Subcategory subcategory) {
 
         product.setCategory(category);
-        product.setSubCategory(subcategory);
+        product.setSubcategory(subcategory);
         product.setTitle(dto.title());
         product.setDescription(dto.description());
         product.setPrice(dto.price());
         product.setIsFree(dto.isFree());
         product.setIsNegotiable(dto.isNegotiable());
         product.setConditionStatus(dto.productCondition());
-        product.setMeetingLocation(product.getMeetingLocation());
+        product.setMeetingLocation(dto.meetingLocation());
 
         return productRepository.save(product);
     }
