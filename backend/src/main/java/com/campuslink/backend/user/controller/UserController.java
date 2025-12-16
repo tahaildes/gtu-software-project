@@ -82,6 +82,14 @@ public class UserController {
         return ResponseEntity.ok(userQueryService.search(filters));
     }
 
+    // GET USER COUNT -----------------------------------------------
+    @Operation(summary = "Get total user count", description = "Returns the total number of active users.")
+    @GetMapping("/count")
+    public ResponseEntity<Map<String, Object>> getUserCount() {
+        long count = userQueryService.getTotalCount();
+        return ResponseEntity.ok(Map.of("count", count));
+    }
+
     // CREATE -------------------------------------------------------
     @Operation(summary = "Create new user", description = "Creates a new user with GTU email verification.")
     @PostMapping("/create")

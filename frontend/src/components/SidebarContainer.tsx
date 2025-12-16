@@ -6,8 +6,13 @@ import { useAuth } from "../hooks/useAuth";
 
 type Props = {
   selectedCategory?: string | null;
+  selectedSubcategory?: string | null;
   // onSelectCategory now accepts (id|null, label?)
   onSelectCategory?: (catId: string | null, catLabel?: string | null) => void;
+  onSelectSubcategory?: (
+    subCatId: string | null,
+    subCatLabel?: string | null
+  ) => void;
   // allow null to clear quick filters
   onQuickFilter?: (filters: Record<string, any> | null) => void;
   showInactive?: boolean;
@@ -17,7 +22,9 @@ type Props = {
 
 export default function SidebarContainer({
   selectedCategory = null,
+  selectedSubcategory = null,
   onSelectCategory,
+  onSelectSubcategory,
   onQuickFilter,
   showInactive = false,
   selectedFilterLabel = null,
@@ -39,7 +46,7 @@ export default function SidebarContainer({
       .catch((err) => {
         console.error("fetchCategories error:", err);
         if (!mounted) return;
-        setError("Kategoriler yüklenirken hata oldu.");
+        setError("Error loading categories");
       })
       .finally(() => {
         if (!mounted) return;
@@ -74,8 +81,10 @@ export default function SidebarContainer({
       donationItems={[]}
       showInactive={showInactive}
       selectedCategory={selectedCategory}
+      selectedSubcategory={selectedSubcategory}
       selectedFilterLabel={selectedFilterLabel}
       onSelectCategory={onSelectCategory}
+      onSelectSubcategory={onSelectSubcategory}
       onQuickFilter={onQuickFilter}
     />
   );

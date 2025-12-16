@@ -24,7 +24,6 @@ export default function AddListingPage(): JSX.Element {
     "NEW" | "LIKE_NEW" | "GOOD" | "USED" | "WORN"
   >("USED");
   const [description, setDescription] = useState("");
-  const [specifications, setSpecifications] = useState("");
   const [listingType, setListingType] = useState<
     "SALE" | "AUCTION" | "DONATION"
   >("SALE");
@@ -149,7 +148,6 @@ export default function AddListingPage(): JSX.Element {
     setSubcategory("");
     setCondition("USED");
     setDescription("");
-    setSpecifications("");
     setListingType("SALE");
     setPrice("0");
     setAuctionStartPrice("0");
@@ -227,7 +225,7 @@ export default function AddListingPage(): JSX.Element {
             ? Number(auctionStartPrice || 0)
             : 0,
         isFree: listingType === "DONATION",
-        isNegotiable: false,
+        isNegotiable: listingType === "AUCTION",
         listingType,
         auctionStartingPrice:
           listingType === "AUCTION" ? Number(auctionStartPrice || 0) : null,
@@ -492,23 +490,6 @@ export default function AddListingPage(): JSX.Element {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe your item in detail..."
-                  className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="specifications"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >
-                  Specifications
-                </label>
-                <textarea
-                  id="specifications"
-                  rows={3}
-                  value={specifications}
-                  onChange={(e) => setSpecifications(e.target.value)}
-                  placeholder="e.g. Brand: Apple, Model: MacBook Pro 13, Color: Space Gray"
                   className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
                 />
               </div>

@@ -8,13 +8,17 @@ import DonationsScroller from "../components/DonationScroller";
 import ProductsCatalog from "../components/ProductsCatalog";
 import ProductsCatalogBig from "../components/ProductsCatalogBig";
 import api from "../api/axios";
+import { useSearch } from "../context/SearchContext";
 
 const STORAGE_SELECTED = "campusex_selectedCategory_v1";
 const STORAGE_QUICK = "campusex_quickFilters_v1";
 const STORAGE_SELECTED_LABEL = "campusex_selectedCategoryLabel_v1";
+const STORAGE_SELECTED_SUBCAT = "campusex_selectedSubcategory_v1";
+const STORAGE_SELECTED_SUBCAT_LABEL = "campusex_selectedSubcategoryLabel_v1";
 
 export default function CampusExchange() {
   const navigate = useNavigate();
+  const { query, category, isSearching, clearSearch } = useSearch();
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     () => {
@@ -38,6 +42,28 @@ export default function CampusExchange() {
     }
   });
 
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(
+    () => {
+      try {
+        const v = sessionStorage.getItem(STORAGE_SELECTED_SUBCAT);
+        return v ?? null;
+      } catch {
+        return null;
+      }
+    }
+  );
+
+  const [selectedSubcategoryLabel, setSelectedSubcategoryLabel] = useState<
+    string | null
+  >(() => {
+    try {
+      const v = sessionStorage.getItem(STORAGE_SELECTED_SUBCAT_LABEL);
+      return v ?? null;
+    } catch {
+      return null;
+    }
+  });
+
   const [quickFilters, setQuickFilters] = useState<Record<string, any> | null>(
     () => {
       try {
@@ -47,6 +73,10 @@ export default function CampusExchange() {
         return null;
       }
     }
+  );
+
+  const [selectedFilterLabel, setSelectedFilterLabel] = useState<string | null>(
+    null
   );
 
   const [stats, setStats] = useState({
@@ -67,11 +97,8 @@ export default function CampusExchange() {
         const totalProducts = productsRes?.data?.totalElements ?? 0;
 
         // Fetch total users
-        const usersRes = await api.post("/users/search", {
-          pageNo: 0,
-          pageSize: 1,
-        });
-        const totalUsers = usersRes?.data?.totalElements ?? 0;
+        const usersRes = await api.get("/users/count");
+        const totalUsers = usersRes?.data?.count ?? 0;
 
         setStats({ totalProducts, totalUsers });
       } catch (e) {
@@ -100,6 +127,26 @@ export default function CampusExchange() {
 
   useEffect(() => {
     try {
+      if (selectedSubcategory == null)
+        sessionStorage.removeItem(STORAGE_SELECTED_SUBCAT);
+      else sessionStorage.setItem(STORAGE_SELECTED_SUBCAT, selectedSubcategory);
+    } catch {}
+  }, [selectedSubcategory]);
+
+  useEffect(() => {
+    try {
+      if (selectedSubcategoryLabel == null)
+        sessionStorage.removeItem(STORAGE_SELECTED_SUBCAT_LABEL);
+      else
+        sessionStorage.setItem(
+          STORAGE_SELECTED_SUBCAT_LABEL,
+          selectedSubcategoryLabel
+        );
+    } catch {}
+  }, [selectedSubcategoryLabel]);
+
+  useEffect(() => {
+    try {
       if (quickFilters == null) sessionStorage.removeItem(STORAGE_QUICK);
       else sessionStorage.setItem(STORAGE_QUICK, JSON.stringify(quickFilters));
     } catch {}
@@ -108,58 +155,110 @@ export default function CampusExchange() {
   const handleSelectCategory = useCallback(
     (catId: string | null, catLabel?: string | null) => {
       setSelectedCategory(catId ?? null);
-
       setSelectedCategoryLabel(catLabel ?? null);
+      // Reset subcategory when category changes
+      setSelectedSubcategory(null);
+      setSelectedSubcategoryLabel(null);
       if (catId != null) setQuickFilters(null);
+      clearSearch();
       try {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch {}
     },
-    []
+    [clearSearch]
+  );
+
+  const handleSelectSubcategory = useCallback(
+    (subCatId: string | null, subCatLabel?: string | null) => {
+      setSelectedSubcategory(subCatId ?? null);
+      setSelectedSubcategoryLabel(subCatLabel ?? null);
+      clearSearch();
+    },
+    [clearSearch]
   );
 
   const handleQuickFilter = useCallback(
-    (filters: Record<string, any> | null) => {
+    (filters: Record<string, any> | null, label?: string) => {
       setQuickFilters(filters);
-      if (filters != null) {
+      setSelectedFilterLabel(label ?? null);
+      // Eğer filter varsa ama categoryId.eq içermiyorsa, kategoriyi sıfırla
+      // Eğer categoryId.eq varsa (Sidebar'dan kategori + listing type seçimi), kategoriyi koru
+      if (filters != null && !filters["categoryId.eq"]) {
         setSelectedCategory(null);
         setSelectedCategoryLabel(null);
       }
+      clearSearch();
     },
-    []
+    [clearSearch]
   );
 
   // ✅ bigCatalogFilters artık doğru: sadece gerekli filtreleri ekliyoruz
   const bigCatalogFilters = useMemo(() => {
     const base: Record<string, any> = { "status.eq": "ACTIVE" };
-    if (selectedCategory) base["categoryId.eq"] = Number(selectedCategory);
-    if (quickFilters) Object.assign(base, quickFilters);
+
+    // Search varsa search parametrelerini ekle
+    if (isSearching && query) {
+      base["search"] = query;
+      if (category) {
+        base["categoryId.eq"] = category.id;
+      }
+    } else {
+      // Category seçiliyse ekle
+      if (selectedCategory) base["categoryId.eq"] = Number(selectedCategory);
+      // Subcategory seçiliyse ekle
+      if (selectedSubcategory)
+        base["subcategoryId.eq"] = Number(selectedSubcategory);
+      // Quick filters varsa ekle
+      if (quickFilters) Object.assign(base, quickFilters);
+    }
+
     return base;
-  }, [selectedCategory, quickFilters]);
+  }, [
+    isSearching,
+    query,
+    category,
+    selectedCategory,
+    selectedSubcategory,
+    quickFilters,
+  ]);
 
   const closeBigCatalog = useCallback(() => {
     setSelectedCategory(null);
     setSelectedCategoryLabel(null);
+    setSelectedSubcategory(null);
+    setSelectedSubcategoryLabel(null);
     setQuickFilters(null);
+    setSelectedFilterLabel(null);
+    clearSearch();
     try {
       sessionStorage.removeItem(STORAGE_SELECTED);
       sessionStorage.removeItem(STORAGE_SELECTED_LABEL);
+      sessionStorage.removeItem(STORAGE_SELECTED_SUBCAT);
+      sessionStorage.removeItem(STORAGE_SELECTED_SUBCAT_LABEL);
       sessionStorage.removeItem(STORAGE_QUICK);
     } catch {}
     try {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {}
-  }, []);
+  }, [clearSearch]);
 
-  const showBigCatalog = Boolean(selectedCategory) || Boolean(quickFilters);
+  const showBigCatalog =
+    Boolean(selectedCategory) ||
+    Boolean(quickFilters) ||
+    (isSearching && Boolean(query));
 
-  const breadcrumbLabel = selectedCategoryLabel
-    ? selectedCategoryLabel
-    : selectedCategory
-    ? `Kategori ${selectedCategory}`
-    : quickFilters
-    ? "Filtrelenmiş sonuçler"
-    : null;
+  const breadcrumbLabel =
+    isSearching && query
+      ? `Search: "${query}"`
+      : selectedSubcategoryLabel
+      ? `${selectedCategoryLabel} > ${selectedSubcategoryLabel}`
+      : selectedCategoryLabel
+      ? selectedCategoryLabel
+      : selectedCategory
+      ? `Category ${selectedCategory}`
+      : quickFilters
+      ? "Filtered results"
+      : null;
 
   const onBreadcrumbHome = useCallback(() => {
     closeBigCatalog();
@@ -174,8 +273,10 @@ export default function CampusExchange() {
         <main className="grid grid-cols-12 gap-8 p-8">
           <SidebarContainer
             selectedCategory={selectedCategory}
-            selectedFilterLabel={selectedCategoryLabel}
+            selectedSubcategory={selectedSubcategory}
+            selectedFilterLabel={selectedFilterLabel}
             onSelectCategory={handleSelectCategory}
+            onSelectSubcategory={handleSelectSubcategory}
             onQuickFilter={handleQuickFilter}
           />
 
@@ -191,10 +292,10 @@ export default function CampusExchange() {
                 >
                   <div className="space-y-2 text-white">
                     <h1 className="text-3xl font-black">
-                      Yeni Dönem Kampanyası
+                      New Semester Campaign
                     </h1>
                     <p className="text-base font-normal max-w-md">
-                      Eski kitaplarını sat, yenilerine yer aç!
+                      Sell your old books, make space for new ones!
                     </p>
                   </div>
 
@@ -222,7 +323,7 @@ export default function CampusExchange() {
 
                 <div className="bg-[#b2c89d]/20 dark:bg-green-900/20 p-6 rounded-xl">
                   <DonationsScroller
-                    title="Dayanışma Köşesi"
+                    title="Solidarity Corner"
                     pageSize={5}
                     initialFilters={{ "status.eq": "ACTIVE" }}
                     className="w-full"
@@ -267,7 +368,7 @@ export default function CampusExchange() {
 
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-gray-500 dark:text-gray-400">
-                        {breadcrumbLabel ?? "Katalog"}
+                        {breadcrumbLabel ?? "Catalog"}
                       </span>
                     </div>
                   </div>
@@ -294,7 +395,7 @@ export default function CampusExchange() {
                 {stats.totalProducts.toLocaleString()}
               </p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Toplam aktif ilan sayısı
+                Total Active Listings
               </p>
             </div>
             <div>
@@ -302,7 +403,7 @@ export default function CampusExchange() {
                 {stats.totalUsers.toLocaleString()}
               </p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Toplam kayıtlı kullanıcı sayısı
+                Total Registered Users
               </p>
             </div>
           </div>

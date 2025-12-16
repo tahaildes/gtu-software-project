@@ -26,7 +26,7 @@ type Props = {
 };
 
 export default function DonationsScroller({
-  title = "Dayanışma Köşesi",
+  title = "Solidarity Corner",
   pageSize = 5,
   initialFilters = {},
   className = "",
@@ -89,7 +89,7 @@ export default function DonationsScroller({
 
   const mapProductToDonation = (p: ProductDto): DonationItem => ({
     id: p.id,
-    title: p.title ?? p.description ?? "Başlıksız ürün",
+    title: p.title ?? p.description ?? "Untitled item",
     img: getImage(p),
     loc: (p as any).meetingLocation ?? (p as any).meeting_location ?? null,
     createdAt: p.createdAt ?? (p as any).created_at ?? null,
@@ -114,13 +114,13 @@ export default function DonationsScroller({
       if (axios.isAxiosError(err)) {
         const status = err.response?.status;
         if (status === 401 || status === 403)
-          setError("Erişim reddedildi. Giriş yapmanız gerekebilir.");
+          setError("Access denied. You may need to log in.");
         else
           setError(
-            err.response?.data?.message ?? err.message ?? "İstek başarısız oldu"
+            err.response?.data?.message ?? err.message ?? "Request failed"
           );
       } else {
-        setError(err?.message ?? "İstek başarısız oldu");
+        setError(err?.message ?? "Request failed");
       }
     } finally {
       if (mountedRef.current) setLoading(false);
@@ -142,7 +142,7 @@ export default function DonationsScroller({
     <div className={`p-4 rounded-xl ${className}`}>
       <h3 className="text-xl font-bold text-[#469088] mb-3">{title}</h3>
       {error && <p className="text-sm text-red-500 mb-2">{error}</p>}
-      {loading && <p className="text-sm text-gray-500 mb-2">Yükleniyor...</p>}
+      {loading && <p className="text-sm text-gray-500 mb-2">Loading...</p>}
 
       <div className="grid grid-cols-5 gap-4">
         {items.map((it) => (

@@ -101,7 +101,7 @@ export default function ProductsCatalog({
       // ❌ artık setPageNo(res.pageNo ?? page) yapmıyoruz
     } catch (e: any) {
       if ((e as Error).message === "request-cancelled") return;
-      setError(e?.message ?? "İstek sırasında hata oluştu");
+      setError(e?.message ?? "Error during request");
     } finally {
       setLoading(false);
     }
@@ -439,18 +439,16 @@ export default function ProductsCatalog({
 
       {/* listing */}
       {loading && (
-        <div className="py-8 text-center text-sm text-gray-500">
-          Yükleniyor...
-        </div>
+        <div className="py-8 text-center text-sm text-gray-500">Loading...</div>
       )}
       {error && (
         <div className="py-8 text-center text-sm text-red-500">
-          Hata: {error}
+          Error: {error}
         </div>
       )}
       {!loading && !error && items.length === 0 && (
         <div className="py-8 text-center text-sm text-gray-500">
-          Ürün bulunamadı.
+          No products found.
         </div>
       )}
 
@@ -503,7 +501,7 @@ export default function ProductsCatalog({
       <LoginModal
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
-        message="Favorilere eklemek için giriş yapmalısınız"
+        message="You need to log in to add to favorites"
       />
     </div>
   );

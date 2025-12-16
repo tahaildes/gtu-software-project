@@ -158,7 +158,7 @@ export default function CampusLinkLogin() {
                 onClick={() => navigate("/home")}
                 className="group relative flex w-full justify-center rounded-lg border border-teal-600 bg-white px-4 py-3 text-base font-semibold text-teal-600 hover:bg-teal-50 dark:bg-gray-800 dark:text-teal-300 dark:border-teal-500 dark:hover:bg-gray-700"
               >
-                Keşfet
+                Explore
               </button>
             </div>
           </form>

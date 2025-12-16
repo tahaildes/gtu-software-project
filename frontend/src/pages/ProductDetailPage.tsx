@@ -61,7 +61,7 @@ export default function ProductDetailPage() {
   } | null>(null);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginModalMessage, setLoginModalMessage] = useState(
-    "Bu işlemi yapabilmek için giriş yapmalısınız"
+    "You need to log in to perform this action"
   );
 
   useEffect(() => {
@@ -261,12 +261,12 @@ export default function ProductDetailPage() {
   }, [product, sellerContactInfo]);
 
   if (loading) return <div className="p-8">Loading...</div>;
-  if (!product) return <div className="p-8">Ürün bulunamadı.</div>;
+  if (!product) return <div className="p-8">Product not found.</div>;
 
   async function toggleFavorite() {
     // Check if user is authenticated
     if (!user?.userId) {
-      setLoginModalMessage("Favorilere eklemek için giriş yapmalısınız");
+      setLoginModalMessage("You need to log in to add to favorites");
       setShowLoginModal(true);
       return;
     }
@@ -328,7 +328,7 @@ export default function ProductDetailPage() {
   async function handleMakeOfferSubmit() {
     // Check if user is authenticated
     if (!user?.userId) {
-      setLoginModalMessage("Teklif vermek için giriş yapmalısınız");
+      setLoginModalMessage("You need to log in to make an offer");
       setShowLoginModal(true);
       return;
     }
@@ -418,7 +418,7 @@ export default function ProductDetailPage() {
                         : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
                     }`}
                   >
-                    Açıklama
+                    Description
                   </button>
                   <button
                     onClick={() => setActiveTab("details")}
@@ -428,7 +428,7 @@ export default function ProductDetailPage() {
                         : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
                     }`}
                   >
-                    Detaylar
+                    Details
                   </button>
                   <button
                     onClick={() => setActiveTab("location")}
@@ -438,7 +438,7 @@ export default function ProductDetailPage() {
                         : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
                     }`}
                   >
-                    Konum
+                    Location
                   </button>
                 </nav>
               </div>
@@ -451,10 +451,10 @@ export default function ProductDetailPage() {
                         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#558f9e] to-[#469088] flex items-center justify-center">
                           <Package size={16} className="text-white" />
                         </div>
-                        Ürün Açıklaması
+                        Product Description
                       </h3>
                       <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-base whitespace-pre-wrap">
-                        {product.description || "Açıklama bulunmamaktadır."}
+                        {product.description || "No description available."}
                       </p>
                     </div>
                   </div>
@@ -468,7 +468,7 @@ export default function ProductDetailPage() {
                         </div>
                         <div className="flex-1">
                           <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
-                            Fiyat
+                            Price
                           </p>
                           <p className="text-xl font-bold text-gray-900 dark:text-white">
                             {product.isFree
@@ -486,7 +486,7 @@ export default function ProductDetailPage() {
                         </div>
                         <div className="flex-1">
                           <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
-                            Durum
+                            Condition
                           </p>
                           <p className="text-xl font-bold text-gray-900 dark:text-white">
                             {product.conditionStatus ??
@@ -504,7 +504,7 @@ export default function ProductDetailPage() {
                         </div>
                         <div className="flex-1">
                           <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
-                            Görünümler
+                            Views
                           </p>
                           <p className="text-xl font-bold text-gray-900 dark:text-white">
                             {product.viewCount ?? 0}
@@ -520,7 +520,7 @@ export default function ProductDetailPage() {
                         </div>
                         <div className="flex-1">
                           <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
-                            Favori
+                            Favoritestes
                           </p>
                           <p className="text-xl font-bold text-gray-900 dark:text-white">
                             {product.favoriteCount ?? 0}
@@ -536,7 +536,7 @@ export default function ProductDetailPage() {
                         </div>
                         <div className="flex-1">
                           <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
-                            İlan Tarihi
+                            Posted Date
                           </p>
                           <p className="text-xl font-bold text-gray-900 dark:text-white">
                             {product.createdAt
@@ -563,18 +563,19 @@ export default function ProductDetailPage() {
                       </div>
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                          Buluşma Konumu
+                          Meeting Location
                         </h3>
                         <p className="text-base text-gray-700 dark:text-gray-300 leading-relaxed">
                           {product.meetingLocation ??
                             product.meeting_location ??
-                            "Konum belirtilmemiş"}
+                            "Location not specified"}
                         </p>
                         {(product.meetingLocation ||
                           product.meeting_location) && (
                           <div className="mt-4 pt-4 border-t border-teal-200 dark:border-teal-700">
                             <p className="text-sm text-gray-500 dark:text-gray-400">
-                              💡 Satıcı ile buluşma yerini önceden netleştirin
+                              💡 Agree on the meeting location with the seller
+                              beforehand
                             </p>
                           </div>
                         )}
@@ -603,7 +604,7 @@ export default function ProductDetailPage() {
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <div>
                   <span className="text-gray-500 dark:text-gray-400 text-sm">
-                    Fiyat
+                    Price
                   </span>
                   <p className="text-2xl font-bold text-primary mt-1">
                     {product.isFree ? "Donation" : formatPrice(product.price)}
@@ -611,7 +612,7 @@ export default function ProductDetailPage() {
                 </div>
                 <div>
                   <span className="text-gray-500 dark:text-gray-400 text-sm">
-                    Müzayede
+                    Auction Price
                   </span>
                   <p className="text-2xl font-bold text-primary mt-1">
                     {product?.auctionPrice
@@ -624,7 +625,7 @@ export default function ProductDetailPage() {
 
             <div className="p-6 rounded-lg bg-white dark:bg-background-dark shadow-sm border border-light-beige dark:border-gray-700/50">
               <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">
-                İlan Sahibi
+                Seller
               </p>
               <div className="flex items-center gap-4">
                 <div className="relative w-16 h-16">
@@ -664,7 +665,7 @@ export default function ProductDetailPage() {
                 }
                 className="mt-6 w-full text-center py-3 px-4 rounded-lg bg-gradient-to-r from-[#558f9e] to-[#469088] text-white text-sm font-bold hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
-                Profili Görüntüle
+                View Profile
               </button>
             </div>
 
@@ -673,9 +674,7 @@ export default function ProductDetailPage() {
                 disabled={!!product.isFree}
                 onClick={() => {
                   if (!user?.userId) {
-                    setLoginModalMessage(
-                      "Teklif vermek için giriş yapmalısınız"
-                    );
+                    setLoginModalMessage("You need to log in to make an offer");
                     setShowLoginModal(true);
                   } else {
                     setShowOffer(true);
@@ -688,14 +687,14 @@ export default function ProductDetailPage() {
                 } text-sm font-bold transition`}
               >
                 <ShoppingCart size={18} />
-                Teklif Yap
+                Make an Offer
               </button>
 
               <button
                 onClick={() => {
                   if (!user?.userId) {
                     setLoginModalMessage(
-                      "İletişim bilgilerini görmek için giriş yapmalısınız"
+                      "You need to log in to view contact information"
                     );
                     setShowLoginModal(true);
                   } else {
@@ -705,7 +704,7 @@ export default function ProductDetailPage() {
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-bold hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
                 <Phone size={18} />
-                İletişim Bilgilerini Göster
+                Show Contact Information
               </button>
 
               <button
@@ -719,14 +718,14 @@ export default function ProductDetailPage() {
                     ? { fill: "currentColor", stroke: "currentColor" }
                     : {})}
                 />
-                {isFavorited ? "Favorilerden Kaldır" : "Favorilere Ekle"}
+                {isFavorited ? "Remove from Favorites" : "Add to Favorites"}
               </button>
 
               <a
                 className="block text-center text-sm text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary"
                 href="#"
               >
-                İlanı bildir
+                Report Listing
               </a>
             </div>
           </aside>
@@ -759,9 +758,9 @@ export default function ProductDetailPage() {
                     <h3 className="text-xl font-bold text-white">
                       {(seller?.firstName ?? "") +
                         (seller?.lastName ? " " + seller.lastName : "") ||
-                        "Satıcı"}
+                        "Seller"}
                     </h3>
-                    <p className="text-sm text-white/80">İletişim Bilgileri</p>
+                    <p className="text-sm text-white/80">Contact Information</p>
                   </div>
                 </div>
               </div>
@@ -777,7 +776,7 @@ export default function ProductDetailPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
-                          E-posta Adresi
+                          Email Address
                         </p>
                         <a
                           href={`mailto:${seller.email}`}
@@ -813,7 +812,7 @@ export default function ProductDetailPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
-                          Telefon Numarası
+                          Phone Number
                         </p>
                         <a
                           href={`tel:${seller.phone}`}
@@ -847,10 +846,10 @@ export default function ProductDetailPage() {
                       <Phone size={24} className="text-gray-400" />
                     </div>
                     <p className="text-gray-700 dark:text-gray-300 font-medium mb-1">
-                      İletişim bilgisi bulunmamaktadır
+                      No contact information available
                     </p>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Satıcı profil bilgilerini güncellememiş olabilir
+                      Seller profile information not updated
                     </p>
                   </div>
                 )}
@@ -873,9 +872,9 @@ export default function ProductDetailPage() {
         {showOffer && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
             <div className="bg-white dark:bg-background-dark rounded-lg p-6 w-full max-w-md">
-              <h3 className="text-lg font-bold mb-2">Teklif Yap</h3>
+              <h3 className="text-lg font-bold mb-2">Make an Offer</h3>
               <p className="text-sm text-gray-500 mb-4">
-                Önerilen minimum:{" "}
+                Suggested minimum: {"  "}
                 {formatPrice(Math.ceil(Number(product.price ?? 0) * 1.1))}
               </p>
               <input
@@ -889,14 +888,14 @@ export default function ProductDetailPage() {
                   onClick={() => setShowOffer(false)}
                   className="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700"
                 >
-                  İptal
+                  Cancel
                 </button>
                 <button
                   disabled={busy}
                   onClick={handleMakeOfferSubmit}
                   className="px-4 py-2 rounded bg-primary text-white"
                 >
-                  Teklif Gönder
+                  Send Offer
                 </button>
               </div>
             </div>
@@ -911,10 +910,10 @@ export default function ProductDetailPage() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
-                  Benzer Ürünler
+                  Similar Products
                 </h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  {product?.category?.name} kategorisinden diğer ürünler
+                  {product?.category?.name} - Other Products from This Category
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -922,7 +921,7 @@ export default function ProductDetailPage() {
                   onClick={() => setSliderIndex(Math.max(0, sliderIndex - 1))}
                   disabled={sliderIndex === 0}
                   className="p-3 rounded-full bg-white dark:bg-gray-800 shadow-lg hover:shadow-xl disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 hover:scale-105"
-                  aria-label="Önceki"
+                  aria-label="Previous"
                 >
                   <ChevronLeft
                     size={20}
@@ -954,7 +953,7 @@ export default function ProductDetailPage() {
               {categoryProducts.length === 0 ? (
                 <div className="text-center py-12">
                   <p className="text-gray-500 dark:text-gray-400">
-                    Bu kategoride başka ürün bulunmamaktadır.
+                    No other products in this category.
                   </p>
                 </div>
               ) : (
@@ -983,7 +982,7 @@ export default function ProductDetailPage() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-gray-400">
-                              <span className="text-sm">Resim yok</span>
+                              <span className="text-sm">No image</span>
                             </div>
                           )}
 
@@ -992,14 +991,16 @@ export default function ProductDetailPage() {
 
                           {/* Price badge */}
                           <div className="absolute top-3 right-3 px-4 py-2 rounded-full bg-white/95 dark:bg-black/80 backdrop-blur-sm text-sm font-bold text-[#558f9e] shadow-lg">
-                            {p.isFree ? "Bağış" : formatPrice(p.price as any)}
+                            {p.isFree
+                              ? "Donation"
+                              : formatPrice(p.price as any)}
                           </div>
 
                           {/* Quick view on hover */}
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
                             <div className="bg-white/95 dark:bg-black/80 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium text-gray-800 dark:text-white flex items-center gap-2 shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
                               <Eye size={16} />
-                              Görüntüle
+                              View
                             </div>
                           </div>
                         </div>
@@ -1041,7 +1042,7 @@ export default function ProductDetailPage() {
                                   .filter(Boolean)
                                   .join(" ") ||
                                   (p.user as any)?.name ||
-                                  "Kullanıcı"}
+                                  "User"}
                               </p>
                               <p className="text-[11px] text-gray-500 dark:text-gray-400">
                                 {p.createdAt

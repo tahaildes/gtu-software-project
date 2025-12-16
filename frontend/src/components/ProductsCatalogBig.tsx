@@ -118,7 +118,7 @@ export default function ProductsCatalogBig({
         setTotalElements(Number(res?.totalElements ?? content.length));
       } catch (err: any) {
         if (err?.message !== "request-cancelled") {
-          setError(err?.message ?? "Ürünler yüklenirken hata oluştu.");
+          setError(err?.message ?? "Error loading products.");
         }
       } finally {
         setLoading(false);
@@ -266,7 +266,9 @@ export default function ProductsCatalogBig({
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
           <span className="text-sm font-medium">
-            {totalElements > 0 ? `${totalElements} sonuç` : "Sonuç bulunamadı"}
+            {totalElements > 0
+              ? `${totalElements} results`
+              : "No results found"}
           </span>
         </div>
 
@@ -275,7 +277,7 @@ export default function ProductsCatalogBig({
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             className="text-sm font-semibold rounded-lg border-transparent bg-[#f0f5f2]/60 dark:bg-gray-800 focus:ring-0 focus:border-[#558f9e] py-1.5 pl-3 pr-8"
-            aria-label="Sırala"
+            aria-label="Sort"
           >
             {sortOptions.map((s) => (
               <option key={s.value} value={s.value}>
@@ -312,7 +314,7 @@ export default function ProductsCatalogBig({
         </div>
       </div>
 
-      {error && <div className="mb-4 text-sm text-red-500">Hata: {error}</div>}
+      {error && <div className="mb-4 text-sm text-red-500">Error: {error}</div>}
 
       {/* Grid view */}
       {view === "grid" && (
@@ -350,7 +352,7 @@ export default function ProductsCatalogBig({
                     .join(" ") ||
                   (p.user as any)?.name ||
                   (p.user as any)?.username ||
-                  "Kullanıcı";
+                  "User";
                 const listingType = (p as any)?.listingType;
                 const isDonation =
                   listingType === "DONATION" || Boolean(p.isFree);
@@ -373,14 +375,14 @@ export default function ProductsCatalogBig({
                     className="group bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-transparent hover:shadow-lg transform hover:-translate-y-1 transition-all duration-200 overflow-hidden cursor-pointer ring-1 ring-transparent group-hover:ring-[#558f9e]/20"
                     onClick={() => onItemClick?.(p)}
                     role="button"
-                    aria-label={p.title ?? "Ürün"}
+                    aria-label={p.title ?? "Product"}
                   >
                     {/* image area */}
                     <div className="relative w-full h-80 md:h-96 lg:h-[28rem] bg-gray-100 dark:bg-gray-700 overflow-hidden">
                       {image ? (
                         <img
                           src={image}
-                          alt={p.title ?? "ürün resmi"}
+                          alt={p.title ?? "product image"}
                           className="w-full h-full object-cover object-center"
                           draggable={false}
                         />
@@ -449,9 +451,9 @@ export default function ProductsCatalogBig({
                             onItemClick?.(p);
                           }}
                           className="bg-white/90 dark:bg-black/60 text-sm px-3 py-1 rounded-md backdrop-blur text-gray-800 dark:text-white flex items-center gap-2"
-                          aria-label="Görüntüle"
+                          aria-label="View"
                         >
-                          <Eye size={14} /> Görüntüle
+                          <Eye size={14} /> View
                         </button>
                       </div>
                     </div>
@@ -461,7 +463,7 @@ export default function ProductsCatalogBig({
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <h3 className="font-semibold text-gray-800 dark:text-gray-100 text-base line-clamp-2">
-                            {p.title ?? "Başlıksız ürün"}
+                            {p.title ?? "Untitled product"}
                           </h3>
                           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
                             {p.description ?? ""}
@@ -546,12 +548,12 @@ export default function ProductsCatalogBig({
                 {getImageUrl(p) ? (
                   <img
                     src={getImageUrl(p) as string}
-                    alt={p.title ?? "ürün resmi"}
+                    alt={p.title ?? "product image"}
                     className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-400">
-                    <span className="text-sm">Resim yok</span>
+                    <span className="text-sm">No image</span>
                   </div>
                 )}
                 {typeof p.id !== "undefined" && (
@@ -650,7 +652,7 @@ export default function ProductsCatalogBig({
           onClick={handlePrev}
           disabled={pageNo <= 0 || loading}
           className="flex items-center gap-2 px-3 py-1 rounded-md text-gray-600 disabled:opacity-50 hover:bg-[#eef6f5] dark:hover:bg-gray-800"
-          aria-label="Önceki sayfa"
+          aria-label="Previous page"
         >
           <ChevronLeft size={16} /> Prev
         </button>
@@ -700,16 +702,14 @@ export default function ProductsCatalogBig({
       </div>
 
       {loading && visibleProducts.length > 0 && (
-        <div className="mt-3 text-center text-sm text-gray-500">
-          Yükleniyor...
-        </div>
+        <div className="mt-3 text-center text-sm text-gray-500">Loading...</div>
       )}
 
       {/* Login Modal for protected actions */}
       <LoginModal
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
-        message="Favorilere eklemek için giriş yapmalısınız"
+        message="You need to log in to add to favorites"
       />
     </div>
   );
