@@ -14,6 +14,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 @Entity
 @Table(name = "t_products")
@@ -95,11 +96,7 @@ public class Product {
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
 
-    /*
     @OneToMany
     @JoinColumn(name = "PRODUCT_ID")
-    private ArrayList<ProductImages> images;
-
-     */
-
+    private ArrayList<ProductImages> images = new ArrayList<>();
 }
