@@ -54,10 +54,10 @@ public class ProductController {
     }
 
     // GET BY ID -------------------------------------------------------------------------------------
-    @Operation(summary = "Ürün detaylarını ID ile getir", description = "Belirli bir ürünün tam detaylarını getirir.")
+    @Operation(summary = "Ürün detaylarını ID ile getir", description = "Belirli bir ürünün tam detaylarını ve TÜM resimlerini getirir.")
     @GetMapping("/{id}")
-    public ResponseEntity<ProductView> getProductById(@PathVariable Long id) {
-        return ResponseEntity.ok(productQueryService.getProductById(id));
+    public ResponseEntity<?> getProductById(@PathVariable Long id) {
+        return ResponseEntity.ok(productQueryService.getProductDetailWithImages(id));
     }
 
     // INCREMENT VIEW COUNT --------------------------------------------------------------------------
