@@ -23,4 +23,12 @@ public class ReportController {
         return reportService.create(dto);
     }
 
+    @Operation(summary = "Close a report", description = "Mark a report as closed (admin action) with admin notes.")
+    @DeleteMapping("/delete")
+    public RestResponse<Void> deleteReport(@RequestParam Long id,
+                                           @RequestParam Long reviewerUserId,
+                                           @RequestParam String adminNotes) {
+        return reportService.delete(id, reviewerUserId, adminNotes);
+    }
+
 }
