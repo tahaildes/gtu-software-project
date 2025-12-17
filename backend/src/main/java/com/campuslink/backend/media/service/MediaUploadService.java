@@ -6,6 +6,7 @@ import com.azure.storage.blob.BlobServiceClient;
 import com.azure.storage.blob.models.BlobHttpHeaders;
 import com.campuslink.backend.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -15,17 +16,17 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.InputStream;
 import java.util.*;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MediaUploadService {
 
     private static final int MAX_FILES = 5;
-    private static final long MAX_BYTES = 8L * 1024 * 1024; // 8MB
+    private static final long MAX_BYTES = 8L * 1024 * 1024;
     private static final Set<String> ALLOWED_TYPES = Set.of(
             MediaType.IMAGE_JPEG_VALUE,
             MediaType.IMAGE_PNG_VALUE,
-            "image/webp"
-    );
+            "image/webp");
 
     private final BlobServiceClient blobServiceClient;
 
@@ -60,11 +61,69 @@ public class MediaUploadService {
                 blob.setHttpHeaders(new BlobHttpHeaders().setContentType(file.getContentType()));
                 urls.add(blob.getBlobUrl());
             } catch (Exception e) {
-                throw new BusinessException("Image upload failed: " + safeName(file.getOriginalFilename()), HttpStatus.INTERNAL_SERVER_ERROR);
+                throw new BusinessException("Image upload failed: " + safeName(file.getOriginalFilename()),
+                        HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
 
         return urls;
+    }
+
+    public boolean deleteImage(String imageUrl) {
+        if (imageUrl == null || imageUrl.isBlank()) {
+            return false;
+        }
+
+        try {
+            String blobName = extractBlobName(imageUrl);
+            if (blobName == null) {
+                log.warn("Could not extract blob name from URL: {}", imageUrl);
+                return false;
+            }
+
+            BlobContainerClient container = blobServiceClient.getBlobContainerClient(containerName);
+            BlobClient blob = container.getBlobClient(blobName);
+
+            if (blob.exists()) {
+                blob.delete();
+                log.info("Deleted blob: {}", blobName);
+                return true;
+            } else {
+                log.warn("Blob does not exist: {}", blobName);
+                return false;
+            }
+        } catch (Exception e) {
+            log.error("Failed to delete image from Azure: {}", imageUrl, e);
+            return false;
+        }
+    }
+
+    public int deleteImages(List<String> imageUrls) {
+        if (imageUrls == null || imageUrls.isEmpty()) {
+            return 0;
+        }
+
+        int deletedCount = 0;
+        for (String url : imageUrls) {
+            if (deleteImage(url)) {
+                deletedCount++;
+            }
+        }
+        return deletedCount;
+    }
+
+    private String extractBlobName(String imageUrl) {
+        try {
+            String containerPath = "/" + containerName + "/";
+            int containerIndex = imageUrl.indexOf(containerPath);
+            if (containerIndex >= 0) {
+                return imageUrl.substring(containerIndex + containerPath.length());
+            }
+            return null;
+        } catch (Exception e) {
+            log.error("Error extracting blob name from URL: {}", imageUrl, e);
+            return null;
+        }
     }
 
     private void validate(MultipartFile file) {
@@ -85,11 +144,14 @@ public class MediaUploadService {
             int dot = originalName.lastIndexOf('.');
             if (dot >= 0 && dot < originalName.length() - 1) {
                 String ext = originalName.substring(dot).toLowerCase(Locale.ROOT);
-                if (ext.matches("^\\.(jpg|jpeg|png|webp)$")) return ext;
+                if (ext.matches("^\\.(jpg|jpeg|png|webp)$"))
+                    return ext;
             }
         }
-        if (MediaType.IMAGE_PNG_VALUE.equals(contentType)) return ".png";
-        if ("image/webp".equals(contentType)) return ".webp";
+        if (MediaType.IMAGE_PNG_VALUE.equals(contentType))
+            return ".png";
+        if ("image/webp".equals(contentType))
+            return ".webp";
         return ".jpg";
     }
 

@@ -11,42 +11,51 @@ import java.util.List;
 
 public record ProductCreateRequestDTO(
 
-        @NotNull
-        Long userId,
+                @NotNull Long userId,
 
-        @NotNull(message = "Kategori seçilmesi zorunludur.")
-        Long categoryId,
+                @NotNull(message = "Category is required.") Long categoryId,
 
-        @NotNull(message = "Alt Kategori seçilmesi zorunludur.")
-        Long subcategoryId,
+                @NotNull(message = "Subcategory is required.") Long subcategoryId,
 
-        @NotBlank(message = "Başlık boş bırakılamaz!")
-        @Size(max = 100, message = "Başlık en fazla 100 karakter olabilir.")
-        String title,
+                @NotBlank(message = "Title cannot be empty.") @Size(max = 100, message = "Title must be at most 100 characters.") String title,
 
-        @NotBlank(message = "Açıklama boş bırakılamaz!")
-        String description,
+                @NotBlank(message = "Description cannot be empty.") String description,
 
-        @NotNull
-        @PositiveOrZero
-        BigDecimal price,
+                @NotNull @PositiveOrZero BigDecimal price,
 
-        @NotNull(message = "Ürünün ücretli mi ücretsiz mi olacağının seçilmesi zorunludur.")
-        Boolean isFree,
+                @NotNull(message = "Please specify whether the product is free or paid.") Boolean isFree,
 
-        @NotNull(message = "Pazarlık bilgisi zorunludur.")
-        Boolean isNegotiable,
+                @NotNull(message = "Negotiability information is required.") Boolean isNegotiable,
 
-        @NotNull(message = "Ürünün durumu seçilmelidir.")
-        ProductCondition productCondition,
+                @NotNull(message = "Product condition must be selected.") ProductCondition productCondition,
 
-        @Size(min = 1, max = 5, message = "En az 1, en fazla 5 fotoğraf yüklenebilir.")
-        List<String> imageUrls,
+                @Size(min = 1, max = 5, message = "You must upload between 1 and 5 photos.") List<String> imageUrls,
 
-        @Size(max = 200, message = "Buluşma noktası en fazla 200 karakter olabilir.")
-        String meetingLocation,
+                @Size(max = 200, message = "Meeting location must be at most 200 characters.") String meetingLocation,
 
-        @Size(max = 50, message = "Teslim şekli en fazla 50 karakter olabilir.")
-        String deliveryMethod
-) {
+                @Size(max = 50, message = "Delivery method must be at most 50 characters.") String deliveryMethod,
+
+                String listingType,
+
+                @PositiveOrZero BigDecimal auctionStartingPrice,
+
+                Integer auctionDurationDays,
+
+                @PositiveOrZero BigDecimal auctionMinimumBidIncrement,
+
+                @PositiveOrZero Integer donationStartingPoints,
+
+                Integer donationDurationDays) {
+
+        public boolean isAuction() {
+                return "AUCTION".equalsIgnoreCase(listingType);
+        }
+
+        public boolean isDonation() {
+                return "DONATION".equalsIgnoreCase(listingType);
+        }
+
+        public boolean isSale() {
+                return listingType == null || "SALE".equalsIgnoreCase(listingType);
+        }
 }

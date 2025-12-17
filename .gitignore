@@ -77,3 +77,4 @@ pnpm-debug.log*
 *.tmp
 *.old
 *~
+diagrams

@@ -47,6 +47,7 @@ public class Auction {
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "status", columnDefinition = "auction_status")
+    @Builder.Default
     private AuctionStatus status = AuctionStatus.ACTIVE;
 
     // Foreign Key -> t_users.id
@@ -55,6 +56,7 @@ public class Auction {
     private User winnerUser;
 
     @Column(name = "total_bid_count")
+    @Builder.Default
     private Integer totalBidCount = 0;
 
     @CreationTimestamp

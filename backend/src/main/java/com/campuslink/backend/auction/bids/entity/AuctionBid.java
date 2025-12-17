@@ -36,6 +36,7 @@ public class AuctionBid {
     private BigDecimal bidAmount;
 
     @Column(name = "is_winning")
+    @Builder.Default
     private Boolean isWinning = true;
 
     @CreationTimestamp

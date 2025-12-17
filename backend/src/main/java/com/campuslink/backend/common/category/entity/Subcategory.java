@@ -36,6 +36,7 @@ public class Subcategory {
     private Integer orderIndex;
 
     @Column(name = "IS_ACTIVE")
+    @Builder.Default
     private Boolean isActive = true;
 
     @CreationTimestamp

@@ -14,7 +14,6 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -52,9 +51,11 @@ public class Product {
     private BigDecimal price;
 
     @Column(name = "IS_FREE")
+    @Builder.Default
     private Boolean isFree = false;
 
     @Column(name = "IS_NEGOTIABLE")
+    @Builder.Default
     private Boolean isNegotiable = false;
 
     @Enumerated(EnumType.STRING)
@@ -65,12 +66,15 @@ public class Product {
     @Enumerated(EnumType.STRING)
     @Column(name = "STATUS")
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Builder.Default
     private ProductStatus status = ProductStatus.ACTIVE;
 
     @Column(name = "VIEW_COUNT")
+    @Builder.Default
     private Integer viewCount = 0;
 
     @Column(name = "FAVORITE_COUNT")
+    @Builder.Default
     private Integer favoriteCount = 0;
 
     @Column(name = "MEETING_LOCATION", length = 200)
@@ -80,6 +84,7 @@ public class Product {
     private String deliveryMethod;
 
     @Column(name = "IS_SOLD")
+    @Builder.Default
     private Boolean isSold = false;
 
     @Column(name = "SOLD_AT")

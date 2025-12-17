@@ -19,12 +19,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import com.campuslink.backend.common.query.BaseQueryService;
 import com.campuslink.backend.exception.BusinessException;
-import com.campuslink.backend.product.entity.ProductView;
-import com.campuslink.backend.product.repository.ProductViewRepository;
-
-import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -74,11 +69,11 @@ public class ProductQueryService extends BaseQueryService<ProductView> {
         List<ProductImages> productImages = productImagesRepository.findAllByProductId(id);
         List<ProductDetailResponseDTO.ProductImageDTO> imageDTOs = productImages.stream()
                 .map(img -> ProductDetailResponseDTO.ProductImageDTO.builder()
-                .id(img.getId())
-                .url(img.getImageUrl())
-                .isMain(img.getIsMain())
-                .orderIndex(img.getOrderIndex())
-                .build())
+                        .id(img.getId())
+                        .url(img.getImageUrl())
+                        .isMain(img.getIsMain())
+                        .orderIndex(img.getOrderIndex())
+                        .build())
                 .collect(Collectors.toList());
 
         // Map ProductView to ProductDetailResponseDTO
