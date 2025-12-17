@@ -22,7 +22,13 @@ public class ProductDeleteActions {
     public void delete(final Product product) {
         // 1. Collect all image URLs from product
         List<String> imageUrls = new ArrayList<>();
-        if (product.getImages() != null && !product.getImages().isEmpty()) {
+
+        // Force fetch images collection (lazy loading workaround)
+        if (product.getImages() != null) {
+            // Trigger Hibernate fetch by accessing collection
+            int size = product.getImages().size();
+            log.debug("Product {} has {} images to delete", product.getId(), size);
+
             for (ProductImages img : product.getImages()) {
                 if (img.getImageUrl() != null && !img.getImageUrl().isBlank()) {
                     imageUrls.add(img.getImageUrl());

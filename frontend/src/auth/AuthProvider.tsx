@@ -226,10 +226,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       setUser(refreshedUser);
 
-      // Update storage based on where token is stored
+      // Update BOTH storages to avoid inconsistency
+      // This ensures old cached data doesn't persist in one while other is updated
       if (localStorage.getItem("auth_token")) {
         storage.setUserLocal(refreshedUser);
-      } else {
+      }
+      if (sessionStorage.getItem("auth_token")) {
         storage.setUserSession(refreshedUser);
       }
     } catch (err) {

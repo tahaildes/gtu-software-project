@@ -42,7 +42,8 @@ public class ProductController {
     private final ProductService productService;
     private final ProductQueryService productQueryService;
 
-    // MY LISTINGS -----------------------------------------------------------------------------------
+    // MY LISTINGS
+    // -----------------------------------------------------------------------------------
     @Operation(summary = "Kullanıcının kendi ürünlerini getir", description = "Oturum açmış kullanıcının tüm ürünlerini listeler.")
     @GetMapping("/my-listings")
     public ResponseEntity<Page<ProductView>> getMyListings(
@@ -53,14 +54,16 @@ public class ProductController {
         return ResponseEntity.ok(productQueryService.getMyListings(user.getId(), pageNo, pageSize));
     }
 
-    // GET BY ID -------------------------------------------------------------------------------------
+    // GET BY ID
+    // -------------------------------------------------------------------------------------
     @Operation(summary = "Ürün detaylarını ID ile getir", description = "Belirli bir ürünün tam detaylarını ve TÜM resimlerini getirir.")
     @GetMapping("/{id}")
     public ResponseEntity<?> getProductById(@PathVariable Long id) {
         return ResponseEntity.ok(productQueryService.getProductDetailWithImages(id));
     }
 
-    // INCREMENT VIEW COUNT --------------------------------------------------------------------------
+    // INCREMENT VIEW COUNT
+    // --------------------------------------------------------------------------
     @Operation(summary = "Ürün görüntülenme sayısını artır", description = "Giriş yapmış kullanıcı ürünü görüntülediğinde sayacı 1 artırır.")
     @PostMapping("/{id}/view")
     public RestResponse<Integer> incrementView(@PathVariable Long id, Authentication authentication) {
@@ -71,51 +74,40 @@ public class ProductController {
         return productService.incrementViewCount(id);
     }
 
-    // SEARCH ----------------------------------------------------------------------------------------
-    @Operation(
-            summary = "Search products",
-            description = """
-                    Kategori, fiyat aralığı, sadece ücretsiz, pazarlık yapılabilir, ürün durumu,
-                    sıralama ve pagination ile dinamik ürün arama.
-                    
-                    Örnek filtre key'leri:
-                    - categoryId.eq
-                    - price.gte, price.lte
-                    - isFree.bool
-                    - isNegotiable.bool
-                    - productCondition.eq
-                    - sort (örn: "createdAt,desc" veya "price,asc")
-                    - pageNo, pageSize
-                    """
-    )
+    // SEARCH
+    // ----------------------------------------------------------------------------------------
+    @Operation(summary = "Search products", description = """
+            Kategori, fiyat aralığı, sadece ücretsiz, pazarlık yapılabilir, ürün durumu,
+            sıralama ve pagination ile dinamik ürün arama.
+
+            Örnek filtre key'leri:
+            - categoryId.eq
+            - price.gte, price.lte
+            - isFree.bool
+            - isNegotiable.bool
+            - productCondition.eq
+            - sort (örn: "createdAt,desc" veya "price,asc")
+            - pageNo, pageSize
+            """)
     @PostMapping("/search")
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(
-            description = "Dinamik ürün arama filtreleri",
-            content = @Content(
-                    mediaType = "application/json",
-                    schema = @Schema(implementation = Map.class),
-                    examples = @ExampleObject(
-                            value = """
-                                    {
-                                      "pageNo": 0,
-                                      "pageSize": 12,
-                                    
-                                      "categoryId.eq": 1,
-                                    
-                                      "price.gte": 0,
-                                      "price.lte": 500,
-                                    
-                                      "isFree.bool": false,
-                                      "isNegotiable.bool": true,
-                                    
-                                      "conditionStatus.eq": "NEW",
-                                    
-                                      "sort": "createdAt,desc"
-                                    }
-                                    """
-                    )
-            )
-    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Dinamik ürün arama filtreleri", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Map.class), examples = @ExampleObject(value = """
+            {
+              "pageNo": 0,
+              "pageSize": 12,
+
+              "categoryId.eq": 1,
+
+              "price.gte": 0,
+              "price.lte": 500,
+
+              "isFree.bool": false,
+              "isNegotiable.bool": true,
+
+              "conditionStatus.eq": "NEW",
+
+              "sort": "createdAt,desc"
+            }
+            """)))
     public ResponseEntity<Page<ProductView>> search(@RequestBody Map<String, Object> filters) {
 
         Object conditionVal = filters.get("conditionStatus.eq");
@@ -131,21 +123,32 @@ public class ProductController {
         return ResponseEntity.ok(productQueryService.search(filters));
     }
 
-    // CREATE ----------------------------------------------------------------------------------------
+    // CREATE
+    // ----------------------------------------------------------------------------------------
     @Operation(summary = "Yeni Ürün Oluştur", description = "Ürün bilgileri ile yeni ürün oluşturur.")
     @PostMapping("/create")
     public RestResponse<Void> createProducts(@Valid @RequestBody ProductCreateRequestDTO dto) {
         return productService.create(dto);
     }
 
-    // UPDATE ----------------------------------------------------------------------------------------
+    // UPDATE
+    // ----------------------------------------------------------------------------------------
     @Operation(summary = "Ürün güncelle", description = "Ürün bilgilerini günceller, ürün ismi, açıklaması, resimler vb. gibi")
     @PutMapping("/update")
     public RestResponse<Void> updateProducts(@Valid @RequestBody ProductUpdateRequestDTO dto) {
         return productService.update(dto);
     }
 
-    // DELETE ----------------------------------------------------------------------------------------
+    // MARK AS SOLD
+    // ------------------------------------------------------------------------------
+    @Operation(summary = "Mark product as sold", description = "Marks a product as sold and sets soldAt timestamp")
+    @PutMapping("/{id}/mark-sold")
+    public RestResponse<Void> markAsSold(@PathVariable Long id) {
+        return productService.markAsSold(id);
+    }
+
+    // DELETE
+    // ------------------------------------------------------------------------------------
     @Operation(summary = "Delete product.", description = "Deletes a product by id after verifying user")
     @DeleteMapping
     public RestResponse<Void> deleteProducts(@RequestParam Long productId) {

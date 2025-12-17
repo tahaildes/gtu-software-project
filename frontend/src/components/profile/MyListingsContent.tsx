@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, AlertCircle, Package, ImageIcon, Heart } from 'lucide-react';
-import { getMyListings, deleteListing, type ListingItem } from '../../api/listingsService';
+import { getMyListings, deleteListing, markAsSold, type ListingItem } from '../../api/listingsService';
 
 type FilterType = 'All' | 'Active' | 'Sold';
 
@@ -80,6 +80,23 @@ export default function MyListingsContent() {
         }
     };
 
+    const handleMarkAsSold = async (productId: number) => {
+        if (!confirm('Bu ürünü satıldı olarak işaretlemek istediğinizden emin misiniz?')) return;
+
+        try {
+            await markAsSold(productId);
+            // Update local state
+            setListings(prev => prev.map(l =>
+                l.id === productId
+                    ? { ...l, isSold: true, status: 'PASSIVE' }
+                    : l
+            ));
+        } catch (err) {
+            console.error('Failed to mark as sold:', err);
+            alert('İşlem sırasında bir hata oluştu.');
+        }
+    };
+
     return (
         <div
             className="bg-white dark:bg-gray-900/50 rounded-lg shadow-sm p-6 md:p-8"
@@ -95,8 +112,8 @@ export default function MyListingsContent() {
                             key={filter}
                             onClick={() => setActiveFilter(filter)}
                             className={`px-3 py-1.5 text-sm font-medium rounded-full transition-colors ${activeFilter === filter
-                                    ? 'bg-[#469088] text-white'
-                                    : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-[#558f9e]/20 hover:text-[#558f9e] dark:hover:bg-[#558f9e]/30'
+                                ? 'bg-[#469088] text-white'
+                                : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-[#558f9e]/20 hover:text-[#558f9e] dark:hover:bg-[#558f9e]/30'
                                 }`}
                         >
                             {filter}
@@ -182,6 +199,7 @@ export default function MyListingsContent() {
                                 <div className="flex gap-2 w-full md:w-auto">
                                     {!listing.isSold && (
                                         <button
+                                            onClick={() => handleMarkAsSold(listing.id)}
                                             className="bg-[#b2c89d] text-white font-bold py-2 px-4 rounded hover:bg-[#9ab589] transition-colors text-sm flex-1 md:flex-none"
                                         >
                                             Sold
