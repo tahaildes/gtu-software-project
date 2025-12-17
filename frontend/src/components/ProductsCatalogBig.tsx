@@ -49,7 +49,7 @@ function normalizeImageValue(v: any): string | null {
     if (typeof v.path === "string") return v.path;
     try {
       if (typeof v.toString === "function") return String(v.toString());
-    } catch {}
+    } catch { }
   }
   return null;
 }
@@ -289,11 +289,10 @@ export default function ProductsCatalogBig({
           <button
             title="Grid view"
             onClick={() => setView("grid")}
-            className={`p-2 rounded-lg transition ${
-              view === "grid"
+            className={`p-2 rounded-lg transition ${view === "grid"
                 ? "bg-[#558f9e] text-white shadow"
                 : "text-gray-500 dark:text-gray-400 hover:bg-[#eef6f5]"
-            }`}
+              }`}
             aria-pressed={view === "grid"}
           >
             <Grid3x3 size={18} />
@@ -302,11 +301,10 @@ export default function ProductsCatalogBig({
           <button
             title="List view"
             onClick={() => setView("list")}
-            className={`p-2 rounded-lg transition ${
-              view === "list"
+            className={`p-2 rounded-lg transition ${view === "list"
                 ? "bg-[#558f9e] text-white shadow"
                 : "text-gray-500 dark:text-gray-400 hover:bg-[#eef6f5]"
-            }`}
+              }`}
             aria-pressed={view === "list"}
           >
             <List size={18} />
@@ -360,8 +358,8 @@ export default function ProductsCatalogBig({
                 const badgeLabel = isDonation
                   ? "Donation"
                   : isAuction
-                  ? "Auction"
-                  : "For Sale";
+                    ? "Auction"
+                    : "For Sale";
                 const priceText = isDonation
                   ? "Donation"
                   : formatPrice(p.price as any);
@@ -422,19 +420,17 @@ export default function ProductsCatalogBig({
                                 ? "Remove favorite"
                                 : "Add to favorites"
                             }
-                            className={`bg-white/90 dark:bg-black/60 p-2 rounded-full shadow-sm transition-transform duration-150 ${
-                              favLoading[Number(p.id)]
+                            className={`bg-white/90 dark:bg-black/60 p-2 rounded-full shadow-sm transition-transform duration-150 ${favLoading[Number(p.id)]
                                 ? "opacity-60"
                                 : "hover:scale-105"
-                            }`}
+                              }`}
                           >
                             <Heart
                               size={16}
-                              className={`${
-                                favoritesMap[Number(p.id)]
+                              className={`${favoritesMap[Number(p.id)]
                                   ? "text-red-600"
                                   : "text-gray-500 dark:text-gray-200"
-                              } `}
+                                } `}
                               {...(favoritesMap[Number(p.id)]
                                 ? { fill: "currentColor", stroke: "none" }
                                 : {})}
@@ -484,12 +480,12 @@ export default function ProductsCatalogBig({
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                           <div className="relative flex-shrink-0">
                             {normalizeImageValue(
-                              (p.user as any)?.profilePhotoUrl
+                              (p.user as any)?.profilePhotoUrl ?? (p as any)?.sellerProfilePhotoUrl
                             ) ? (
                               <img
                                 src={
                                   normalizeImageValue(
-                                    (p.user as any)?.profilePhotoUrl
+                                    (p.user as any)?.profilePhotoUrl ?? (p as any)?.sellerProfilePhotoUrl
                                   ) as string
                                 }
                                 alt={ownerName}
@@ -569,19 +565,17 @@ export default function ProductsCatalogBig({
                           ? "Remove favorite"
                           : "Add to favorites"
                       }
-                      className={`bg-white/90 dark:bg-black/60 p-2 rounded-full shadow-sm transition-transform duration-150 ${
-                        favLoading[Number(p.id)]
+                      className={`bg-white/90 dark:bg-black/60 p-2 rounded-full shadow-sm transition-transform duration-150 ${favLoading[Number(p.id)]
                           ? "opacity-60"
                           : "hover:scale-105"
-                      }`}
+                        }`}
                     >
                       <Heart
                         size={16}
-                        className={`${
-                          favoritesMap[Number(p.id)]
+                        className={`${favoritesMap[Number(p.id)]
                             ? "text-red-600"
                             : "text-gray-500 dark:text-gray-200"
-                        } `}
+                          } `}
                         {...(favoritesMap[Number(p.id)]
                           ? { fill: "currentColor", stroke: "none" }
                           : {})}
@@ -612,8 +606,8 @@ export default function ProductsCatalogBig({
                         return donation
                           ? "Donation"
                           : auction
-                          ? "Auction"
-                          : formatPrice(p.price as any);
+                            ? "Auction"
+                            : formatPrice(p.price as any);
                       })()}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">
@@ -677,11 +671,10 @@ export default function ProductsCatalogBig({
               <button
                 key={idx}
                 onClick={() => goToPage(idx)}
-                className={`px-3 py-1 rounded-full text-sm ${
-                  idx === pageNo
+                className={`px-3 py-1 rounded-full text-sm ${idx === pageNo
                     ? "bg-[#558f9e] text-white"
                     : "text-gray-600 hover:bg-[#eef6f5]"
-                }`}
+                  }`}
                 disabled={loading}
                 aria-current={idx === pageNo ? "page" : undefined}
               >

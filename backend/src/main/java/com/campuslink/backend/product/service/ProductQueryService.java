@@ -100,6 +100,7 @@ public class ProductQueryService extends BaseQueryService<ProductView> {
                 .updatedAt(productView.getUpdatedAt())
                 .sellerFirstName(productView.getSellerFirstName())
                 .sellerLastName(productView.getSellerLastName())
+                .sellerProfilePhotoUrl(productView.getSellerProfilePhotoUrl())
                 .buyerFirstName(productView.getBuyerFirstName())
                 .buyerLastName(productView.getBuyerLastName())
                 .categoryName(productView.getCategoryName())
