@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.campuslink.backend.exception.BusinessException;
+import com.campuslink.backend.media.service.MediaUploadService;
 import com.campuslink.backend.user.create.service.UserCreateService;
 import com.campuslink.backend.user.delete.service.UserDeleteService;
 import com.campuslink.backend.user.dto.request.UserCreateRequestDTO;
@@ -15,7 +16,9 @@ import com.campuslink.backend.user.update.service.UserUpdateService;
 import com.campuslink.backend.utils.response.RestResponse;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RequiredArgsConstructor
 @Transactional
 @Service
@@ -26,6 +29,7 @@ public class UserService {
     private final UserDeleteService userDeleteService;
     private final VerificationService verificationService;
     private final UserRepository userRepository;
+    private final MediaUploadService mediaUploadService;
 
     public RestResponse<Void> create(UserCreateRequestDTO dto) {
         return userCreateService.createUser(dto);
@@ -61,6 +65,23 @@ public class UserService {
                 .donationPoints(user.getDonationPoints())
                 .createdAt(user.getCreatedAt())
                 .build();
+    }
+
+    public RestResponse<String> updateProfilePicture(Long userId, String newPhotoUrl) {
+        User user = findByIdInternal(userId);
+
+        String oldPhotoUrl = user.getProfilePhotoUrl();
+        if (oldPhotoUrl != null && !oldPhotoUrl.isBlank()) {
+            boolean deleted = mediaUploadService.deleteImage(oldPhotoUrl);
+            if (deleted) {
+                log.info("Deleted old profile photo for user {}: {}", userId, oldPhotoUrl);
+            }
+        }
+
+        user.setProfilePhotoUrl(newPhotoUrl);
+        userRepository.save(user);
+
+        return RestResponse.success(newPhotoUrl, "Profile photo updated successfully.");
     }
 
     public User findByIdInternal(Long id) {

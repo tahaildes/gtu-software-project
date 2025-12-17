@@ -195,83 +195,129 @@ export default function SettingsContent() {
                         <span className="ml-2 text-gray-500">Yükleniyor...</span>
                     </div>
                 ) : (
-                <div className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="firstName">First Name</label>
-                            <input
-                                className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
-                                id="firstName"
-                                type="text"
-                                value={formData.firstName}
-                                onChange={handleInputChange}
-                            />
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="firstName">First Name</label>
+                                <input
+                                    className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
+                                    id="firstName"
+                                    type="text"
+                                    value={formData.firstName}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="lastName">Last Name</label>
+                                <input
+                                    className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
+                                    id="lastName"
+                                    type="text"
+                                    value={formData.lastName}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
                         </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="lastName">Last Name</label>
-                            <input
-                                className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
-                                id="lastName"
-                                type="text"
-                                value={formData.lastName}
-                                onChange={handleInputChange}
-                            />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="email">Email Address</label>
+                                <input
+                                    className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 dark:text-white shadow-sm sm:text-sm p-2 border cursor-not-allowed"
+                                    id="email"
+                                    type="email"
+                                    value={formData.email}
+                                    disabled
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="faculty">Department</label>
+                                <select
+                                    className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
+                                    id="faculty"
+                                    value={formData.faculty}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, faculty: e.target.value }))}
+                                >
+                                    <option value="">Select Department</option>
+
+                                    {/* Engineering Faculty */}
+                                    <optgroup label="Engineering">
+                                        <option value="Aeronautical Engineering">Aeronautical Engineering</option>
+                                        <option value="Bioengineering">Bioengineering</option>
+                                        <option value="Chemical Engineering">Chemical Engineering</option>
+                                        <option value="Civil Engineering">Civil Engineering</option>
+                                        <option value="Computer Engineering">Computer Engineering</option>
+                                        <option value="Electronics Engineering">Electronics Engineering</option>
+                                        <option value="Environmental Engineering">Environmental Engineering</option>
+                                        <option value="Geomatics Engineering">Geomatics Engineering</option>
+                                        <option value="Industrial Engineering">Industrial Engineering</option>
+                                        <option value="Materials Science and Engineering">Materials Science and Engineering</option>
+                                        <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    </optgroup>
+
+                                    {/* Science Faculty */}
+                                    <optgroup label="Science">
+                                        <option value="Chemistry">Chemistry</option>
+                                        <option value="Data Science and Analytics">Data Science and Analytics</option>
+                                        <option value="Mathematics">Mathematics</option>
+                                        <option value="Molecular Biology and Genetics">Molecular Biology and Genetics</option>
+                                        <option value="Physics">Physics</option>
+                                    </optgroup>
+
+                                    {/* Business Administration Faculty */}
+                                    <optgroup label="Business Administration">
+                                        <option value="Business Administration">Business Administration</option>
+                                        <option value="Economics">Economics</option>
+                                        <option value="Management Information Systems">Management Information Systems</option>
+                                    </optgroup>
+
+                                    {/* Architecture Faculty */}
+                                    <optgroup label="Architecture">
+                                        <option value="Architecture">Architecture</option>
+                                        <option value="Industrial Design">Industrial Design</option>
+                                        <option value="Urban and Regional Planning">Urban and Regional Planning</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="classYear">Class Year</label>
+                                <select
+                                    className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
+                                    id="classYear"
+                                    value={formData.classYear}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, classYear: e.target.value }))}
+                                >
+                                    <option value="">Select Year</option>
+                                    <option value="Preparatory">Preparatory (English Prep)</option>
+                                    <option value="1">1st Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="4">4th Year</option>
+                                    <option value="Extension">Extension Year</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="phone">Phone Number</label>
+                                <input
+                                    className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
+                                    id="phone"
+                                    type="tel"
+                                    value={formData.phone}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex justify-end">
+                            <button
+                                className="bg-[#469088] text-white font-bold py-2 px-4 rounded hover:bg-[#558f9e] transition-colors text-sm disabled:opacity-50"
+                                onClick={handleProfileSubmit}
+                                disabled={saving}
+                            >
+                                {saving ? 'Saving...' : 'Save Changes'}
+                            </button>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="email">Email Address</label>
-                            <input
-                                className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 dark:text-white shadow-sm sm:text-sm p-2 border cursor-not-allowed"
-                                id="email"
-                                type="email"
-                                value={formData.email}
-                                disabled
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="faculty">Faculty/Department</label>
-                            <input
-                                className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
-                                id="faculty"
-                                type="text"
-                                value={formData.faculty}
-                                onChange={handleInputChange}
-                            />
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="classYear">Class/Year</label>
-                            <input
-                                className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
-                                id="classYear"
-                                type="text"
-                                value={formData.classYear}
-                                onChange={handleInputChange}
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="phone">Phone Number</label>
-                            <input
-                                className="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
-                                id="phone"
-                                type="tel"
-                                value={formData.phone}
-                                onChange={handleInputChange}
-                            />
-                        </div>
-                    </div>
-                    <div className="flex justify-end">
-                        <button 
-                            className="bg-[#469088] text-white font-bold py-2 px-4 rounded hover:bg-[#558f9e] transition-colors text-sm disabled:opacity-50"
-                            onClick={handleProfileSubmit}
-                            disabled={saving}
-                        >
-                            {saving ? 'Saving...' : 'Save Changes'}
-                        </button>
-                    </div>
-                </div>
                 )}
             </div>
 
@@ -285,13 +331,13 @@ export default function SettingsContent() {
                         <div className="mt-2 space-y-4">
                             {/* Step 1: Send Code */}
                             <div className="flex gap-2">
-                                <input 
-                                    className="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 dark:text-white shadow-sm sm:text-sm p-2 border cursor-not-allowed" 
+                                <input
+                                    className="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 dark:text-white shadow-sm sm:text-sm p-2 border cursor-not-allowed"
                                     value={user?.email || ''}
                                     disabled
                                     readOnly
                                 />
-                                <button 
+                                <button
                                     className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm disabled:opacity-50 whitespace-nowrap"
                                     onClick={handleSendCode}
                                     disabled={sendingCode || codeCountdown > 0}
@@ -299,36 +345,36 @@ export default function SettingsContent() {
                                     {sendingCode ? 'Sending...' : codeCountdown > 0 ? `Resend (${codeCountdown}s)` : codeSent ? 'Resend Code' : 'Send Code'}
                                 </button>
                             </div>
-                            
+
                             {/* Step 2: Enter Code & New Password */}
                             {codeSent && (
                                 <>
-                                    <input 
-                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
-                                        placeholder="Verification Code" 
+                                    <input
+                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
+                                        placeholder="Verification Code"
                                         type="text"
                                         id="verificationCode"
                                         value={passwordData.verificationCode}
                                         onChange={handlePasswordChange}
                                     />
-                                    <input 
-                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
-                                        placeholder="New Password" 
+                                    <input
+                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
+                                        placeholder="New Password"
                                         type="password"
                                         id="newPassword"
                                         value={passwordData.newPassword}
                                         onChange={handlePasswordChange}
                                     />
-                                    <input 
-                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
-                                        placeholder="Confirm New Password" 
+                                    <input
+                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border"
+                                        placeholder="Confirm New Password"
                                         type="password"
                                         id="confirmPassword"
                                         value={passwordData.confirmPassword}
                                         onChange={handlePasswordChange}
                                     />
                                     <div className="flex justify-end">
-                                        <button 
+                                        <button
                                             className="bg-[#469088] text-white font-bold py-2 px-4 rounded hover:bg-[#558f9e] transition-colors text-sm disabled:opacity-50"
                                             onClick={handlePasswordSubmit}
                                             disabled={saving}
@@ -355,7 +401,7 @@ export default function SettingsContent() {
                             <p>Once you delete your account, there is no going back. All your data, including listings, bids, and reviews will be permanently removed. Please be certain.</p>
                         </div>
                         <div className="mt-4">
-                            <button 
+                            <button
                                 className="bg-red-600 text-white font-bold py-2 px-4 rounded hover:bg-red-700 transition-colors text-sm"
                                 onClick={handleDeleteAccount}
                             >
