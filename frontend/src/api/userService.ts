@@ -20,8 +20,8 @@ export interface UpdateProfileRequest {
   department: string;
   classLevel?: string;
   phoneNumber?: string;
-  profilePhotoUrl?: string;
   about?: string;
+  // Note: profilePhotoUrl is handled by updateProfilePhoto endpoint
 }
 
 export interface ChangePasswordRequest {
@@ -37,8 +37,23 @@ export async function getMe(): Promise<UserProfileResponse> {
   return res.data;
 }
 
+/**
+ * Updates user profile information (name, department, etc.)
+ * Does NOT handle profile photo - use updateProfilePhoto for that
+ */
 export async function updateProfile(data: UpdateProfileRequest): Promise<void> {
   await api.put('/users/update', data);
+}
+
+/**
+ * Updates user profile photo
+ * @param userId User ID
+ * @param photoUrl New photo URL (empty string to remove photo)
+ */
+export async function updateProfilePhoto(userId: number, photoUrl: string): Promise<void> {
+  await api.put('/users/updateProfilePicture', null, {
+    params: { userId, photoUrl }
+  });
 }
 
 export async function deleteAccount(userId: number): Promise<void> {
