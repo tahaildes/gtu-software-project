@@ -916,18 +916,30 @@ export default function AddListingPage(): JSX.Element {
             </section>
 
             {/* submit */}
-            <div className="flex justify-end gap-4 pt-4">
+            <div className="flex justify-end gap-3 pt-4">
+              {/* Close Button */}
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="py-3 px-6 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition"
+              >
+                Close
+              </button>
+
+              {/* Reset Button */}
               <button
                 type="button"
                 onClick={resetForm}
-                className="py-3 px-6 rounded-lg bg-gray-100 text-sm"
+                className="py-3 px-6 rounded-lg bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 text-sm font-medium hover:bg-orange-200 dark:hover:bg-orange-900/50 transition border border-orange-300 dark:border-orange-700"
               >
                 Reset
               </button>
+
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="py-3 px-6 rounded-lg bg-primary text-white text-sm font-bold hover:opacity-90 transition flex items-center gap-2"
+                className="py-3 px-6 rounded-lg bg-[#469088] text-white text-sm font-bold hover:bg-[#558f9e] transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading
                   ? isEditMode

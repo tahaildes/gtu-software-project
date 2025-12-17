@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import api from '../../api/axios';
 
 interface PhotoUploadModalProps {
     isOpen: boolean;
@@ -9,7 +10,7 @@ interface PhotoUploadModalProps {
 
 export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPhotoUrl }: PhotoUploadModalProps) {
     const [preview, setPreview] = useState<string | null>(null);
-    const [imageUrl, setImageUrl] = useState('');
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [dragActive, setDragActive] = useState(false);
@@ -31,11 +32,13 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
         }
 
         setError(null);
+        setSelectedFile(file);
+
+        // Preview için base64 oluştur
         const reader = new FileReader();
         reader.onloadend = () => {
             const result = reader.result as string;
             setPreview(result);
-            setImageUrl(result); // Base64 olarak kullanılacak (veya backend'e upload edilecek)
         };
         reader.readAsDataURL(file);
     };
@@ -54,15 +57,15 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
         e.preventDefault();
         e.stopPropagation();
         setDragActive(false);
-        
+
         if (e.dataTransfer.files && e.dataTransfer.files[0]) {
             handleFileChange(e.dataTransfer.files[0]);
         }
     }, []);
 
     const handleSubmit = async () => {
-        if (!imageUrl) {
-            setError('Lütfen bir fotoğraf seçin veya URL girin.');
+        if (!selectedFile) {
+            setError('Lütfen bir fotoğraf seçin.');
             return;
         }
 
@@ -70,8 +73,22 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
         setError(null);
 
         try {
-            await onUpload(imageUrl);
-            handleClose();
+            // Upload to Azure via backend
+            const formData = new FormData();
+            formData.append('files', selectedFile);
+
+            const response = await api.post<{ urls: string[] }>('/media/upload', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            if (response.data.urls && response.data.urls.length > 0) {
+                await onUpload(response.data.urls[0]);
+                handleClose();
+            } else {
+                throw new Error('Upload failed - no URL returned');
+            }
         } catch (err) {
             console.error('Upload failed:', err);
             setError('Fotoğraf yüklenirken bir hata oluştu.');
@@ -82,7 +99,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
 
     const handleClose = () => {
         setPreview(null);
-        setImageUrl('');
+        setSelectedFile(null);
         setError(null);
         onClose();
     };
@@ -105,7 +122,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto">
             {/* Backdrop */}
-            <div 
+            <div
                 className="fixed inset-0 bg-black/50 transition-opacity"
                 onClick={handleClose}
             />
@@ -138,7 +155,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                                     }}
                                 />
                                 {(preview || currentPhotoUrl) && (
-                                    <div className="absolute -bottom-1 -right-1 bg-green-500 text-white rounded-full p-1">
+                                    <div className="absolute -bottom-1 -right-1 bg-green-500 text-white rounded-full p-1.5 w-7 h-7 flex items-center justify-center aspect-square">
                                         <span className="material-symbols-outlined text-sm">check</span>
                                     </div>
                                 )}
@@ -147,39 +164,38 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
 
                         {/* File Upload */}
                         <div
-                            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-                                dragActive
+                            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${dragActive
                                     ? 'border-[#558f9e] bg-[#558f9e]/10'
                                     : 'border-gray-300 dark:border-gray-600 hover:border-[#558f9e]'
-                            }`}
+                                }`}
                             onDragEnter={handleDrag}
                             onDragLeave={handleDrag}
                             onDragOver={handleDrag}
                             onDrop={handleDrop}
                         >
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
-                                    className="hidden"
-                                />
-                                <span className="material-symbols-outlined text-4xl text-gray-400 mb-2">
-                                    cloud_upload
-                                </span>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                                    Fotoğrafı sürükleyip bırakın veya
-                                </p>
-                                <button
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="text-[#558f9e] hover:text-[#469088] font-medium text-sm"
-                                >
-                                    dosya seçin
-                                </button>
-                                <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
-                                    PNG, JPG, GIF (max. 5MB)
-                                </p>
-                            </div>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
+                                className="hidden"
+                            />
+                            <span className="material-symbols-outlined text-4xl text-gray-400 mb-2">
+                                cloud_upload
+                            </span>
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                Fotoğrafı sürükleyip bırakın veya
+                            </p>
+                            <button
+                                onClick={() => fileInputRef.current?.click()}
+                                className="text-[#558f9e] hover:text-[#469088] font-medium text-sm"
+                            >
+                                dosya seçin
+                            </button>
+                            <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
+                                PNG, JPG, GIF (max. 5MB)
+                            </p>
+                        </div>
 
                         {/* Error Message */}
                         {error && (
@@ -208,7 +224,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                             </button>
                             <button
                                 onClick={handleSubmit}
-                                disabled={loading || !imageUrl}
+                                disabled={loading || !selectedFile}
                                 className="px-4 py-2 text-sm font-medium text-white bg-[#558f9e] rounded-lg hover:bg-[#469088] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                             >
                                 {loading && (

@@ -13,7 +13,7 @@ import { updateProfile } from '../api/userService';
 type TabType = 'My Listings' | 'Favorites' | 'My Bids' | 'Settings';
 
 export default function ProfilePage() {
-    const { user, updateUser } = useAuth();
+    const { user, refreshUser } = useAuth();
     const [activeTab, setActiveTab] = useState<TabType>('My Listings');
     const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
 
@@ -30,13 +30,11 @@ export default function ProfilePage() {
             firstName: user.fullName?.split(' ')[0] || '',
             lastName: user.fullName?.split(' ').slice(1).join(' ') || '',
             department: user.department || '',
-            profilePhotoUrl: imageUrl || undefined,
+            profilePhotoUrl: imageUrl || undefined, // Empty string means remove photo
         });
 
-        // Local state'i güncelle
-        updateUser({
-            profilePhotoUrl: imageUrl || null,
-        });
+        // Refresh user data from /me endpoint to update all components
+        await refreshUser();
     };
 
     const renderTabContent = () => {
