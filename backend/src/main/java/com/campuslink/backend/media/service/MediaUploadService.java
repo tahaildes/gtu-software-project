@@ -117,7 +117,11 @@ public class MediaUploadService {
             String containerPath = "/" + containerName + "/";
             int containerIndex = imageUrl.indexOf(containerPath);
             if (containerIndex >= 0) {
-                return imageUrl.substring(containerIndex + containerPath.length());
+                String encodedBlobName = imageUrl.substring(containerIndex + containerPath.length());
+                // Decode URL-encoded characters (e.g., %2F -> /)
+                String decodedBlobName = java.net.URLDecoder.decode(encodedBlobName, "UTF-8");
+                log.debug("Extracted blob name: {} (from encoded: {})", decodedBlobName, encodedBlobName);
+                return decodedBlobName;
             }
             return null;
         } catch (Exception e) {
