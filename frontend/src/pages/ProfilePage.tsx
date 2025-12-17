@@ -8,7 +8,7 @@ import MyListingsContent from '../components/profile/MyListingsContent';
 import FavoritesContent from '../components/profile/FavoritesContent';
 import SettingsContent from '../components/profile/SettingsContent';
 import PhotoUploadModal from '../components/profile/PhotoUploadModal';
-import { updateProfile } from '../api/userService';
+import { updateProfilePhoto } from '../api/userService';
 
 type TabType = 'My Listings' | 'Favorites' | 'My Bids' | 'Settings';
 
@@ -24,18 +24,14 @@ export default function ProfilePage() {
             throw new Error('Kullanıcı bilgisi bulunamadı');
         }
 
-        console.log('handlePhotoUpload: Starting upload/remove with imageUrl:', imageUrl);
+        console.log('handlePhotoUpload: Starting with imageUrl:', imageUrl);
 
-        // Backend'e fotoğraf URL'sini gönder
-        await updateProfile({
-            id: user.userId,
-            firstName: user.fullName?.split(' ')[0] || '',
-            lastName: user.fullName?.split(' ').slice(1).join(' ') || '',
-            department: user.department || '',
-            profilePhotoUrl: imageUrl || undefined, // Empty string means remove photo
-        });
+        // Use dedicated updateProfilePhoto endpoint
+        // - Empty string ('') = remove photo (backend will delete from Azure and set null)
+        // - Non-empty string = new photo URL (backend will delete old and set new)
+        await updateProfilePhoto(user.userId, imageUrl);
 
-        console.log('handlePhotoUpload: Profile updated, calling refreshUser...');
+        console.log('handlePhotoUpload: Photo updated, calling refreshUser...');
         // Refresh user data from /me endpoint to update all components
         await refreshUser();
         console.log('handlePhotoUpload: refreshUser completed');
