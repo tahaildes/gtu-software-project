@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Loader2, AlertCircle, Package, ImageIcon, Heart } from 'lucide-react';
 import { getMyListings, deleteListing, type ListingItem } from '../../api/listingsService';
 
 // Para formatı
@@ -77,7 +78,7 @@ export default function MyListingsContent() {
             {/* Loading State */}
             {loading && (
                 <div className="text-center py-8">
-                    <span className="material-symbols-outlined animate-spin text-4xl text-[#558f9e]">progress_activity</span>
+                    <Loader2 size={40} className="animate-spin text-[#558f9e] mx-auto" />
                     <p className="mt-2 text-gray-500">Yükleniyor...</p>
                 </div>
             )}
@@ -85,7 +86,7 @@ export default function MyListingsContent() {
             {/* Error State */}
             {error && (
                 <div className="text-center py-8 text-red-500">
-                    <span className="material-symbols-outlined text-4xl">error</span>
+                    <AlertCircle size={40} className="mx-auto" />
                     <p className="mt-2">{error}</p>
                 </div>
             )}
@@ -93,7 +94,7 @@ export default function MyListingsContent() {
             {/* Empty State */}
             {!loading && !error && listings.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
-                    <span className="material-symbols-outlined text-4xl">inventory_2</span>
+                    <Package size={40} className="mx-auto" />
                     <p className="mt-2">Henüz ilan eklemediniz.</p>
                 </div>
             )}
@@ -119,7 +120,7 @@ export default function MyListingsContent() {
                                 >
                                     {!listing.mainImageUrl && (
                                         <div className="w-full h-full flex items-center justify-center text-gray-400">
-                                            <span className="material-symbols-outlined text-4xl">image</span>
+                                            <ImageIcon size={30} />
                                         </div>
                                     )}
                                 </div>
@@ -139,13 +140,14 @@ export default function MyListingsContent() {
                                             {formatPrice(listing.price, listing.isFree)}
                                         </span>
                                         <span className="flex items-center gap-1">
-                                            <span className="material-symbols-outlined text-base">favorite</span>
+                                            <Heart size={14} />
                                             {listing.favoriteCount}
                                         </span>
                                     </div>
                                 </div>
                                 <div className="flex gap-2 w-full md:w-auto">
-                                    <button className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm flex-1 md:flex-none">
+                                    <button className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm flex-1 md:flex-none"
+                                    >
                                         Edit
                                     </button>
                                     <button

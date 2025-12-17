@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { updateProfile, deleteAccount, getMe } from '../../api/userService';
+import { sendForgotCode, resetPasswordRequest } from '../../api/forgotService';
 
 interface FormData {
     firstName: string;
@@ -12,15 +13,9 @@ interface FormData {
 }
 
 interface PasswordData {
-    currentPassword: string;
+    verificationCode: string;
     newPassword: string;
     confirmPassword: string;
-}
-
-interface Notifications {
-    bids: boolean;
-    sold: boolean;
-    announcements: boolean;
 }
 
 export default function SettingsContent() {
@@ -48,6 +43,7 @@ export default function SettingsContent() {
                     lastName: profile.fullName?.split(' ').slice(1).join(' ') || prev.lastName,
                     email: profile.email || prev.email,
                     faculty: profile.department || prev.faculty,
+                    classYear: profile.classLevel || '',
                     phone: profile.phoneNumber || '',
                 }));
             } catch (error) {
@@ -60,18 +56,15 @@ export default function SettingsContent() {
     }, []);
 
     const [passwordData, setPasswordData] = useState<PasswordData>({
-        currentPassword: '',
+        verificationCode: '',
         newPassword: '',
         confirmPassword: '',
     });
 
-    const [notifications, setNotifications] = useState<Notifications>({
-        bids: true,
-        sold: true,
-        announcements: false,
-    });
-
     const [saving, setSaving] = useState(false);
+    const [codeSent, setCodeSent] = useState(false);
+    const [sendingCode, setSendingCode] = useState(false);
+    const [codeCountdown, setCodeCountdown] = useState(0);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
@@ -81,10 +74,6 @@ export default function SettingsContent() {
     const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
         setPasswordData(prev => ({ ...prev, [id]: value }));
-    };
-
-    const handleNotificationToggle = (key: keyof Notifications) => {
-        setNotifications(prev => ({ ...prev, [key]: !prev[key] }));
     };
 
     const handleProfileSubmit = async () => {
@@ -117,6 +106,14 @@ export default function SettingsContent() {
     };
 
     const handlePasswordSubmit = async () => {
+        if (!codeSent) {
+            alert('Lütfen önce doğrulama kodu gönderin!');
+            return;
+        }
+        if (!passwordData.verificationCode) {
+            alert('Lütfen doğrulama kodunu girin!');
+            return;
+        }
         if (passwordData.newPassword !== passwordData.confirmPassword) {
             alert('Yeni şifreler eşleşmiyor!');
             return;
@@ -127,17 +124,48 @@ export default function SettingsContent() {
         }
         setSaving(true);
         try {
-            // TODO: Backend'de şifre değiştirme endpoint'i eklenince aktif edilecek
-            console.log('Updating password');
-            alert('Şifre güncellendi!');
-            setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-        } catch (error) {
+            await resetPasswordRequest(
+                user?.email || '',
+                passwordData.verificationCode,
+                passwordData.newPassword
+            );
+            alert('Şifre başarıyla güncellendi!');
+            setPasswordData({ verificationCode: '', newPassword: '', confirmPassword: '' });
+            setCodeSent(false);
+        } catch (error: any) {
             console.error('Failed to update password:', error);
-            alert('Şifre güncellenirken hata oluştu.');
+            alert(error.message || 'Şifre güncellenirken hata oluştu.');
         } finally {
             setSaving(false);
         }
     };
+
+    const handleSendCode = async () => {
+        if (!user?.email) {
+            alert('Email adresi bulunamadı!');
+            return;
+        }
+        setSendingCode(true);
+        try {
+            await sendForgotCode(user.email);
+            setCodeSent(true);
+            setCodeCountdown(60);
+            alert('Doğrulama kodu email adresinize gönderildi!');
+        } catch (error: any) {
+            console.error('Failed to send code:', error);
+            alert(error.message || 'Kod gönderilirken hata oluştu.');
+        } finally {
+            setSendingCode(false);
+        }
+    };
+
+    // Countdown timer for resend code
+    useEffect(() => {
+        if (codeCountdown > 0) {
+            const timer = setTimeout(() => setCodeCountdown(codeCountdown - 1), 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [codeCountdown]);
 
     const handleDeleteAccount = async () => {
         if (!user?.userId) {
@@ -253,93 +281,64 @@ export default function SettingsContent() {
                 <div className="space-y-4">
                     <div>
                         <h3 className="font-medium text-gray-800 dark:text-gray-200">Change Password</h3>
+                        <p className="text-sm text-gray-500 mb-3">A verification code will be sent to your email address.</p>
                         <div className="mt-2 space-y-4">
-                            <input 
-                                className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
-                                placeholder="Current Password" 
-                                type="password"
-                                id="currentPassword"
-                                value={passwordData.currentPassword}
-                                onChange={handlePasswordChange}
-                            />
-                            <input 
-                                className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
-                                placeholder="New Password" 
-                                type="password"
-                                id="newPassword"
-                                value={passwordData.newPassword}
-                                onChange={handlePasswordChange}
-                            />
-                            <input 
-                                className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
-                                placeholder="Confirm New Password" 
-                                type="password"
-                                id="confirmPassword"
-                                value={passwordData.confirmPassword}
-                                onChange={handlePasswordChange}
-                            />
-                            <div className="flex justify-end">
+                            {/* Step 1: Send Code */}
+                            <div className="flex gap-2">
+                                <input 
+                                    className="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 dark:text-white shadow-sm sm:text-sm p-2 border cursor-not-allowed" 
+                                    value={user?.email || ''}
+                                    disabled
+                                    readOnly
+                                />
                                 <button 
-                                    className="bg-[#469088] text-white font-bold py-2 px-4 rounded hover:bg-[#558f9e] transition-colors text-sm disabled:opacity-50"
-                                    onClick={handlePasswordSubmit}
-                                    disabled={saving}
+                                    className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm disabled:opacity-50 whitespace-nowrap"
+                                    onClick={handleSendCode}
+                                    disabled={sendingCode || codeCountdown > 0}
                                 >
-                                    {saving ? 'Updating...' : 'Update Password'}
+                                    {sendingCode ? 'Sending...' : codeCountdown > 0 ? `Resend (${codeCountdown}s)` : codeSent ? 'Resend Code' : 'Send Code'}
                                 </button>
                             </div>
+                            
+                            {/* Step 2: Enter Code & New Password */}
+                            {codeSent && (
+                                <>
+                                    <input 
+                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
+                                        placeholder="Verification Code" 
+                                        type="text"
+                                        id="verificationCode"
+                                        value={passwordData.verificationCode}
+                                        onChange={handlePasswordChange}
+                                    />
+                                    <input 
+                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
+                                        placeholder="New Password" 
+                                        type="password"
+                                        id="newPassword"
+                                        value={passwordData.newPassword}
+                                        onChange={handlePasswordChange}
+                                    />
+                                    <input 
+                                        className="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white shadow-sm focus:border-[#558f9e] focus:ring-[#558f9e] sm:text-sm p-2 border" 
+                                        placeholder="Confirm New Password" 
+                                        type="password"
+                                        id="confirmPassword"
+                                        value={passwordData.confirmPassword}
+                                        onChange={handlePasswordChange}
+                                    />
+                                    <div className="flex justify-end">
+                                        <button 
+                                            className="bg-[#469088] text-white font-bold py-2 px-4 rounded hover:bg-[#558f9e] transition-colors text-sm disabled:opacity-50"
+                                            onClick={handlePasswordSubmit}
+                                            disabled={saving}
+                                        >
+                                            {saving ? 'Updating...' : 'Update Password'}
+                                        </button>
+                                    </div>
+                                </>
+                            )}
                         </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Notification Preferences */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6" style={{ backgroundColor: '#f9f9f9' }}>
-                <h2 className="text-xl font-bold text-[#558f9e] dark:text-[#b2c89d] mb-4">Notification Preferences</h2>
-                <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Bids on your items</span>
-                        <button
-                            onClick={() => handleNotificationToggle('bids')}
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                                notifications.bids ? 'bg-[#469088]' : 'bg-gray-300'
-                            }`}
-                        >
-                            <span
-                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                                    notifications.bids ? 'translate-x-6' : 'translate-x-1'
-                                }`}
-                            />
-                        </button>
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Item sold</span>
-                        <button
-                            onClick={() => handleNotificationToggle('sold')}
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                                notifications.sold ? 'bg-[#469088]' : 'bg-gray-300'
-                            }`}
-                        >
-                            <span
-                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                                    notifications.sold ? 'translate-x-6' : 'translate-x-1'
-                                }`}
-                            />
-                        </button>
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Platform announcements</span>
-                        <button
-                            onClick={() => handleNotificationToggle('announcements')}
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                                notifications.announcements ? 'bg-[#469088]' : 'bg-gray-300'
-                            }`}
-                        >
-                            <span
-                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                                    notifications.announcements ? 'translate-x-6' : 'translate-x-1'
-                                }`}
-                            />
-                        </button>
                     </div>
                 </div>
             </div>

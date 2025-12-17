@@ -15,6 +15,7 @@ import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "t_products")
@@ -98,5 +99,15 @@ public class Product {
 
     @OneToMany
     @JoinColumn(name = "PRODUCT_ID")
-    private ArrayList<ProductImages> images = new ArrayList<>();
+    @Setter(AccessLevel.NONE)
+    private List<ProductImages> images = new ArrayList<>();
+
+    // 🔒 Controlled access methods
+    public void addImage(ProductImages image) {
+        this.images.add(image);
+    }
+
+    public void removeImage(ProductImages image) {
+        this.images.remove(image);
+    }
 }

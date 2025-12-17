@@ -150,6 +150,7 @@ export async function getProductById(
   }
 }
 
+
 /** Increment product view count (auth required) */
 export async function incrementProductView(
   id: number,
@@ -197,6 +198,7 @@ export function makeSearchRequest(
 export default {
   searchProducts,
   createProduct,
+  getProductById,
   incrementProductView,
   makeDonationSearchRequest,
   makeSearchRequest,

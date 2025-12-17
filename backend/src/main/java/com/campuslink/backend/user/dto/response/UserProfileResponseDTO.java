@@ -16,6 +16,7 @@ public class UserProfileResponseDTO {
     private String email;
     private String fullName;
     private String department;
+    private String classLevel;
     private String phoneNumber;
     private String profilePhotoUrl;
     private String about;

@@ -5,6 +5,7 @@ export interface UserProfileResponse {
   email: string;
   fullName: string;
   department?: string;
+  classLevel?: string;
   phoneNumber?: string;
   profilePhotoUrl?: string;
   about?: string;

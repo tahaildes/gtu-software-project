@@ -54,6 +54,7 @@ public class UserService {
                 .email(user.getEmail())
                 .fullName(user.getFullName())
                 .department(user.getDepartment())
+                .classLevel(user.getClassLevel())
                 .phoneNumber(user.getPhoneNumber())
                 .profilePhotoUrl(user.getProfilePhotoUrl())
                 .about(user.getAbout())

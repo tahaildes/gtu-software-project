@@ -117,7 +117,6 @@ export default function CampusLinkProfile() {
                     {/* Profile Card */}
                     <ProfileCard
                         user={user ?? undefined}
-                        onEditProfile={() => alert('Edit')}
                         onEditPhoto={() => alert('Photo')}
                     />
 
