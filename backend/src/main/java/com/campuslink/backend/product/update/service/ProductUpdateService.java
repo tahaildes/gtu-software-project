@@ -136,6 +136,7 @@ public class ProductUpdateService {
         }
 
         productImagesRepository.deleteAll(existingImages);
+        productImagesRepository.flush();
 
         List<ProductImages> newImages = new ArrayList<>();
         for (int i = 0; i < newImageUrls.size(); i++) {
