@@ -29,7 +29,7 @@ function normalizeImageValue(v: any): string | null {
     if (typeof v.path === "string") return v.path;
     try {
       if (typeof v.toString === "function") return String(v.toString());
-    } catch {}
+    } catch { }
   }
   return null;
 }
@@ -166,7 +166,7 @@ export default function ProductsCatalog({
             if (pid) map[pid] = fid2;
           });
           setFavoritesMap(map);
-        } catch (e) {}
+        } catch (e) { }
       }
     } catch (e) {
       // ignore
@@ -253,15 +253,13 @@ export default function ProductsCatalog({
                 ? "Remove favorite"
                 : "Add to favorites"
             }
-            className={`absolute top-2 right-2 p-1.5 rounded-full bg-white/20 text-white backdrop-blur-sm transition-transform duration-150 ${
-              favLoading[Number(p.id)] ? "opacity-60" : "hover:scale-105"
-            }`}
+            className={`absolute top-2 right-2 p-1.5 rounded-full bg-white/20 text-white backdrop-blur-sm transition-transform duration-150 ${favLoading[Number(p.id)] ? "opacity-60" : "hover:scale-105"
+              }`}
           >
             <Heart
               size={18}
-              className={`${
-                favoritesMap[Number(p.id)] ? "text-red-600" : "text-white"
-              } `}
+              className={`${favoritesMap[Number(p.id)] ? "text-red-600" : "text-white"
+                } `}
               {...(favoritesMap[Number(p.id)]
                 ? { fill: "currentColor", stroke: "none" }
                 : {})}
@@ -282,11 +280,11 @@ export default function ProductsCatalog({
           </p>
 
           <div className="flex items-center gap-2 mt-2">
-            {p.user && (p.user as any)?.avatarUrl ? (
+            {(p.user && (p.user as any)?.avatarUrl) || (p as any)?.sellerProfilePhotoUrl ? (
               <div
                 className="w-6 h-6 rounded-full bg-cover bg-center"
                 style={{
-                  backgroundImage: `url("${(p.user as any).avatarUrl}")`,
+                  backgroundImage: `url("${(p.user as any)?.avatarUrl ?? (p as any)?.sellerProfilePhotoUrl}")`,
                 }}
               />
             ) : (
@@ -341,15 +339,13 @@ export default function ProductsCatalog({
                 ? "Remove favorite"
                 : "Add to favorites"
             }
-            className={`absolute top-2 right-2 p-1.5 rounded-full bg-white/90 text-gray-800 dark:bg-black/60 transition-transform duration-150 ${
-              favLoading[Number(p.id)] ? "opacity-60" : "hover:scale-105"
-            }`}
+            className={`absolute top-2 right-2 p-1.5 rounded-full bg-white/90 text-gray-800 dark:bg-black/60 transition-transform duration-150 ${favLoading[Number(p.id)] ? "opacity-60" : "hover:scale-105"
+              }`}
           >
             <Heart
               size={16}
-              className={`${
-                favoritesMap[Number(p.id)] ? "text-red-600" : "text-gray-600"
-              } `}
+              className={`${favoritesMap[Number(p.id)] ? "text-red-600" : "text-gray-600"
+                } `}
               {...(favoritesMap[Number(p.id)]
                 ? { fill: "currentColor", stroke: "none" }
                 : {})}
@@ -415,21 +411,19 @@ export default function ProductsCatalog({
 
         <div className="flex items-center gap-2">
           <button
-            className={`p-2 rounded-lg ${
-              view === "grid"
+            className={`p-2 rounded-lg ${view === "grid"
                 ? "bg-[#558f9e] text-white"
                 : "text-gray-500 dark:text-gray-400"
-            }`}
+              }`}
             onClick={() => setView("grid")}
           >
             <Grid3x3 size={20} />
           </button>
           <button
-            className={`p-2 rounded-lg ${
-              view === "list"
+            className={`p-2 rounded-lg ${view === "list"
                 ? "bg-[#558f9e] text-white"
                 : "text-gray-500 dark:text-gray-400"
-            }`}
+              }`}
             onClick={() => setView("list")}
           >
             <List size={20} />
@@ -478,11 +472,10 @@ export default function ProductsCatalog({
             <button
               key={p}
               onClick={() => setPageNo(p)}
-              className={`flex size-9 items-center justify-center rounded-full text-sm ${
-                p === pageNo
+              className={`flex size-9 items-center justify-center rounded-full text-sm ${p === pageNo
                   ? "font-bold bg-[#558f9e] text-white"
                   : "text-gray-600 dark:text-gray-300 hover:bg-[#e0e1c6]"
-              }`}
+                }`}
             >
               {p + 1}
             </button>
