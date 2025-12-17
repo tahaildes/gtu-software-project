@@ -21,19 +21,18 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
   const navigate = useNavigate();
   const {
     user: ctxUser,
-    token,
     logout,
   } = useContext(AuthContext) as {
     user: User | null;
-    token: string | null;
     logout: () => void;
   };
 
   const user = useMemo(() => {
+    // Prioritize context user (always most up-to-date)
     if (ctxUser) return ctxUser;
-    if (token) return storage.getUser?.() ?? null;
-    return null;
-  }, [ctxUser, token]);
+    // Fallback to storage only if no context
+    return storage.getUser?.() ?? null;
+  }, [ctxUser]);
 
   const handleProfileClick = () => {
     setOpen(false);

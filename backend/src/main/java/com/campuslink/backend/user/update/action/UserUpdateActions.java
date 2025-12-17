@@ -46,7 +46,15 @@ public class UserUpdateActions {
             }
         }
 
-        user.setProfilePhotoUrl(newPhotoUrl);
+        // Set profile photo URL - ensure null if empty/blank
+        if (newPhotoUrl == null || newPhotoUrl.isBlank()) {
+            user.setProfilePhotoUrl(null);
+            log.info("Profile photo removed for user {}", user.getId());
+        } else {
+            user.setProfilePhotoUrl(newPhotoUrl);
+            log.info("Profile photo updated for user {}", user.getId());
+        }
+
         user.setAbout(dto.about());
 
         return userRepository.save(user);

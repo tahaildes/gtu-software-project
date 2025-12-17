@@ -18,8 +18,22 @@ export const storage = {
 
   // -------------- USER ----------------
   getUser: (): User | null => {
-    const raw =
-      localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
+    // Read user from the same storage where the token is stored
+    // This prevents using stale data from localStorage when token is in sessionStorage
+    const hasLocalToken = !!localStorage.getItem(TOKEN_KEY);
+    const hasSessionToken = !!sessionStorage.getItem(TOKEN_KEY);
+
+    let raw: string | null = null;
+
+    if (hasLocalToken) {
+      raw = localStorage.getItem(USER_KEY);
+    } else if (hasSessionToken) {
+      raw = sessionStorage.getItem(USER_KEY);
+    } else {
+      // No token, try both as fallback
+      raw = localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
+    }
+
     return raw ? JSON.parse(raw) : null;
   },
 

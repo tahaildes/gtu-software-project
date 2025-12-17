@@ -24,6 +24,8 @@ export default function ProfilePage() {
             throw new Error('Kullanıcı bilgisi bulunamadı');
         }
 
+        console.log('handlePhotoUpload: Starting upload/remove with imageUrl:', imageUrl);
+
         // Backend'e fotoğraf URL'sini gönder
         await updateProfile({
             id: user.userId,
@@ -33,8 +35,10 @@ export default function ProfilePage() {
             profilePhotoUrl: imageUrl || undefined, // Empty string means remove photo
         });
 
+        console.log('handlePhotoUpload: Profile updated, calling refreshUser...');
         // Refresh user data from /me endpoint to update all components
         await refreshUser();
+        console.log('handlePhotoUpload: refreshUser completed');
     };
 
     const renderTabContent = () => {

@@ -224,14 +224,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         memberSince: user?.memberSince, // Keep existing memberSince
       };
 
+      console.log("refreshUser: Updated profile photo URL:", refreshedUser.profilePhotoUrl);
       setUser(refreshedUser);
 
-      // Update BOTH storages to avoid inconsistency
-      // This ensures old cached data doesn't persist in one while other is updated
-      if (localStorage.getItem("auth_token")) {
+      // Update storage based on where the token is stored
+      // Check localStorage first
+      const hasLocalToken = !!localStorage.getItem("auth_token");
+      const hasSessionToken = !!sessionStorage.getItem("auth_token");
+
+      if (hasLocalToken) {
         storage.setUserLocal(refreshedUser);
+        console.log("refreshUser: Updated localStorage");
       }
-      if (sessionStorage.getItem("auth_token")) {
+      if (hasSessionToken) {
+        storage.setUserSession(refreshedUser);
+        console.log("refreshUser: Updated sessionStorage");
+      }
+
+      // If somehow no token but we got here, update both to be safe
+      if (!hasLocalToken && !hasSessionToken) {
+        console.warn("refreshUser: No token found in storage, updating both");
+        storage.setUserLocal(refreshedUser);
         storage.setUserSession(refreshedUser);
       }
     } catch (err) {
