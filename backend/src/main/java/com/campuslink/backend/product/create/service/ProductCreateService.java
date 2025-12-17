@@ -4,6 +4,8 @@ import com.campuslink.backend.auction.create.service.AuctionCreateService;
 import com.campuslink.backend.auction.dto.request.AuctionCreateRequestDTO;
 import com.campuslink.backend.common.category.entity.Category;
 import com.campuslink.backend.common.category.entity.Subcategory;
+import com.campuslink.backend.donationauction.create.service.DonationAuctionCreateService;
+import com.campuslink.backend.donationauction.dto.request.DonationAuctionCreateRequestDTO;
 import com.campuslink.backend.product.create.action.ProductCreateActions;
 import com.campuslink.backend.product.create.checker.ProductCreateCheckers;
 import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
@@ -26,6 +28,7 @@ public class ProductCreateService {
     private final ProductCreateCheckers productCreateCheckers;
     private final ProductCreateImageService productCreateImageService;
     private final AuctionCreateService auctionCreateService;
+    private final DonationAuctionCreateService donationAuctionCreateService;
 
     @Transactional
     public RestResponse<Void> createProduct(ProductCreateRequestDTO dto, final User user, final Category category,
@@ -39,8 +42,7 @@ public class ProductCreateService {
         if (dto.isAuction()) {
             createAuctionForProduct(dto, product);
         } else if (dto.isDonation()) {
-            // TODO: DonationCreateService yazıldığında burası aktif edilecek
-            // createDonationForProduct(dto, product);
+            createDonationForProduct(dto, product);
         }
 
         return RestResponse.success(null, "Product created successfully.");
@@ -76,14 +78,22 @@ public class ProductCreateService {
         auctionCreateService.createAuction(auctionDto, product);
     }
 
-    // TODO: Donation servisi yazıldığında bu metot aktif edilecek
-    // private void createDonationForProduct(ProductCreateRequestDTO dto, Product
-    // product) {
-    // Integer startingPoints = dto.donationStartingPoints() != null ?
-    // dto.donationStartingPoints() : 0;
-    // int durationDays = dto.donationDurationDays() != null ?
-    // dto.donationDurationDays() : 7;
-    //
-    // donationCreateService.createDonation(product, startingPoints, durationDays);
-    // }
+    private void createDonationForProduct(ProductCreateRequestDTO dto, Product product) {
+        Integer startingPoints = dto.donationStartingPoints();
+        if (startingPoints == null || startingPoints <= 0) {
+            startingPoints = 10; // Default starting points
+        }
+
+        Integer minimumBidIncrement = 5; // Default minimum increment for donation points
+
+        int durationDays = dto.donationDurationDays() != null ? dto.donationDurationDays() : 7;
+
+        DonationAuctionCreateRequestDTO donationDto = new DonationAuctionCreateRequestDTO(
+                product.getId(),
+                startingPoints,
+                minimumBidIncrement,
+                durationDays);
+
+        donationAuctionCreateService.create(donationDto, product);
+    }
 }
