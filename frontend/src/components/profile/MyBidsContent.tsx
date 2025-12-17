@@ -1,21 +1,22 @@
 import { useState, useEffect } from 'react';
+import { Loader2, AlertCircle, Gavel, PartyPopper, ThumbsDown, Hourglass, Timer, CalendarX } from 'lucide-react';
 import { getMyBids, type MyBid } from '../../api/bidsService';
 
 // Bid durumunu hesaplayan yardımcı fonksiyon
-const getBidStatus = (bid: MyBid): { status: string; statusIcon: string; statusColor: string } => {
+const getBidStatus = (bid: MyBid): { status: string; statusIcon: 'won' | 'lost' | 'ongoing'; statusColor: string } => {
     const isEnded = bid.auctionStatus === 'ENDED' || new Date(bid.endTime) < new Date();
     
     if (isEnded) {
         if (bid.isWinning) {
             return {
                 status: 'Won',
-                statusIcon: 'celebration',
+                statusIcon: 'won',
                 statusColor: 'bg-[#b2c89d]/20 text-green-800 dark:text-green-300'
             };
         } else {
             return {
                 status: 'Lost',
-                statusIcon: 'thumb_down',
+                statusIcon: 'lost',
                 statusColor: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
             };
         }
@@ -23,7 +24,7 @@ const getBidStatus = (bid: MyBid): { status: string; statusIcon: string; statusC
     
     return {
         status: 'Ongoing',
-        statusIcon: 'hourglass_top',
+        statusIcon: 'ongoing',
         statusColor: 'bg-[#558f9e]/20 text-[#558f9e]'
     };
 };
@@ -123,21 +124,21 @@ export default function MyBidsContent() {
             <div className="space-y-4">
                 {loading && (
                     <div className="text-center py-8">
-                        <span className="material-symbols-outlined animate-spin text-4xl text-[#558f9e]">progress_activity</span>
+                        <Loader2 size={40} className="animate-spin text-[#558f9e] mx-auto" />
                         <p className="mt-2 text-gray-500">Yükleniyor...</p>
                     </div>
                 )}
                 
                 {error && (
                     <div className="text-center py-8 text-red-500">
-                        <span className="material-symbols-outlined text-4xl">error</span>
+                        <AlertCircle size={40} className="mx-auto" />
                         <p className="mt-2">{error}</p>
                     </div>
                 )}
                 
                 {!loading && !error && bids.length === 0 && (
                     <div className="text-center py-8 text-gray-500">
-                        <span className="material-symbols-outlined text-4xl">gavel</span>
+                        <Gavel size={40} className="mx-auto" />
                         <p className="mt-2">
                             {activeFilter === 'Won' && 'Henüz kazandığınız teklif yok.'}
                             {activeFilter === 'Lost' && 'Henüz kaybettiğiniz teklif yok.'}
@@ -168,15 +169,15 @@ export default function MyBidsContent() {
                                     <span className="font-bold text-[#469088]">{formatCurrency(bid.currentPrice)}</span>
                                 </p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center justify-center sm:justify-start gap-1 mt-1">
-                                    <span className="material-symbols-outlined text-sm">
-                                        {bidStatus.status === 'Lost' ? 'event_busy' : 'timer'}
-                                    </span>
+                                    {bidStatus.status === 'Lost' ? <CalendarX size={14} /> : <Timer size={14} />}
                                     {bidStatus.status === 'Lost' ? timeLeft : `Ends in: ${timeLeft}`}
                                 </p>
                             </div>
                             <div className="flex flex-col items-center gap-2">
                                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${bidStatus.statusColor}`}>
-                                    <span className="material-symbols-outlined text-base mr-1.5">{bidStatus.statusIcon}</span>
+                                    {bidStatus.statusIcon === 'won' && <PartyPopper size={16} className="mr-1.5" />}
+                                    {bidStatus.statusIcon === 'lost' && <ThumbsDown size={16} className="mr-1.5" />}
+                                    {bidStatus.statusIcon === 'ongoing' && <Hourglass size={16} className="mr-1.5" />}
                                     {bidStatus.status}
                                 </span>
                                 <span className="text-xs text-gray-500">Your Bid: {formatCurrency(bid.bidAmount)}</span>

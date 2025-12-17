@@ -7,14 +7,39 @@ import MyBidsContent from '../components/profile/MyBidsContent';
 import MyListingsContent from '../components/profile/MyListingsContent';
 import FavoritesContent from '../components/profile/FavoritesContent';
 import SettingsContent from '../components/profile/SettingsContent';
+import PhotoUploadModal from '../components/profile/PhotoUploadModal';
+import { updateProfile } from '../api/userService';
 
 type TabType = 'My Listings' | 'Favorites' | 'My Bids' | 'Settings';
 
 export default function ProfilePage() {
-    const { user } = useAuth();
-    const [activeTab, setActiveTab] = useState<TabType>('My Bids');
+    const { user, refreshUser } = useAuth();
+    const [activeTab, setActiveTab] = useState<TabType>('My Listings');
+    const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
 
     const tabs: TabType[] = ['My Listings', 'Favorites', 'My Bids', 'Settings'];
+
+    const handlePhotoUpload = async (imageUrl: string) => {
+        if (!user?.userId) {
+            throw new Error('Kullanıcı bilgisi bulunamadı');
+        }
+
+        console.log('handlePhotoUpload: Starting upload/remove with imageUrl:', imageUrl);
+
+        // Backend'e fotoğraf URL'sini gönder
+        await updateProfile({
+            id: user.userId,
+            firstName: user.fullName?.split(' ')[0] || '',
+            lastName: user.fullName?.split(' ').slice(1).join(' ') || '',
+            department: user.department || '',
+            profilePhotoUrl: imageUrl || undefined, // Empty string means remove photo
+        });
+
+        console.log('handlePhotoUpload: Profile updated, calling refreshUser...');
+        // Refresh user data from /me endpoint to update all components
+        await refreshUser();
+        console.log('handlePhotoUpload: refreshUser completed');
+    };
 
     const renderTabContent = () => {
         switch (activeTab) {
@@ -47,8 +72,15 @@ export default function ProfilePage() {
                     {/* Profile Card */}
                     <ProfileCard
                         user={user ?? undefined}
-                        onEditProfile={() => setActiveTab('Settings')}
-                        onEditPhoto={() => alert('Edit Photo')}
+                        onEditPhoto={() => setIsPhotoModalOpen(true)}
+                    />
+
+                    {/* Photo Upload Modal */}
+                    <PhotoUploadModal
+                        isOpen={isPhotoModalOpen}
+                        onClose={() => setIsPhotoModalOpen(false)}
+                        onUpload={handlePhotoUpload}
+                        currentPhotoUrl={user?.profilePhotoUrl}
                     />
 
                     {/* Tabs */}

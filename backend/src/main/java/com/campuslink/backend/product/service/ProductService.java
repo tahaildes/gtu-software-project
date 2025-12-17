@@ -56,6 +56,18 @@ public class ProductService {
         return productDeleteService.deleteProduct(product);
     }
 
+    public RestResponse<Void> markAsSold(Long productId) {
+        Product product = findByIdInternal(productId);
+
+        product.setIsSold(true);
+        product.setSoldAt(java.time.LocalDateTime.now());
+        product.setStatus(com.campuslink.backend.product.enums.ProductStatus.PASSIVE);
+
+        productRepository.save(product);
+
+        return RestResponse.success(null, "Product marked as sold");
+    }
+
     public Product findByIdInternal(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Product not found."));

@@ -102,7 +102,16 @@ public class Product {
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
 
-    @OneToMany(fetch = FetchType.LAZY)
-    @JoinColumn(name = "PRODUCT_ID")
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductImages> images;
+
+    // Bidirectional relationships for cascade delete
+    @OneToOne(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private com.campuslink.backend.auction.entity.Auction auction;
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<com.campuslink.backend.favorites.entity.Favorites> favorites;
+
+    @OneToMany(mappedBy = "reportedProduct", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<com.campuslink.backend.report.entity.Report> reports;
 }

@@ -62,6 +62,10 @@ export async function deleteListing(productId: number): Promise<void> {
   });
 }
 
+export async function markAsSold(productId: number): Promise<void> {
+  await api.put(`/products/${productId}/mark-sold`);
+}
+
 export async function updateListing(productId: number, dto: any): Promise<any> {
   const response = await api.put("/products/update", { ...dto, id: productId });
   return response.data;

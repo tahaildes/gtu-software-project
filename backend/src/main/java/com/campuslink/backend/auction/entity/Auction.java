@@ -66,4 +66,8 @@ public class Auction {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    // Bidirectional relationship for cascade delete
+    @OneToMany(mappedBy = "auction", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<com.campuslink.backend.auction.bids.entity.AuctionBid> bids;
 }

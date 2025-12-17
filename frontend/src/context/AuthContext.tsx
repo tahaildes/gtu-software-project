@@ -8,13 +8,15 @@ export interface AuthContextType {
   login: (email: string, password: string, remember: boolean) => Promise<void>;
   logout: () => void;
   updateUser: (updates: Partial<User>) => void;
+  refreshUser: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType>({
   user: null,
   token: null,
   loading: true,
-  login: async () => {},
-  logout: () => {},
-  updateUser: () => {},
+  login: async () => { },
+  logout: () => { },
+  updateUser: () => { },
+  refreshUser: async () => { },
 });

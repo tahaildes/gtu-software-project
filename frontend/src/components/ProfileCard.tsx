@@ -4,13 +4,11 @@ import type { User } from "../types/user";
 
 interface ProfileCardProps {
     user?: User | null;
-    onEditProfile?: () => void;
     onEditPhoto?: () => void;
 }
 
 const ProfileCard: React.FC<ProfileCardProps> = ({
                                                      user,
-                                                     onEditProfile,
                                                      onEditPhoto
                                                  }) => {
     // Varsayılan değerler
@@ -18,7 +16,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
     const displayDepartment = user?.department || 'Bölüm belirtilmemiş';
     const displayMemberSince = user?.memberSince || new Date().getFullYear();
     const displayDonationPoints = user?.donationPoints ?? 0;
-    const displayPhoto = user?.profilePhotoUrl || 'https://via.placeholder.com/128?text=User';
+    const displayPhoto = user?.profilePhotoUrl || '/default-avatar.png';
 
     return (
         <div
@@ -34,10 +32,10 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                     ></div>
                     <button
                         onClick={onEditPhoto}
-                        className="absolute bottom-1 right-1 bg-[#558f9e] text-white rounded-full p-2 hover:bg-[#469088] transition-all"
+                        className="absolute bottom-1 right-1 w-8 h-8 flex items-center justify-center bg-[#558f9e] text-white rounded-full hover:bg-[#469088] transition-all shadow-md"
                         aria-label="Edit profile photo"
                     >
-                        <span className="material-symbols-outlined text-base">edit</span>
+                        <span className="material-symbols-outlined text-lg">edit</span>
                     </button>
                 </div>
 
@@ -46,12 +44,6 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{displayName}</h1>
                     <p className="text-gray-600 dark:text-gray-400 mt-1">{displayDepartment}</p>
                     <p className="text-sm text-gray-500 dark:text-gray-500">Member since {displayMemberSince}</p>
-                    <button
-                        onClick={onEditProfile}
-                        className="mt-4 bg-[#558f9e]/10 dark:bg-[#558f9e]/20 text-[#558f9e] font-bold py-2 px-4 rounded hover:bg-[#469088]/20 dark:hover:bg-[#469088]/30 transition-colors text-sm hover:text-[#469088]"
-                    >
-                        Edit Profile
-                    </button>
                 </div>
 
                 {/* Stats */}
