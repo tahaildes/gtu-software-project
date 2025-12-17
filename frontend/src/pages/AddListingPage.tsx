@@ -1,20 +1,22 @@
 // src/pages/AddListingPage.tsx
 import React, { useEffect, useRef, useState, type JSX } from "react";
 import Header from "../components/Header";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import productsService from "../api/productsService";
 import api from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
-import type { ProductCreateRequestDTO } from "../types/ProductDto";
 import { fetchCategories, fetchSubcategories } from "../api/categories";
 import type { CategoryResponseDTO, SubCategoryResponseDTO } from "../types/api";
+import { updateListing, getMyListings } from "../api/listingsService";
 
 const MAX_IMAGES = 5;
 
 export default function AddListingPage(): JSX.Element {
   const navigate = useNavigate();
+  const { productId } = useParams<{ productId?: string }>();
   const { user } = useAuth();
-  const userId = user?.userId; // create için login zorunlu
+  const userId = user?.userId;
+  const isEditMode = !!productId;
 
   // form state
   const [title, setTitle] = useState("");
@@ -50,6 +52,7 @@ export default function AddListingPage(): JSX.Element {
 
   // UI state
   const [loading, setLoading] = useState(false);
+  const [pageLoading, setPageLoading] = useState(isEditMode);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -71,6 +74,60 @@ export default function AddListingPage(): JSX.Element {
     };
     loadData();
   }, []);
+
+  // Load existing product if in edit mode
+  useEffect(() => {
+    if (isEditMode && productId) {
+      const loadProduct = async () => {
+        try {
+          const response = await getMyListings({ pageSize: 100 });
+          const product = response.content.find(
+            (p) => p.id === Number(productId)
+          );
+
+          if (!product) {
+            setError("Product not found");
+            setPageLoading(false);
+            return;
+          }
+
+          // Populate form with product data
+          setTitle(product.title);
+          setCategory(product.categoryId);
+          setSubcategory(product.subcategoryId);
+          setCondition(product.conditionStatus as any);
+          setDescription(product.description);
+
+          // Set price based on listing type (backend will determine this from isFree, isNegotiable)
+          if (product.isFree) {
+            setListingType("DONATION");
+            setDonationStartPoints("0");
+          } else if (product.isNegotiable) {
+            setListingType("AUCTION");
+            setAuctionStartPrice(String(product.price || 0));
+          } else {
+            setListingType("SALE");
+            setPrice(String(product.price || 0));
+          }
+
+          setMeetingLocation(product.meetingLocation || "");
+          setDeliveryMethod(product.deliveryMethod || "");
+
+          // Set existing images - you may need to adjust based on your API response
+          if (product.mainImageUrl) {
+            setPreviews([product.mainImageUrl]);
+          }
+
+          setPageLoading(false);
+        } catch (err) {
+          console.error("Failed to load product:", err);
+          setError("Failed to load product details");
+          setPageLoading(false);
+        }
+      };
+      loadProduct();
+    }
+  }, [isEditMode, productId]);
 
   // Filter subcategories when category changes
   useEffect(() => {
@@ -116,7 +173,9 @@ export default function AddListingPage(): JSX.Element {
       return "Please enter a valid starting donation points.";
     if (listingType === "DONATION" && donationDuration <= 0)
       return "Please enter a valid donation duration (days).";
-    if (files.length === 0) return "Please upload at least one photo.";
+    // Only require photos for new listings
+    if (!isEditMode && files.length === 0)
+      return "Please upload at least one photo.";
     if (files.length > MAX_IMAGES)
       return `You can upload up to ${MAX_IMAGES} images.`;
     return null;
@@ -203,16 +262,22 @@ export default function AddListingPage(): JSX.Element {
 
     setLoading(true);
     try {
-      // 1) Upload images first
-      const imageUrls: string[] = await uploadImages(files);
-      if (!imageUrls || imageUrls.length === 0) {
-        throw new Error(
-          "Image upload failed or returned no URLs. Check backend /media/upload endpoint."
-        );
+      let imageUrls: string[] = [...previews]; // Start with existing previews
+
+      // Only upload new files if any were added
+      if (files.length > 0) {
+        const newUrls = await uploadImages(files);
+        if (!newUrls || newUrls.length === 0) {
+          throw new Error(
+            "Image upload failed or returned no URLs. Check backend /media/upload endpoint."
+          );
+        }
+        imageUrls = newUrls;
       }
 
       // 2) Build DTO matching src/types/ProductDto.ts
-      const dto: ProductCreateRequestDTO = {
+      const dto: any = {
+        ...(isEditMode && { productId: Number(productId) }),
         userId: Number(userId),
         categoryId: Number(category),
         subcategoryId: Number(subcategory), // MUST be a number (backend @NotNull)
@@ -236,28 +301,37 @@ export default function AddListingPage(): JSX.Element {
         donationDurationDays:
           listingType === "DONATION" ? Number(donationDuration) : null,
         productCondition: condition,
-        imageUrls: imageUrls, // backend requires at least one
+        imageUrls: imageUrls.length > 0 ? imageUrls : undefined, // backend requires at least one for create
         meetingLocation: meetingLocation ? meetingLocation : null,
         deliveryMethod: deliveryMethod ? deliveryMethod : null,
       };
 
-      // 3) Send create request
-      const created = await productsService.createProduct(dto);
+      // 3) Send create or update request
+      let result;
+      if (isEditMode) {
+        result = await updateListing(Number(productId), dto);
+        setSuccessMsg("Listing updated successfully.");
+      } else {
+        result = await productsService.createProduct(dto);
+        setSuccessMsg("Listing created successfully.");
+      }
 
-      setSuccessMsg("Listing created successfully.");
-      // Eğer backend id döndürüyorsa detay sayfasına yönlen, yoksa ana sayfa
-      const createdId = (created as any)?.id ?? (created as any)?.data?.id;
-      if (createdId) {
-        navigate(`/product/${createdId}`);
+      // Navigate to product detail or home
+      const resultId =
+        (result as any)?.id ?? (result as any)?.data?.id ?? productId;
+      if (resultId) {
+        navigate(`/product/${resultId}`);
       } else {
         navigate("/");
       }
     } catch (err: any) {
-      console.error("create product error:", err);
+      console.error("submit product error:", err);
       const msg =
         err?.response?.data?.message ??
         err?.message ??
-        "An error occurred while creating listing.";
+        `An error occurred while ${
+          isEditMode ? "updating" : "creating"
+        } listing.`;
       setError(String(msg));
     } finally {
       setLoading(false);
@@ -267,466 +341,487 @@ export default function AddListingPage(): JSX.Element {
   return (
     <div className="min-h-screen bg-background-light dark:bg-background-dark text-gray-800 dark:text-gray-200">
       <Header />
-      <main className="mx-auto w-full max-w-4xl py-8 px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white mb-2">
-          Publish your listing
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">
-          Fill in the details below to post your item on the marketplace.
-        </p>
 
-        <form onSubmit={onSubmit} className="space-y-8">
-          {/* Photos */}
-          <section className="bg-white dark:bg-[#0b1316] p-6 rounded-lg shadow-sm border border-[#e0e1c6] dark:border-gray-700/50">
-            <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">
-              Item Photos
-            </h2>
+      {pageLoading && (
+        <div className="flex items-center justify-center min-h-screen">
+          <span className="material-symbols-outlined animate-spin text-4xl text-[#558f9e]">
+            progress_activity
+          </span>
+        </div>
+      )}
 
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
-              <label
-                htmlFor="file-upload"
-                className="relative w-full aspect-square border-2 border-dashed border-light-green dark:border-gray-600 rounded-lg flex flex-col items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-light-beige/50 dark:hover:bg-gray-800/50 cursor-pointer"
-              >
-                <span className="text-xs mt-1 text-center">Add Photo</span>
-                <input
-                  ref={fileInputRef}
-                  id="file-upload"
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  multiple
-                  onChange={(ev) => onFilesChosen(ev.target.files)}
-                />
-              </label>
+      {!pageLoading && (
+        <main className="mx-auto w-full max-w-4xl py-8 px-4 sm:px-6 lg:px-8">
+          <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white mb-2">
+            {isEditMode ? "Edit Your Listing" : "Publish your listing"}
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 mb-8">
+            Fill in the details below to post your item on the marketplace.
+          </p>
 
-              {previews.map((src, i) => (
-                <div
-                  key={i}
-                  className="relative w-full aspect-square rounded-lg bg-cover bg-center border border-[#e0e1c6] dark:border-gray-700 overflow-hidden"
-                >
-                  <img
-                    src={src}
-                    alt={`preview-${i}`}
-                    className="w-full h-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(i)}
-                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5"
-                  >
-                    <span className="material-symbols-outlined text-sm">
-                      close
-                    </span>
-                  </button>
-                </div>
-              ))}
-            </div>
+          <form onSubmit={onSubmit} className="space-y-8">
+            {/* Photos */}
+            <section className="bg-white dark:bg-[#0b1316] p-6 rounded-lg shadow-sm border border-[#e0e1c6] dark:border-gray-700/50">
+              <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">
+                Item Photos
+              </h2>
 
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-              Upload up to {MAX_IMAGES} photos. The first photo will be the main
-              one.
-            </p>
-          </section>
-
-          {/* Details */}
-          <section className="bg-white dark:bg-[#0b1316] p-6 rounded-lg shadow-sm border border-[#e0e1c6] dark:border-gray-700/50">
-            <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">
-              Item Details
-            </h2>
-
-            <div className="space-y-4">
-              <div>
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
                 <label
-                  htmlFor="title"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  htmlFor="file-upload"
+                  className="relative w-full aspect-square border-2 border-dashed border-light-green dark:border-gray-600 rounded-lg flex flex-col items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-light-beige/50 dark:hover:bg-gray-800/50 cursor-pointer"
                 >
-                  Title
-                </label>
-                <input
-                  id="title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Gently used textbook"
-                  className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="category"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >
-                    Category
-                  </label>
-                  <select
-                    id="category"
-                    value={category}
-                    onChange={(e) =>
-                      setCategory(e.target.value ? Number(e.target.value) : "")
-                    }
-                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                  >
-                    <option value="">Select category</option>
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="subcategory"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >
-                    Subcategory
-                  </label>
-                  <select
-                    id="subcategory"
-                    value={subcategory}
-                    onChange={(e) =>
-                      setSubcategory(
-                        e.target.value ? Number(e.target.value) : ""
-                      )
-                    }
-                    disabled={!category}
-                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <option value="">
-                      {category
-                        ? "Select subcategory"
-                        : "Select category first"}
-                    </option>
-                    {filteredSubcategories.map((sub) => (
-                      <option key={sub.id} value={sub.id}>
-                        {sub.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Condition
-                </label>
-                <div className="flex flex-wrap gap-3 mt-2">
-                  <label className="flex items-center">
-                    <input
-                      name="condition"
-                      type="radio"
-                      checked={condition === "NEW"}
-                      onChange={() => setCondition("NEW")}
-                      className="h-4 w-4 text-primary border-light-green focus:ring-primary"
-                    />
-                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                      New
-                    </span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      name="condition"
-                      type="radio"
-                      checked={condition === "LIKE_NEW"}
-                      onChange={() => setCondition("LIKE_NEW")}
-                      className="h-4 w-4 text-primary border-light-green focus:ring-primary"
-                    />
-                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                      Like New
-                    </span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      name="condition"
-                      type="radio"
-                      checked={condition === "GOOD"}
-                      onChange={() => setCondition("GOOD")}
-                      className="h-4 w-4 text-primary border-light-green focus:ring-primary"
-                    />
-                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                      Good
-                    </span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      name="condition"
-                      type="radio"
-                      checked={condition === "USED"}
-                      onChange={() => setCondition("USED")}
-                      className="h-4 w-4 text-primary border-light-green focus:ring-primary"
-                    />
-                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                      Used
-                    </span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      name="condition"
-                      type="radio"
-                      checked={condition === "WORN"}
-                      onChange={() => setCondition("WORN")}
-                      className="h-4 w-4 text-primary border-light-green focus:ring-primary"
-                    />
-                    <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                      Worn
-                    </span>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="description"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >
-                  Description
-                </label>
-                <textarea
-                  id="description"
-                  rows={4}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe your item in detail..."
-                  className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* Listing type */}
-          <section className="bg-white dark:bg-[#0b1316] p-6 rounded-lg shadow-sm border border-[#e0e1c6] dark:border-gray-700/50">
-            <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">
-              Listing Type
-            </h2>
-
-            <div className="flex flex-col sm:flex-row gap-2 rounded-lg bg-light-beige/50 dark:bg-gray-800 p-1">
-              <button
-                type="button"
-                onClick={() => setListingType("SALE")}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
-                  listingType === "SALE"
-                    ? "bg-primary text-white"
-                    : "text-accent dark:text-gray-300"
-                }`}
-              >
-                For Sale
-              </button>
-              <button
-                type="button"
-                onClick={() => setListingType("AUCTION")}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
-                  listingType === "AUCTION"
-                    ? "bg-primary text-white"
-                    : "text-accent dark:text-gray-300"
-                }`}
-              >
-                Auction
-              </button>
-              <button
-                type="button"
-                onClick={() => setListingType("DONATION")}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
-                  listingType === "DONATION"
-                    ? "bg-primary text-white"
-                    : "text-accent dark:text-gray-300"
-                }`}
-              >
-                Donation
-              </button>
-            </div>
-
-            {listingType === "SALE" && (
-              <div className="mt-6">
-                <label
-                  htmlFor="price"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >
-                  Price
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
-                    ₺
-                  </span>
+                  <span className="text-xs mt-1 text-center">Add Photo</span>
                   <input
-                    id="price"
+                    ref={fileInputRef}
+                    id="file-upload"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    multiple
+                    onChange={(ev) => onFilesChosen(ev.target.files)}
+                  />
+                </label>
+
+                {previews.map((src, i) => (
+                  <div
+                    key={i}
+                    className="relative w-full aspect-square rounded-lg bg-cover bg-center border border-[#e0e1c6] dark:border-gray-700 overflow-hidden"
+                  >
+                    <img
+                      src={src}
+                      alt={`preview-${i}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(i)}
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5"
+                    >
+                      <span className="material-symbols-outlined text-sm">
+                        close
+                      </span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                Upload up to {MAX_IMAGES} photos. The first photo will be the
+                main one.
+              </p>
+            </section>
+
+            {/* Details */}
+            <section className="bg-white dark:bg-[#0b1316] p-6 rounded-lg shadow-sm border border-[#e0e1c6] dark:border-gray-700/50">
+              <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">
+                Item Details
+              </h2>
+
+              <div className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="title"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  >
+                    Title
+                  </label>
+                  <input
+                    id="title"
                     type="text"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    placeholder="0.00"
-                    className="w-full pl-8 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. Gently used textbook"
+                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="category"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    >
+                      Category
+                    </label>
+                    <select
+                      id="category"
+                      value={category}
+                      onChange={(e) =>
+                        setCategory(
+                          e.target.value ? Number(e.target.value) : ""
+                        )
+                      }
+                      className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                    >
+                      <option value="">Select category</option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="subcategory"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    >
+                      Subcategory
+                    </label>
+                    <select
+                      id="subcategory"
+                      value={subcategory}
+                      onChange={(e) =>
+                        setSubcategory(
+                          e.target.value ? Number(e.target.value) : ""
+                        )
+                      }
+                      disabled={!category}
+                      className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <option value="">
+                        {category
+                          ? "Select subcategory"
+                          : "Select category first"}
+                      </option>
+                      {filteredSubcategories.map((sub) => (
+                        <option key={sub.id} value={sub.id}>
+                          {sub.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Condition
+                  </label>
+                  <div className="flex flex-wrap gap-3 mt-2">
+                    <label className="flex items-center">
+                      <input
+                        name="condition"
+                        type="radio"
+                        checked={condition === "NEW"}
+                        onChange={() => setCondition("NEW")}
+                        className="h-4 w-4 text-primary border-light-green focus:ring-primary"
+                      />
+                      <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                        New
+                      </span>
+                    </label>
+                    <label className="flex items-center">
+                      <input
+                        name="condition"
+                        type="radio"
+                        checked={condition === "LIKE_NEW"}
+                        onChange={() => setCondition("LIKE_NEW")}
+                        className="h-4 w-4 text-primary border-light-green focus:ring-primary"
+                      />
+                      <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                        Like New
+                      </span>
+                    </label>
+                    <label className="flex items-center">
+                      <input
+                        name="condition"
+                        type="radio"
+                        checked={condition === "GOOD"}
+                        onChange={() => setCondition("GOOD")}
+                        className="h-4 w-4 text-primary border-light-green focus:ring-primary"
+                      />
+                      <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                        Good
+                      </span>
+                    </label>
+                    <label className="flex items-center">
+                      <input
+                        name="condition"
+                        type="radio"
+                        checked={condition === "USED"}
+                        onChange={() => setCondition("USED")}
+                        className="h-4 w-4 text-primary border-light-green focus:ring-primary"
+                      />
+                      <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                        Used
+                      </span>
+                    </label>
+                    <label className="flex items-center">
+                      <input
+                        name="condition"
+                        type="radio"
+                        checked={condition === "WORN"}
+                        onChange={() => setCondition("WORN")}
+                        className="h-4 w-4 text-primary border-light-green focus:ring-primary"
+                      />
+                      <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                        Worn
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="description"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  >
+                    Description
+                  </label>
+                  <textarea
+                    id="description"
+                    rows={4}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe your item in detail..."
+                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
                   />
                 </div>
               </div>
-            )}
+            </section>
 
-            {listingType === "AUCTION" && (
-              <div className="mt-6 space-y-4">
-                <div>
+            {/* Listing type */}
+            <section className="bg-white dark:bg-[#0b1316] p-6 rounded-lg shadow-sm border border-[#e0e1c6] dark:border-gray-700/50">
+              <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">
+                Listing Type
+              </h2>
+
+              <div className="flex flex-col sm:flex-row gap-2 rounded-lg bg-light-beige/50 dark:bg-gray-800 p-1">
+                <button
+                  type="button"
+                  onClick={() => setListingType("SALE")}
+                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
+                    listingType === "SALE"
+                      ? "bg-primary text-white"
+                      : "text-accent dark:text-gray-300"
+                  }`}
+                >
+                  For Sale
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setListingType("AUCTION")}
+                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
+                    listingType === "AUCTION"
+                      ? "bg-primary text-white"
+                      : "text-accent dark:text-gray-300"
+                  }`}
+                >
+                  Auction
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setListingType("DONATION")}
+                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
+                    listingType === "DONATION"
+                      ? "bg-primary text-white"
+                      : "text-accent dark:text-gray-300"
+                  }`}
+                >
+                  Donation
+                </button>
+              </div>
+
+              {listingType === "SALE" && (
+                <div className="mt-6">
                   <label
-                    htmlFor="auctionStartPrice"
+                    htmlFor="price"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                   >
-                    Starting Price
+                    Price
                   </label>
                   <div className="relative">
                     <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
                       ₺
                     </span>
                     <input
-                      id="auctionStartPrice"
+                      id="price"
                       type="text"
-                      value={auctionStartPrice}
-                      onChange={(e) => setAuctionStartPrice(e.target.value)}
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
                       placeholder="0.00"
                       className="w-full pl-8 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
                     />
                   </div>
                 </div>
-                <div>
-                  <label
-                    htmlFor="auctionDuration"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >
-                    Auction Duration (Days)
-                  </label>
-                  <select
-                    id="auctionDuration"
-                    value={auctionDuration}
-                    onChange={(e) => setAuctionDuration(Number(e.target.value))}
-                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                  >
-                    <option value={1}>1 Day</option>
-                    <option value={3}>3 Days</option>
-                    <option value={5}>5 Days</option>
-                    <option value={7}>7 Days</option>
-                  </select>
-                </div>
-              </div>
-            )}
+              )}
 
-            {listingType === "DONATION" && (
-              <div className="mt-6 space-y-4">
-                <div>
-                  <label
-                    htmlFor="donationStartPoints"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >
-                    Starting Donation Points
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
-                      pts
-                    </span>
-                    <input
-                      id="donationStartPoints"
-                      type="text"
-                      value={donationStartPoints}
-                      onChange={(e) => setDonationStartPoints(e.target.value)}
-                      placeholder="0"
-                      className="w-full pl-12 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                    />
+              {listingType === "AUCTION" && (
+                <div className="mt-6 space-y-4">
+                  <div>
+                    <label
+                      htmlFor="auctionStartPrice"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    >
+                      Starting Price
+                    </label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+                        ₺
+                      </span>
+                      <input
+                        id="auctionStartPrice"
+                        type="text"
+                        value={auctionStartPrice}
+                        onChange={(e) => setAuctionStartPrice(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full pl-8 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                      />
+                    </div>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    Donations are still free; points help surface the listing.
-                  </p>
+                  <div>
+                    <label
+                      htmlFor="auctionDuration"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    >
+                      Auction Duration (Days)
+                    </label>
+                    <select
+                      id="auctionDuration"
+                      value={auctionDuration}
+                      onChange={(e) =>
+                        setAuctionDuration(Number(e.target.value))
+                      }
+                      className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                    >
+                      <option value={1}>1 Day</option>
+                      <option value={3}>3 Days</option>
+                      <option value={5}>5 Days</option>
+                      <option value={7}>7 Days</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {listingType === "DONATION" && (
+                <div className="mt-6 space-y-4">
+                  <div>
+                    <label
+                      htmlFor="donationStartPoints"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    >
+                      Starting Donation Points
+                    </label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+                        pts
+                      </span>
+                      <input
+                        id="donationStartPoints"
+                        type="text"
+                        value={donationStartPoints}
+                        onChange={(e) => setDonationStartPoints(e.target.value)}
+                        placeholder="0"
+                        className="w-full pl-12 rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                      />
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Donations are still free; points help surface the listing.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="donationDuration"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    >
+                      Donation Duration (Days)
+                    </label>
+                    <select
+                      id="donationDuration"
+                      value={donationDuration}
+                      onChange={(e) =>
+                        setDonationDuration(Number(e.target.value))
+                      }
+                      className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                    >
+                      <option value={1}>1 Day</option>
+                      <option value={3}>3 Days</option>
+                      <option value={5}>5 Days</option>
+                      <option value={7}>7 Days</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Location & contact */}
+            <section className="bg-white dark:bg-[#0b1316] p-6 rounded-lg shadow-sm border border-[#e0e1c6] dark:border-gray-700/50">
+              <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">
+                Location &amp; Contact
+              </h2>
+
+              <div className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="meetingLocation"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  >
+                    Campus / Building
+                  </label>
+                  <input
+                    id="meetingLocation"
+                    type="text"
+                    value={meetingLocation}
+                    onChange={(e) => setMeetingLocation(e.target.value)}
+                    placeholder="e.g. Main Campus - Library"
+                    className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
+                  />
                 </div>
 
                 <div>
                   <label
-                    htmlFor="donationDuration"
+                    htmlFor="deliveryMethod"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                   >
-                    Donation Duration (Days)
+                    Delivery Method
                   </label>
-                  <select
-                    id="donationDuration"
-                    value={donationDuration}
-                    onChange={(e) =>
-                      setDonationDuration(Number(e.target.value))
-                    }
+                  <input
+                    id="deliveryMethod"
+                    type="text"
+                    value={deliveryMethod}
+                    onChange={(e) => setDeliveryMethod(e.target.value)}
+                    placeholder="e.g. In-person pickup"
                     className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                  >
-                    <option value={1}>1 Day</option>
-                    <option value={3}>3 Days</option>
-                    <option value={5}>5 Days</option>
-                    <option value={7}>7 Days</option>
-                  </select>
+                  />
                 </div>
               </div>
-            )}
-          </section>
+            </section>
 
-          {/* Location & contact */}
-          <section className="bg-white dark:bg-[#0b1316] p-6 rounded-lg shadow-sm border border-[#e0e1c6] dark:border-gray-700/50">
-            <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-200">
-              Location &amp; Contact
-            </h2>
-
-            <div className="space-y-4">
-              <div>
-                <label
-                  htmlFor="meetingLocation"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >
-                  Campus / Building
-                </label>
-                <input
-                  id="meetingLocation"
-                  type="text"
-                  value={meetingLocation}
-                  onChange={(e) => setMeetingLocation(e.target.value)}
-                  placeholder="e.g. Main Campus - Library"
-                  className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="deliveryMethod"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                >
-                  Delivery Method
-                </label>
-                <input
-                  id="deliveryMethod"
-                  type="text"
-                  value={deliveryMethod}
-                  onChange={(e) => setDeliveryMethod(e.target.value)}
-                  placeholder="e.g. In-person pickup"
-                  className="w-full rounded-lg bg-background-light dark:bg-gray-800 border border-transparent focus:ring-2 focus:ring-primary focus:border-transparent text-sm px-3 py-2"
-                />
-              </div>
+            {/* submit */}
+            <div className="flex justify-end gap-4 pt-4">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="py-3 px-6 rounded-lg bg-gray-100 text-sm"
+              >
+                Reset
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="py-3 px-6 rounded-lg bg-primary text-white text-sm font-bold hover:opacity-90 transition flex items-center gap-2"
+              >
+                {loading
+                  ? isEditMode
+                    ? "Updating..."
+                    : "Publishing..."
+                  : isEditMode
+                  ? "Update Listing"
+                  : "Publish Listing"}
+              </button>
             </div>
-          </section>
 
-          {/* submit */}
-          <div className="flex justify-end gap-4 pt-4">
-            <button
-              type="button"
-              onClick={resetForm}
-              className="py-3 px-6 rounded-lg bg-gray-100 text-sm"
-            >
-              Reset
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="py-3 px-6 rounded-lg bg-primary text-white text-sm font-bold hover:opacity-90 transition flex items-center gap-2"
-            >
-              {loading ? "Publishing..." : "Publish Listing"}
-            </button>
-          </div>
-
-          {/* messages */}
-          {error && <div className="text-sm text-red-500 mt-2">{error}</div>}
-          {successMsg && (
-            <div className="text-sm text-green-600 mt-2">{successMsg}</div>
-          )}
-        </form>
-      </main>
+            {/* messages */}
+            {error && <div className="text-sm text-red-500 mt-2">{error}</div>}
+            {successMsg && (
+              <div className="text-sm text-green-600 mt-2">{successMsg}</div>
+            )}
+          </form>
+        </main>
+      )}
     </div>
   );
 }
