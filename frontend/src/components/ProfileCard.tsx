@@ -5,11 +5,13 @@ import type { User } from "../types/user";
 interface ProfileCardProps {
     user?: User | null;
     onEditPhoto?: () => void;
+    viewMode?: boolean;
 }
 
 const ProfileCard: React.FC<ProfileCardProps> = ({
                                                      user,
-                                                     onEditPhoto
+                                                     onEditPhoto,
+                                                     viewMode = false
                                                  }) => {
     // Varsayılan değerler
     const displayName = user?.fullName || 'Kullanıcı';
@@ -30,13 +32,15 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                         className="w-32 h-32 rounded-full bg-cover bg-center ring-4 ring-white dark:ring-gray-900/50"
                         style={{backgroundImage: `url("${displayPhoto}")`}}
                     ></div>
-                    <button
-                        onClick={onEditPhoto}
-                        className="absolute bottom-1 right-1 w-8 h-8 flex items-center justify-center bg-[#558f9e] text-white rounded-full hover:bg-[#469088] transition-all shadow-md"
-                        aria-label="Edit profile photo"
-                    >
-                        <span className="material-symbols-outlined text-lg">edit</span>
-                    </button>
+                    {!viewMode && (
+                        <button
+                            onClick={onEditPhoto}
+                            className="absolute bottom-1 right-1 w-8 h-8 flex items-center justify-center bg-[#558f9e] text-white rounded-full hover:bg-[#469088] transition-all shadow-md"
+                            aria-label="Edit profile photo"
+                        >
+                            <span className="material-symbols-outlined text-lg">edit</span>
+                        </button>
+                    )}
                 </div>
 
                 {/* User Info */}
@@ -47,7 +51,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                 </div>
 
                 {/* Stats */}
-                <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
+                <div className="grid grid-cols-1 gap-4 w-full md:w-auto">
                     <div className="bg-[#f9f9f9] dark:bg-[#1a2528] p-4 rounded-lg text-center">
                         <p className="text-3xl font-bold text-[#558f9e]">{displayDonationPoints}</p>
                         <p className="text-sm text-gray-600 dark:text-gray-400">Donation Score</p>

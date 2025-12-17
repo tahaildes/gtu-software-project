@@ -13,6 +13,7 @@ import AddListingPage from "./pages/AddListingPage";
 import CampusLinkLogin from "./pages/Login";
 import Register from "./pages/Register";
 import ProfilePage from "./pages/ProfilePage";
+import ProfileView from "./pages/ProfileView";
 import ProductDetailPage from "./pages/ProductDetailPage.tsx";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
@@ -57,6 +58,9 @@ const App: React.FC = () => {
               </ProtectedRoute>
             }
           />
+
+          {/* Public profile view for other users */}
+          <Route path="/user/:userId" element={<ProfileView />} />
 
           {/* fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -250,6 +250,7 @@ export default function ProductDetailPage() {
       firstName: (product as any).sellerFirstName,
       lastName: (product as any).sellerLastName,
       avatarUrl:
+        (product as any).sellerProfilePhotoUrl ??
         (product as any).sellerAvatarUrl ??
         (product as any).profilePhotoUrl ??
         undefined,
@@ -409,11 +410,10 @@ export default function ProductDetailPage() {
                   <div
                     key={idx}
                     onClick={() => setThumbIndex(idx)}
-                    className={`w-full h-24 rounded bg-cover bg-center cursor-pointer ${
-                      idx === thumbIndex
+                    className={`w-full h-24 rounded bg-cover bg-center cursor-pointer ${idx === thumbIndex
                         ? "border-2 border-primary"
                         : "border-2 border-transparent hover:border-primary"
-                    }`}
+                      }`}
                     style={{ backgroundImage: `url('${src}')` }}
                   />
                 ))}
@@ -423,31 +423,28 @@ export default function ProductDetailPage() {
                 <nav aria-label="Tabs" className="-mb-px flex space-x-8">
                   <button
                     onClick={() => setActiveTab("description")}
-                    className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === "description"
+                    className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "description"
                         ? "text-primary border-primary"
                         : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
-                    }`}
+                      }`}
                   >
                     Description
                   </button>
                   <button
                     onClick={() => setActiveTab("details")}
-                    className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === "details"
+                    className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "details"
                         ? "text-primary border-primary"
                         : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
-                    }`}
+                      }`}
                   >
                     Details
                   </button>
                   <button
                     onClick={() => setActiveTab("location")}
-                    className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === "location"
+                    className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "location"
                         ? "text-primary border-primary"
                         : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
-                    }`}
+                      }`}
                   >
                     Location
                   </button>
@@ -552,13 +549,13 @@ export default function ProductDetailPage() {
                           <p className="text-xl font-bold text-gray-900 dark:text-white">
                             {product.createdAt
                               ? new Date(product.createdAt).toLocaleDateString(
-                                  "tr-TR",
-                                  {
-                                    year: "numeric",
-                                    month: "long",
-                                    day: "numeric",
-                                  }
-                                )
+                                "tr-TR",
+                                {
+                                  year: "numeric",
+                                  month: "long",
+                                  day: "numeric",
+                                }
+                              )
                               : "-"}
                           </p>
                         </div>
@@ -583,13 +580,13 @@ export default function ProductDetailPage() {
                         </p>
                         {(product.meetingLocation ||
                           product.meeting_location) && (
-                          <div className="mt-4 pt-4 border-t border-teal-200 dark:border-teal-700">
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
-                              💡 Agree on the meeting location with the seller
-                              beforehand
-                            </p>
-                          </div>
-                        )}
+                            <div className="mt-4 pt-4 border-t border-teal-200 dark:border-teal-700">
+                              <p className="text-sm text-gray-500 dark:text-gray-400">
+                                💡 Agree on the meeting location with the seller
+                                beforehand
+                              </p>
+                            </div>
+                          )}
                       </div>
                     </div>
                   </div>
@@ -605,8 +602,8 @@ export default function ProductDetailPage() {
                   {product.isFree
                     ? "Donation"
                     : (product as any)?.isNegotiable
-                    ? "Auction"
-                    : "For Sale"}
+                      ? "Auction"
+                      : "For Sale"}
                 </span>
               </div>
               <h1 className="text-3xl font-bold mt-4 text-gray-900 dark:text-white">
@@ -667,13 +664,14 @@ export default function ProductDetailPage() {
               </div>
 
               <button
-                onClick={() =>
-                  navigate(
-                    `/profile/${
-                      product.user?.id ?? (product as any).userId ?? ""
-                    }`
-                  )
-                }
+                onClick={() => {
+                  const productOwnerId = product.user?.id ?? (product as any).userId;
+                  if (user?.userId && productOwnerId === user.userId) {
+                    navigate('/profile');
+                  } else {
+                    navigate(`/user/${productOwnerId}`);
+                  }
+                }}
                 className="mt-6 w-full text-center py-3 px-4 rounded-lg bg-gradient-to-r from-[#558f9e] to-[#469088] text-white text-sm font-bold hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
                 View Profile
@@ -691,11 +689,10 @@ export default function ProductDetailPage() {
                     setShowOffer(true);
                   }
                 }}
-                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg ${
-                  product.isFree
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg ${product.isFree
                     ? "bg-gray-200 text-gray-500 cursor-not-allowed"
                     : "bg-primary text-white hover:opacity-90"
-                } text-sm font-bold transition`}
+                  } text-sm font-bold transition`}
               >
                 <ShoppingCart size={18} />
                 Make an Offer
@@ -1043,9 +1040,8 @@ export default function ProductDetailPage() {
                               <div
                                 className="w-8 h-8 rounded-full bg-cover bg-center flex-shrink-0 ring-2 ring-gray-100 dark:ring-gray-700"
                                 style={{
-                                  backgroundImage: `url('${
-                                    (p.user as any).avatarUrl
-                                  }')`,
+                                  backgroundImage: `url('${(p.user as any).avatarUrl
+                                    }')`,
                                 }}
                               />
                             ) : (
@@ -1057,11 +1053,11 @@ export default function ProductDetailPage() {
                               <p className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate">
                                 {[
                                   (p.user as any)?.firstName ??
-                                    (p as any)?.sellerFirstName ??
-                                    "",
+                                  (p as any)?.sellerFirstName ??
+                                  "",
                                   (p.user as any)?.lastName ??
-                                    (p as any)?.sellerLastName ??
-                                    "",
+                                  (p as any)?.sellerLastName ??
+                                  "",
                                 ]
                                   .filter(Boolean)
                                   .join(" ") ||
@@ -1071,8 +1067,8 @@ export default function ProductDetailPage() {
                               <p className="text-[11px] text-gray-500 dark:text-gray-400">
                                 {p.createdAt
                                   ? new Date(p.createdAt).toLocaleDateString(
-                                      "tr-TR"
-                                    )
+                                    "tr-TR"
+                                  )
                                   : ""}
                               </p>
                             </div>
@@ -1094,11 +1090,10 @@ export default function ProductDetailPage() {
                   <button
                     key={idx}
                     onClick={() => setSliderIndex(idx)}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      idx === sliderIndex
+                    className={`h-2 rounded-full transition-all duration-300 ${idx === sliderIndex
                         ? "w-8 bg-[#558f9e]"
                         : "w-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400"
-                    }`}
+                      }`}
                     aria-label={`Slide ${idx + 1}`}
                   />
                 ))}

@@ -96,6 +96,9 @@ public class ProductView {
     @Column(name = "seller_last_name")
     private String sellerLastName;
 
+    @Column(name = "seller_profile_photo_url")
+    private String sellerProfilePhotoUrl;
+
     @Column(name = "buyer_first_name")
     private String buyerFirstName;
 
