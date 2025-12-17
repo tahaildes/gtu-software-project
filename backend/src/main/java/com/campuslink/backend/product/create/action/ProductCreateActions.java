@@ -16,7 +16,8 @@ public class ProductCreateActions {
 
     private final ProductRepository productRepository;
 
-    public Product create(final ProductCreateRequestDTO dto, final User user, final Category category, final Subcategory subCategory) {
+    public Product create(final ProductCreateRequestDTO dto, final User user, final Category category,
+            final Subcategory subCategory) {
         Product product = Product.builder()
                 .user(user)
                 .category(category)
@@ -31,6 +32,7 @@ public class ProductCreateActions {
                 .viewCount(0)
                 .favoriteCount(0)
                 .meetingLocation(dto.meetingLocation())
+                .deliveryMethod(dto.deliveryMethod())
                 .isSold(false)
                 .build();
 

@@ -55,20 +55,19 @@ export default function Register() {
                   onClick={handleSendCode}
                   disabled={isSendingCode || cooldown > 0}
                   className={`absolute right-1 top-1/2 -translate-y-1/2 rounded-md px-3 py-1 text-sm font-semibold
-                  ${
-                    isSendingCode || cooldown > 0
+                  ${isSendingCode || cooldown > 0
                       ? "bg-surface text-muted cursor-not-allowed dark:bg-surface-dark dark:text-muted-dark"
                       : "bg-primary text-primary-contrast hover:bg-accent dark:bg-primary-dark dark:hover:bg-accent-dark"
-                  }
+                    }
                 `}
                 >
                   {isSendingCode
                     ? "Sending..."
                     : cooldown > 0
-                    ? `Wait ${cooldown}s`
-                    : codeSent
-                    ? "Resend"
-                    : "Send Code"}
+                      ? `Wait ${cooldown}s`
+                      : codeSent
+                        ? "Resend"
+                        : "Send Code"}
                 </button>
               </div>
 
@@ -122,14 +121,14 @@ export default function Register() {
               ))}
             </div>
 
-            {/* Faculty + Class Year */}
+            {/* Department + Class Year */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="faculty"
                   className="block text-sm font-medium text-text dark:text-text-dark mb-1"
                 >
-                  Faculty
+                  Department
                 </label>
                 <select
                   name="faculty"
@@ -137,12 +136,45 @@ export default function Register() {
                   onChange={handleInputChange}
                   className="block w-full rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-3 text-text dark:text-text-dark focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                 >
-                  <option value="">Select Faculty</option>
-                  <option value="muhendislik">Engineering Faculty</option>
-                  <option value="iktisadi">
-                    Faculty of Economics and Administrative Sciences
-                  </option>
-                  <option value="egitim">Education Faculty</option>
+                  <option value="">Select Department</option>
+
+                  {/* Engineering Faculty */}
+                  <optgroup label="Engineering">
+                    <option value="Aeronautical Engineering">Aeronautical Engineering</option>
+                    <option value="Bioengineering">Bioengineering</option>
+                    <option value="Chemical Engineering">Chemical Engineering</option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Computer Engineering">Computer Engineering</option>
+                    <option value="Electronics Engineering">Electronics Engineering</option>
+                    <option value="Environmental Engineering">Environmental Engineering</option>
+                    <option value="Geomatics Engineering">Geomatics Engineering</option>
+                    <option value="Industrial Engineering">Industrial Engineering</option>
+                    <option value="Materials Science and Engineering">Materials Science and Engineering</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                  </optgroup>
+
+                  {/* Science Faculty */}
+                  <optgroup label="Science">
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Data Science and Analytics">Data Science and Analytics</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Molecular Biology and Genetics">Molecular Biology and Genetics</option>
+                    <option value="Physics">Physics</option>
+                  </optgroup>
+
+                  {/* Business Administration Faculty */}
+                  <optgroup label="Business Administration">
+                    <option value="Business Administration">Business Administration</option>
+                    <option value="Economics">Economics</option>
+                    <option value="Management Information Systems">Management Information Systems</option>
+                  </optgroup>
+
+                  {/* Architecture Faculty */}
+                  <optgroup label="Architecture">
+                    <option value="Architecture">Architecture</option>
+                    <option value="Industrial Design">Industrial Design</option>
+                    <option value="Urban and Regional Planning">Urban and Regional Planning</option>
+                  </optgroup>
                 </select>
               </div>
 
@@ -160,10 +192,12 @@ export default function Register() {
                   className="block w-full rounded-lg border border-border dark:border-border-dark bg-surface dark:bg-surface-dark p-3 text-text dark:text-text-dark focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                 >
                   <option value="">Select Year</option>
+                  <option value="Preparatory">Preparatory (English Prep)</option>
                   <option value="1">1st Year</option>
                   <option value="2">2nd Year</option>
                   <option value="3">3rd Year</option>
                   <option value="4">4th Year</option>
+                  <option value="Extension">Extension Year</option>
                 </select>
               </div>
             </div>

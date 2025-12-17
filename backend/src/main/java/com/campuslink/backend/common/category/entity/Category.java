@@ -35,6 +35,7 @@ public class Category {
     private Integer orderIndex;
 
     @Column(name = "IS_ACTIVE")
+    @Builder.Default
     private Boolean isActive = true;
 
     @CreationTimestamp
