@@ -8,7 +8,7 @@ import { useAuth } from "../hooks/useAuth";
 import { fetchCategories, fetchSubcategories } from "../api/categories";
 import type { CategoryResponseDTO, SubCategoryResponseDTO } from "../types/api";
 import { updateListing } from "../api/listingsService";
-import { Trash2 } from "lucide-react";
+import { Trash2, Star } from "lucide-react";
 
 const MAX_IMAGES = 5;
 
@@ -47,11 +47,11 @@ export default function AddListingPage(): JSX.Element {
     SubCategoryResponseDTO[]
   >([]);
 
-  // images
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [existingImageUrls, setExistingImageUrls] = useState<string[]>([]); // Store existing image URLs from backend
   const [originalProduct, setOriginalProduct] = useState<any>(null); // Store original product data for reset
+  const isLoadingProductRef = useRef(false); // Track if we're loading product to prevent subcategory reset
 
   // UI state
   const [loading, setLoading] = useState(false);
@@ -80,9 +80,10 @@ export default function AddListingPage(): JSX.Element {
 
   // Load existing product if in edit mode
   useEffect(() => {
-    if (isEditMode && productId) {
+    if (isEditMode && productId && subcategories.length > 0) {
       const loadProduct = async () => {
         try {
+          isLoadingProductRef.current = true; // Prevent subcategory reset
           // Use getProductById to get full product details with all images
           const product = await getProductById(Number(productId));
 
@@ -97,8 +98,22 @@ export default function AddListingPage(): JSX.Element {
 
           // Populate form with product data
           setTitle(product.title || "");
-          setCategory(product.category?.id || product.categoryId || "");
+
+          // Set category first
+          const productCategoryId = product.category?.id || product.categoryId || "";
+          setCategory(productCategoryId);
+
+          // Filter subcategories for this category immediately
+          if (productCategoryId && subcategories.length > 0) {
+            const filtered = subcategories.filter(
+              (sub) => sub.category.id === Number(productCategoryId)
+            );
+            setFilteredSubcategories(filtered);
+          }
+
+          // Now set the subcategory after filtered options are ready
           setSubcategory(product.subCategory?.id || product.subcategoryId || "");
+
           setCondition(product.conditionStatus as any);
           setDescription(product.description || "");
 
@@ -148,17 +163,19 @@ export default function AddListingPage(): JSX.Element {
           setPreviews(imageUrls);
 
           setPageLoading(false);
+          isLoadingProductRef.current = false; // Allow subcategory changes now
         } catch (err) {
           console.error("Failed to load product:", err);
           setError("Failed to load product details");
           setPageLoading(false);
+          isLoadingProductRef.current = false;
         }
       };
       loadProduct();
     }
-  }, [isEditMode, productId]);
+  }, [isEditMode, productId, subcategories]);
 
-  // Filter subcategories when category changes
+  // Filter subcategories when category changes (but not during product loading)
   useEffect(() => {
     if (category) {
       const filtered = subcategories.filter(
@@ -168,8 +185,10 @@ export default function AddListingPage(): JSX.Element {
     } else {
       setFilteredSubcategories([]);
     }
-    // Reset subcategory when category changes
-    setSubcategory("");
+    // Only reset subcategory if not loading product
+    if (!isLoadingProductRef.current) {
+      setSubcategory("");
+    }
   }, [category, subcategories]);
 
   // Update previews when files change (append new file previews to existing images)
@@ -225,6 +244,24 @@ export default function AddListingPage(): JSX.Element {
 
     const next = [...files, ...validated].slice(0, MAX_IMAGES);
     setFiles(next);
+  };
+
+  const setAsMainImage = (index: number) => {
+    // Move the selected image to the front of both existing and new images
+    if (index < existingImageUrls.length) {
+      // Moving an existing image
+      const newExisting = [...existingImageUrls];
+      const [movedImage] = newExisting.splice(index, 1);
+      newExisting.unshift(movedImage);
+      setExistingImageUrls(newExisting);
+    } else {
+      // Moving a new file
+      const fileIndex = index - existingImageUrls.length;
+      const newFiles = [...files];
+      const [movedFile] = newFiles.splice(fileIndex, 1);
+      newFiles.unshift(movedFile);
+      setFiles(newFiles);
+    }
   };
 
   const removeImage = (index: number) => {
@@ -465,13 +502,26 @@ export default function AddListingPage(): JSX.Element {
                 {previews.map((src, i) => (
                   <div
                     key={i}
-                    className="relative w-full aspect-square rounded-lg bg-cover bg-center border border-[#e0e1c6] dark:border-gray-700 overflow-hidden"
+                    className="relative w-full aspect-square rounded-lg bg-cover bg-center border border-[#e0e1c6] dark:border-gray-700 overflow-hidden group"
                   >
                     <img
                       src={src}
                       alt={`preview-${i}`}
                       className="w-full h-full object-cover"
                     />
+                    {/* Set as Main button - top left */}
+                    <button
+                      type="button"
+                      onClick={() => setAsMainImage(i)}
+                      className={`absolute top-2 left-2 backdrop-blur-sm text-white rounded-full p-1.5 transition-all duration-200 hover:scale-110 shadow-lg ${i === 0
+                        ? 'bg-yellow-500/90 hover:bg-yellow-600/90'
+                        : 'bg-gray-700/80 hover:bg-yellow-500/90 opacity-0 group-hover:opacity-100'
+                        }`}
+                      title={i === 0 ? "Main photo" : "Set as main"}
+                    >
+                      <Star size={16} strokeWidth={2.5} fill={i === 0 ? "currentColor" : "none"} />
+                    </button>
+                    {/* Delete button - top right */}
                     <button
                       type="button"
                       onClick={() => removeImage(i)}

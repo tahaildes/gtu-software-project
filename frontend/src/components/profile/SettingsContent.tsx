@@ -19,7 +19,7 @@ interface PasswordData {
 }
 
 export default function SettingsContent() {
-    const { user, logout, updateUser } = useAuth();
+    const { user, logout, refreshUser } = useAuth();
 
     const [formData, setFormData] = useState<FormData>({
         firstName: user?.fullName?.split(' ')[0] || '',
@@ -43,7 +43,7 @@ export default function SettingsContent() {
                     lastName: profile.fullName?.split(' ').slice(1).join(' ') || prev.lastName,
                     email: profile.email || prev.email,
                     faculty: profile.department || prev.faculty,
-                    classYear: profile.classLevel || '',
+                    classYear: profile.classLevel ? String(profile.classLevel) : prev.classYear,
                     phone: profile.phoneNumber || '',
                 }));
             } catch (error) {
@@ -91,11 +91,10 @@ export default function SettingsContent() {
                 classLevel: formData.classYear || undefined,
                 phoneNumber: formData.phone || undefined,
             });
-            // Frontend state'ini de güncelle
-            updateUser({
-                fullName: `${formData.firstName} ${formData.lastName}`,
-                department: formData.faculty,
-            });
+
+            // Refresh user data from /me endpoint to update all components
+            await refreshUser();
+
             alert('Profil bilgileri güncellendi!');
         } catch (error) {
             console.error('Failed to save profile:', error);

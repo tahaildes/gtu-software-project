@@ -48,7 +48,7 @@ export default function MyListingsContent() {
         setError(null);
         try {
             const response = await getMyListings({ pageSize: 50 });
-            
+
             // Frontend'de filtreleme
             let filteredListings = response.content;
             if (activeFilter === 'Active') {
@@ -56,7 +56,7 @@ export default function MyListingsContent() {
             } else if (activeFilter === 'Sold') {
                 filteredListings = filteredListings.filter(l => l.isSold);
             }
-            
+
             setListings(filteredListings);
             setTotalElements(filteredListings.length);
         } catch (err) {
@@ -94,11 +94,10 @@ export default function MyListingsContent() {
                         <button
                             key={filter}
                             onClick={() => setActiveFilter(filter)}
-                            className={`px-3 py-1.5 text-sm font-medium rounded-full transition-colors ${
-                                activeFilter === filter
+                            className={`px-3 py-1.5 text-sm font-medium rounded-full transition-colors ${activeFilter === filter
                                     ? 'bg-[#469088] text-white'
                                     : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-[#558f9e]/20 hover:text-[#558f9e] dark:hover:bg-[#558f9e]/30'
-                            }`}
+                                }`}
                         >
                             {filter}
                         </button>
@@ -182,14 +181,14 @@ export default function MyListingsContent() {
                                 </div>
                                 <div className="flex gap-2 w-full md:w-auto">
                                     {!listing.isSold && (
-                                        <button 
+                                        <button
                                             className="bg-[#b2c89d] text-white font-bold py-2 px-4 rounded hover:bg-[#9ab589] transition-colors text-sm flex-1 md:flex-none"
                                         >
                                             Sold
                                         </button>
                                     )}
-                                    <button 
-                                        onClick={() => navigate(`/add-listing?edit=${listing.id}`)}
+                                    <button
+                                        onClick={() => navigate(`/add-listing/${listing.id}`)}
                                         className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm flex-1 md:flex-none"
                                     >
                                         Edit

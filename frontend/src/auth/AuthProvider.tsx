@@ -206,6 +206,38 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     });
   };
 
+  const refreshUser = async () => {
+    try {
+      // Import getMe service
+      const { getMe } = await import("../api/userService");
+      const profile = await getMe();
+
+      // Map UserProfileResponse to User type
+      const refreshedUser: User = {
+        userId: profile.id,
+        email: profile.email,
+        fullName: profile.fullName,
+        role: user?.role ?? "USER", // Keep existing role, not in /me response
+        profilePhotoUrl: profile.profilePhotoUrl ?? null,
+        donationPoints: profile.donationPoints ?? 0,
+        department: profile.department ?? null,
+        memberSince: user?.memberSince, // Keep existing memberSince
+      };
+
+      setUser(refreshedUser);
+
+      // Update storage based on where token is stored
+      if (localStorage.getItem("auth_token")) {
+        storage.setUserLocal(refreshedUser);
+      } else {
+        storage.setUserSession(refreshedUser);
+      }
+    } catch (err) {
+      console.error("Failed to refresh user:", err);
+      // Don't throw - silently fail to avoid disrupting user experience
+    }
+  };
+
   // listen for global unauthorized events from axios
   useEffect(() => {
     const handler = () => {
@@ -218,7 +250,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const contextValue = useMemo(
-    () => ({ user, token, loading, login, logout, updateUser }),
+    () => ({ user, token, loading, login, logout, updateUser, refreshUser }),
     [user, token, loading]
   );
 
