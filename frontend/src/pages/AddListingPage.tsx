@@ -2,12 +2,13 @@
 import React, { useEffect, useRef, useState, type JSX } from "react";
 import Header from "../components/Header";
 import { useNavigate, useParams } from "react-router-dom";
-import productsService from "../api/productsService";
+import productsService, { getProductById } from "../api/productsService";
 import api from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
 import { fetchCategories, fetchSubcategories } from "../api/categories";
 import type { CategoryResponseDTO, SubCategoryResponseDTO } from "../types/api";
-import { updateListing, getMyListings } from "../api/listingsService";
+import { updateListing } from "../api/listingsService";
+import { Trash2 } from "lucide-react";
 
 const MAX_IMAGES = 5;
 
@@ -49,6 +50,8 @@ export default function AddListingPage(): JSX.Element {
   // images
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [existingImageUrls, setExistingImageUrls] = useState<string[]>([]); // Store existing image URLs from backend
+  const [originalProduct, setOriginalProduct] = useState<any>(null); // Store original product data for reset
 
   // UI state
   const [loading, setLoading] = useState(false);
@@ -80,10 +83,8 @@ export default function AddListingPage(): JSX.Element {
     if (isEditMode && productId) {
       const loadProduct = async () => {
         try {
-          const response = await getMyListings({ pageSize: 100 });
-          const product = response.content.find(
-            (p) => p.id === Number(productId)
-          );
+          // Use getProductById to get full product details with all images
+          const product = await getProductById(Number(productId));
 
           if (!product) {
             setError("Product not found");
@@ -91,12 +92,15 @@ export default function AddListingPage(): JSX.Element {
             return;
           }
 
+          // Store original product for reset functionality
+          setOriginalProduct(product);
+
           // Populate form with product data
-          setTitle(product.title);
-          setCategory(product.categoryId);
-          setSubcategory(product.subcategoryId);
+          setTitle(product.title || "");
+          setCategory(product.category?.id || product.categoryId || "");
+          setSubcategory(product.subCategory?.id || product.subcategoryId || "");
           setCondition(product.conditionStatus as any);
-          setDescription(product.description);
+          setDescription(product.description || "");
 
           // Set price based on listing type (backend will determine this from isFree, isNegotiable)
           if (product.isFree) {
@@ -113,10 +117,35 @@ export default function AddListingPage(): JSX.Element {
           setMeetingLocation(product.meetingLocation || "");
           setDeliveryMethod(product.deliveryMethod || "");
 
-          // Set existing images - you may need to adjust based on your API response
-          if (product.mainImageUrl) {
-            setPreviews([product.mainImageUrl]);
+          // Load ALL existing images from the product
+          const imageUrls: string[] = [];
+
+          // Check for images array (ProductDto has images?: ImageDto[])
+          if (Array.isArray(product.images) && product.images.length > 0) {
+            product.images.forEach((img: any) => {
+              const url = img?.url || img?.src || img?.path;
+              if (url && typeof url === 'string') {
+                imageUrls.push(url);
+              }
+            });
           }
+
+          // Fallback to mainImageUrl if images array is empty
+          if (imageUrls.length === 0 && product.mainImageUrl) {
+            imageUrls.push(product.mainImageUrl);
+          }
+
+          // Also check for imageUrls field
+          if (imageUrls.length === 0 && Array.isArray((product as any).imageUrls)) {
+            (product as any).imageUrls.forEach((url: any) => {
+              if (typeof url === 'string') {
+                imageUrls.push(url);
+              }
+            });
+          }
+
+          setExistingImageUrls(imageUrls);
+          setPreviews(imageUrls);
 
           setPageLoading(false);
         } catch (err) {
@@ -143,13 +172,14 @@ export default function AddListingPage(): JSX.Element {
     setSubcategory("");
   }, [category, subcategories]);
 
+  // Update previews when files change (append new file previews to existing images)
   useEffect(() => {
-    const urls = files.map((f) => URL.createObjectURL(f));
-    setPreviews(urls);
+    const newFileUrls = files.map((f) => URL.createObjectURL(f));
+    setPreviews([...existingImageUrls, ...newFileUrls]);
     return () => {
-      urls.forEach((u) => URL.revokeObjectURL(u));
+      newFileUrls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [files]);
+  }, [files, existingImageUrls]);
 
   // basic validation
   const validate = (): string | null => {
@@ -198,25 +228,73 @@ export default function AddListingPage(): JSX.Element {
   };
 
   const removeImage = (index: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index));
+    // If removing an existing image (from backend)
+    if (index < existingImageUrls.length) {
+      setExistingImageUrls((prev) => prev.filter((_, i) => i !== index));
+    } else {
+      // If removing a newly added file
+      const fileIndex = index - existingImageUrls.length;
+      setFiles((prev) => prev.filter((_, i) => i !== fileIndex));
+    }
   };
 
   const resetForm = () => {
-    setTitle("");
-    setCategory("");
-    setSubcategory("");
-    setCondition("USED");
-    setDescription("");
-    setListingType("SALE");
-    setPrice("0");
-    setAuctionStartPrice("0");
-    setAuctionDuration(7);
-    setDonationStartPoints("0");
-    setDonationDuration(7);
-    setMeetingLocation("");
-    setDeliveryMethod("");
-    setFiles([]);
-    setPreviews([]);
+    // In edit mode, reset to original product state
+    if (isEditMode && originalProduct) {
+      setTitle(originalProduct.title || "");
+      setCategory(originalProduct.category?.id || originalProduct.categoryId || "");
+      setSubcategory(originalProduct.subCategory?.id || originalProduct.subcategoryId || "");
+      setCondition(originalProduct.conditionStatus || "USED");
+      setDescription(originalProduct.description || "");
+
+      if (originalProduct.isFree) {
+        setListingType("DONATION");
+        setDonationStartPoints("0");
+      } else if (originalProduct.isNegotiable) {
+        setListingType("AUCTION");
+        setAuctionStartPrice(String(originalProduct.price || 0));
+      } else {
+        setListingType("SALE");
+        setPrice(String(originalProduct.price || 0));
+      }
+
+      setMeetingLocation(originalProduct.meetingLocation || "");
+      setDeliveryMethod(originalProduct.deliveryMethod || "");
+
+      // Reset images to original
+      const imageUrls: string[] = [];
+      if (Array.isArray(originalProduct.images) && originalProduct.images.length > 0) {
+        originalProduct.images.forEach((img: any) => {
+          const url = img?.url || img?.src || img?.path;
+          if (url && typeof url === 'string') imageUrls.push(url);
+        });
+      }
+      if (imageUrls.length === 0 && originalProduct.mainImageUrl) {
+        imageUrls.push(originalProduct.mainImageUrl);
+      }
+      setExistingImageUrls(imageUrls);
+      setPreviews(imageUrls);
+      setFiles([]);
+    } else {
+      // In create mode, clear everything
+      setTitle("");
+      setCategory("");
+      setSubcategory("");
+      setCondition("USED");
+      setDescription("");
+      setListingType("SALE");
+      setPrice("0");
+      setAuctionStartPrice("0");
+      setAuctionDuration(7);
+      setDonationStartPoints("0");
+      setDonationDuration(7);
+      setMeetingLocation("");
+      setDeliveryMethod("");
+      setFiles([]);
+      setPreviews([]);
+      setExistingImageUrls([]);
+    }
+
     setError(null);
     setSuccessMsg(null);
   };
@@ -262,9 +340,10 @@ export default function AddListingPage(): JSX.Element {
 
     setLoading(true);
     try {
-      let imageUrls: string[] = [...previews]; // Start with existing previews
+      // Start with existing image URLs (in edit mode)
+      let imageUrls: string[] = [...existingImageUrls];
 
-      // Only upload new files if any were added
+      // Upload new files and APPEND to existing images
       if (files.length > 0) {
         const newUrls = await uploadImages(files);
         if (!newUrls || newUrls.length === 0) {
@@ -272,7 +351,8 @@ export default function AddListingPage(): JSX.Element {
             "Image upload failed or returned no URLs. Check backend /media/upload endpoint."
           );
         }
-        imageUrls = newUrls;
+        // Append new URLs to existing ones instead of replacing
+        imageUrls = [...imageUrls, ...newUrls];
       }
 
       // 2) Build DTO matching src/types/ProductDto.ts
@@ -287,8 +367,8 @@ export default function AddListingPage(): JSX.Element {
           listingType === "SALE"
             ? Number(price || 0)
             : listingType === "AUCTION"
-            ? Number(auctionStartPrice || 0)
-            : 0,
+              ? Number(auctionStartPrice || 0)
+              : 0,
         isFree: listingType === "DONATION",
         isNegotiable: listingType === "AUCTION",
         listingType,
@@ -329,8 +409,7 @@ export default function AddListingPage(): JSX.Element {
       const msg =
         err?.response?.data?.message ??
         err?.message ??
-        `An error occurred while ${
-          isEditMode ? "updating" : "creating"
+        `An error occurred while ${isEditMode ? "updating" : "creating"
         } listing.`;
       setError(String(msg));
     } finally {
@@ -396,11 +475,10 @@ export default function AddListingPage(): JSX.Element {
                     <button
                       type="button"
                       onClick={() => removeImage(i)}
-                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5"
+                      className="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600/90 backdrop-blur-sm text-white rounded-full p-1.5 transition-all duration-200 hover:scale-110 shadow-lg"
+                      title="Remove image"
                     >
-                      <span className="material-symbols-outlined text-sm">
-                        close
-                      </span>
+                      <Trash2 size={16} strokeWidth={2.5} />
                     </button>
                   </div>
                 ))}
@@ -592,33 +670,30 @@ export default function AddListingPage(): JSX.Element {
                 <button
                   type="button"
                   onClick={() => setListingType("SALE")}
-                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
-                    listingType === "SALE"
-                      ? "bg-primary text-white"
-                      : "text-accent dark:text-gray-300"
-                  }`}
+                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${listingType === "SALE"
+                    ? "bg-primary text-white"
+                    : "text-accent dark:text-gray-300"
+                    }`}
                 >
                   For Sale
                 </button>
                 <button
                   type="button"
                   onClick={() => setListingType("AUCTION")}
-                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
-                    listingType === "AUCTION"
-                      ? "bg-primary text-white"
-                      : "text-accent dark:text-gray-300"
-                  }`}
+                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${listingType === "AUCTION"
+                    ? "bg-primary text-white"
+                    : "text-accent dark:text-gray-300"
+                    }`}
                 >
                   Auction
                 </button>
                 <button
                   type="button"
                   onClick={() => setListingType("DONATION")}
-                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${
-                    listingType === "DONATION"
-                      ? "bg-primary text-white"
-                      : "text-accent dark:text-gray-300"
-                  }`}
+                  className={`flex-1 py-2 px-4 rounded-md text-sm font-bold ${listingType === "DONATION"
+                    ? "bg-primary text-white"
+                    : "text-accent dark:text-gray-300"
+                    }`}
                 >
                   Donation
                 </button>
@@ -809,8 +884,8 @@ export default function AddListingPage(): JSX.Element {
                     ? "Updating..."
                     : "Publishing..."
                   : isEditMode
-                  ? "Update Listing"
-                  : "Publish Listing"}
+                    ? "Update Listing"
+                    : "Publish Listing"}
               </button>
             </div>
 
