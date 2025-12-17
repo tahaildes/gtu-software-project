@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Loader2, AlertCircle, Package, ImageIcon, Heart } from 'lucide-react';
 import { getMyListings, deleteListing, type ListingItem } from '../../api/listingsService';
+
+type FilterType = 'All' | 'Active' | 'Sold';
 
 // Para formatı
 const formatPrice = (price: number | null, isFree: boolean): string => {
@@ -12,13 +15,13 @@ const formatPrice = (price: number | null, isFree: boolean): string => {
 // Status badge renkleri
 const getStatusBadge = (status: string, isSold: boolean) => {
     if (isSold) {
-        return { label: 'Satıldı', color: 'text-gray-500', bg: 'bg-gray-100' };
+        return { label: 'Sold', color: 'text-gray-500', bg: 'bg-gray-100' };
     }
     switch (status) {
         case 'ACTIVE':
-            return { label: 'Aktif', color: 'text-[#469088]', bg: 'bg-[#469088]/10' };
+            return { label: 'Active', color: 'text-[#469088]', bg: 'bg-[#469088]/10' };
         case 'INACTIVE':
-            return { label: 'Pasif', color: 'text-yellow-600', bg: 'bg-yellow-100' };
+            return { label: 'Inactive', color: 'text-yellow-600', bg: 'bg-yellow-100' };
         case 'PENDING':
             return { label: 'Beklemede', color: 'text-orange-600', bg: 'bg-orange-100' };
         default:
@@ -27,22 +30,35 @@ const getStatusBadge = (status: string, isSold: boolean) => {
 };
 
 export default function MyListingsContent() {
+    const navigate = useNavigate();
     const [listings, setListings] = useState<ListingItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [totalElements, setTotalElements] = useState(0);
+    const [activeFilter, setActiveFilter] = useState<FilterType>('All');
+
+    const filters: FilterType[] = ['All', 'Active', 'Sold'];
 
     useEffect(() => {
         fetchListings();
-    }, []);
+    }, [activeFilter]);
 
     const fetchListings = async () => {
         setLoading(true);
         setError(null);
         try {
             const response = await getMyListings({ pageSize: 50 });
-            setListings(response.content);
-            setTotalElements(response.totalElements);
+            
+            // Frontend'de filtreleme
+            let filteredListings = response.content;
+            if (activeFilter === 'Active') {
+                filteredListings = filteredListings.filter(l => !l.isSold && l.status === 'ACTIVE');
+            } else if (activeFilter === 'Sold') {
+                filteredListings = filteredListings.filter(l => l.isSold);
+            }
+            
+            setListings(filteredListings);
+            setTotalElements(filteredListings.length);
         } catch (err) {
             console.error('Failed to fetch listings:', err);
             setError('İlanlar yüklenirken bir hata oluştu.');
@@ -73,6 +89,21 @@ export default function MyListingsContent() {
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-0">
                     My Listings {totalElements > 0 && `(${totalElements})`}
                 </h2>
+                <div className="flex items-center gap-2">
+                    {filters.map((filter) => (
+                        <button
+                            key={filter}
+                            onClick={() => setActiveFilter(filter)}
+                            className={`px-3 py-1.5 text-sm font-medium rounded-full transition-colors ${
+                                activeFilter === filter
+                                    ? 'bg-[#469088] text-white'
+                                    : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-[#558f9e]/20 hover:text-[#558f9e] dark:hover:bg-[#558f9e]/30'
+                            }`}
+                        >
+                            {filter}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             {/* Loading State */}
@@ -95,7 +126,11 @@ export default function MyListingsContent() {
             {!loading && !error && listings.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
                     <Package size={40} className="mx-auto" />
-                    <p className="mt-2">Henüz ilan eklemediniz.</p>
+                    <p className="mt-2">
+                        {activeFilter === 'Active' && 'Aktif ilanınız bulunmuyor.'}
+                        {activeFilter === 'Sold' && 'Satılmış ürününüz bulunmuyor.'}
+                        {activeFilter === 'All' && 'Henüz ilan eklemediniz.'}
+                    </p>
                 </div>
             )}
 
@@ -146,7 +181,16 @@ export default function MyListingsContent() {
                                     </div>
                                 </div>
                                 <div className="flex gap-2 w-full md:w-auto">
-                                    <button className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm flex-1 md:flex-none"
+                                    {!listing.isSold && (
+                                        <button 
+                                            className="bg-[#b2c89d] text-white font-bold py-2 px-4 rounded hover:bg-[#9ab589] transition-colors text-sm flex-1 md:flex-none"
+                                        >
+                                            Sold
+                                        </button>
+                                    )}
+                                    <button 
+                                        onClick={() => navigate(`/add-listing?edit=${listing.id}`)}
+                                        className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm flex-1 md:flex-none"
                                     >
                                         Edit
                                     </button>

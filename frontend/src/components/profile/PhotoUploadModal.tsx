@@ -10,7 +10,6 @@ interface PhotoUploadModalProps {
 export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPhotoUrl }: PhotoUploadModalProps) {
     const [preview, setPreview] = useState<string | null>(null);
     const [imageUrl, setImageUrl] = useState('');
-    const [uploadMethod, setUploadMethod] = useState<'url' | 'file'>('url');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [dragActive, setDragActive] = useState(false);
@@ -61,16 +60,6 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
         }
     }, []);
 
-    const handleUrlChange = (url: string) => {
-        setImageUrl(url);
-        setError(null);
-        if (url) {
-            setPreview(url);
-        } else {
-            setPreview(null);
-        }
-    };
-
     const handleSubmit = async () => {
         if (!imageUrl) {
             setError('Lütfen bir fotoğraf seçin veya URL girin.');
@@ -95,7 +84,6 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
         setPreview(null);
         setImageUrl('');
         setError(null);
-        setUploadMethod('url');
         onClose();
     };
 
@@ -157,59 +145,18 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                             </div>
                         </div>
 
-                        {/* Upload Method Tabs */}
-                        <div className="flex gap-2 border-b border-gray-200 dark:border-gray-700">
-                            <button
-                                onClick={() => setUploadMethod('url')}
-                                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-                                    uploadMethod === 'url'
-                                        ? 'border-[#558f9e] text-[#558f9e]'
-                                        : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
-                                }`}
-                            >
-                                URL ile
-                            </button>
-                            <button
-                                onClick={() => setUploadMethod('file')}
-                                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-                                    uploadMethod === 'file'
-                                        ? 'border-[#558f9e] text-[#558f9e]'
-                                        : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
-                                }`}
-                            >
-                                Dosya Yükle
-                            </button>
-                        </div>
-
-                        {/* URL Input */}
-                        {uploadMethod === 'url' && (
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                    Fotoğraf URL'si
-                                </label>
-                                <input
-                                    type="url"
-                                    value={imageUrl}
-                                    onChange={(e) => handleUrlChange(e.target.value)}
-                                    placeholder="https://example.com/photo.jpg"
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#558f9e] focus:border-transparent"
-                                />
-                            </div>
-                        )}
-
                         {/* File Upload */}
-                        {uploadMethod === 'file' && (
-                            <div
-                                className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-                                    dragActive
-                                        ? 'border-[#558f9e] bg-[#558f9e]/10'
-                                        : 'border-gray-300 dark:border-gray-600 hover:border-[#558f9e]'
-                                }`}
-                                onDragEnter={handleDrag}
-                                onDragLeave={handleDrag}
-                                onDragOver={handleDrag}
-                                onDrop={handleDrop}
-                            >
+                        <div
+                            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                                dragActive
+                                    ? 'border-[#558f9e] bg-[#558f9e]/10'
+                                    : 'border-gray-300 dark:border-gray-600 hover:border-[#558f9e]'
+                            }`}
+                            onDragEnter={handleDrag}
+                            onDragLeave={handleDrag}
+                            onDragOver={handleDrag}
+                            onDrop={handleDrop}
+                        >
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -233,7 +180,6 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                                     PNG, JPG, GIF (max. 5MB)
                                 </p>
                             </div>
-                        )}
 
                         {/* Error Message */}
                         {error && (
