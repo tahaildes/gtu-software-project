@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -16,4 +17,7 @@ public interface ProductImagesRepository extends JpaRepository<ProductImages, Lo
 
     @Query("SELECT pi.imageUrl FROM ProductImages pi WHERE pi.product.id = :productId ORDER BY pi.orderIndex ASC LIMIT 1")
     Optional<String> findFirstImageUrlByProductId(@Param("productId") Long productId);
+
+    @Query("SELECT pi FROM ProductImages pi WHERE pi.product.id = :productId ORDER BY pi.orderIndex ASC")
+    List<ProductImages> findAllByProductId(@Param("productId") Long productId);
 }

@@ -40,7 +40,7 @@ public class Product {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "SUBCATEGORY_ID", nullable = false)
-    private Subcategory subCategory;
+    private Subcategory subcategory;
 
     @Column(nullable = false, length = 100)
     private String title;
@@ -97,17 +97,7 @@ public class Product {
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "PRODUCT_ID")
-    @Setter(AccessLevel.NONE)
-    private List<ProductImages> images = new ArrayList<>();
-
-    // 🔒 Controlled access methods
-    public void addImage(ProductImages image) {
-        this.images.add(image);
-    }
-
-    public void removeImage(ProductImages image) {
-        this.images.remove(image);
-    }
+    private List<ProductImages> images;
 }

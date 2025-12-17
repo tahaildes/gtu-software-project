@@ -4,7 +4,10 @@ import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.product.service.ProductService;
 import com.campuslink.backend.report.create.service.ReportCreateService;
+import com.campuslink.backend.report.delete.service.ReportDeleteService;
 import com.campuslink.backend.report.dto.request.ReportCreateRequestDTO;
+import com.campuslink.backend.report.entity.Report;
+import com.campuslink.backend.report.repository.ReportRepository;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.service.UserService;
 import com.campuslink.backend.utils.response.RestResponse;
@@ -16,6 +19,8 @@ import org.springframework.stereotype.Service;
 public class ReportService {
 
     private final ReportCreateService reportCreateService;
+    private final ReportDeleteService reportDeleteService;
+    private final ReportRepository reportRepository;
     private final UserService userService;
     private final ProductService productService;
 
@@ -39,6 +44,18 @@ public class ReportService {
         }
 
         return reportCreateService.createReport(dto, reporter, reportedProduct, reportedUser);
+    }
+
+    public RestResponse<Void> delete(final Long reportId, final Long reviewerUserId, final String adminNotes) {
+        Report report = findByIdInternal(reportId);
+        User reviewer = userService.findByIdInternal(reviewerUserId);
+
+        return reportDeleteService.deleteReport(report, reviewer, adminNotes);
+    }
+
+    public Report findByIdInternal(Long id) {
+        return reportRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Report not found."));
     }
 
 }

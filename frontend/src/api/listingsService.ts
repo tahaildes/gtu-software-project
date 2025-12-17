@@ -1,4 +1,4 @@
-import api from './axios';
+import api from "./axios";
 
 export interface ListingItem {
   id: number;
@@ -43,16 +43,26 @@ interface GetMyListingsParams {
   pageSize?: number;
 }
 
-export async function getMyListings(params: GetMyListingsParams = {}): Promise<PagedResponse<ListingItem>> {
+export async function getMyListings(
+  params: GetMyListingsParams = {}
+): Promise<PagedResponse<ListingItem>> {
   const { pageNo = 0, pageSize = 20 } = params;
-  const response = await api.get<PagedResponse<ListingItem>>('/products/my-listings', {
-    params: { pageNo, pageSize }
-  });
+  const response = await api.get<PagedResponse<ListingItem>>(
+    "/products/my-listings",
+    {
+      params: { pageNo, pageSize },
+    }
+  );
   return response.data;
 }
 
 export async function deleteListing(productId: number): Promise<void> {
-  await api.delete('/products', {
-    params: { productId }
+  await api.delete("/products", {
+    params: { productId },
   });
+}
+
+export async function updateListing(productId: number, dto: any): Promise<any> {
+  const response = await api.put("/products/update", { ...dto, id: productId });
+  return response.data;
 }

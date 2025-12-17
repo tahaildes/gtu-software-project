@@ -20,7 +20,7 @@ public class ProductCreateActions {
         Product product = Product.builder()
                 .user(user)
                 .category(category)
-                .subCategory(subCategory)
+                .subcategory(subCategory)
                 .title(dto.title())
                 .description(dto.description())
                 .price(dto.price())
