@@ -667,13 +667,14 @@ export default function ProductDetailPage() {
               </div>
 
               <button
-                onClick={() =>
-                  navigate(
-                    `/profile/${
-                      product.user?.id ?? (product as any).userId ?? ""
-                    }`
-                  )
-                }
+                onClick={() => {
+                  const productOwnerId = product.user?.id ?? (product as any).userId;
+                  if (user?.userId && productOwnerId === user.userId) {
+                    navigate('/profile');
+                  } else {
+                    navigate(`/user/${productOwnerId}`);
+                  }
+                }}
                 className="mt-6 w-full text-center py-3 px-4 rounded-lg bg-gradient-to-r from-[#558f9e] to-[#469088] text-white text-sm font-bold hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
                 View Profile
