@@ -2,6 +2,8 @@ package com.campuslink.backend.donationauction.entity;
 
 import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.user.entity.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -18,6 +20,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
 public class DonationAuction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -68,5 +71,6 @@ public class DonationAuction {
 
     // Bidirectional relationship for cascade delete
     @OneToMany(mappedBy = "donationAuction", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private java.util.List<com.campuslink.backend.donationauction.bids.entity.DonationAuctionBid> bids;
 }
