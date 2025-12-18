@@ -10,7 +10,7 @@ interface FormInputProps {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => void;
   className?: string;
-  children?: React.ReactNode; // Örn. Send Code button
+  children?: React.ReactNode;
 }
 
 const FormInput: React.FC<FormInputProps> = ({

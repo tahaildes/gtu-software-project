@@ -28,10 +28,10 @@ export default function SearchDropdown() {
   const handleSearch = async () => {
     if (!query.trim()) return;
 
-    // SearchContext'e arama parametrelerini kaydet
+    // Save search parameters to SearchContext
     setIsSearching(true);
 
-    // Home sayfasına git
+    // Navigate to home page
     navigate("/");
   };
 
@@ -78,9 +78,8 @@ export default function SearchDropdown() {
             </span>
             <ChevronDown
               size={16}
-              className={`transition-transform duration-200 ${
-                open ? "rotate-180" : ""
-              }`}
+              className={`transition-transform duration-200 ${open ? "rotate-180" : ""
+                }`}
             />
           </button>
 
@@ -91,9 +90,8 @@ export default function SearchDropdown() {
                   setCategory(null);
                   setOpen(false);
                 }}
-                className={`px-4 py-3 cursor-pointer hover:bg-[#558f9e]/10 dark:hover:bg-[#558f9e]/20 transition-colors duration-150 font-medium text-gray-900 dark:text-white ${
-                  !category ? "bg-[#558f9e]/5 dark:bg-[#558f9e]/10" : ""
-                }`}
+                className={`px-4 py-3 cursor-pointer hover:bg-[#558f9e]/10 dark:hover:bg-[#558f9e]/20 transition-colors duration-150 font-medium text-gray-900 dark:text-white ${!category ? "bg-[#558f9e]/5 dark:bg-[#558f9e]/10" : ""
+                  }`}
               >
                 All Categories
               </div>
@@ -104,11 +102,10 @@ export default function SearchDropdown() {
                     setCategory(c);
                     setOpen(false);
                   }}
-                  className={`px-4 py-3 cursor-pointer hover:bg-[#558f9e]/10 dark:hover:bg-[#558f9e]/20 transition-colors duration-150 text-gray-900 dark:text-white border-t border-gray-100 dark:border-gray-700 ${
-                    category?.id === c.id
+                  className={`px-4 py-3 cursor-pointer hover:bg-[#558f9e]/10 dark:hover:bg-[#558f9e]/20 transition-colors duration-150 text-gray-900 dark:text-white border-t border-gray-100 dark:border-gray-700 ${category?.id === c.id
                       ? "bg-[#558f9e]/5 dark:bg-[#558f9e]/10 font-medium"
                       : ""
-                  }`}
+                    }`}
                 >
                   {c.name}
                 </div>

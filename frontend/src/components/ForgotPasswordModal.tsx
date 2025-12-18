@@ -87,17 +87,16 @@ export default function ForgotPasswordModal({
                     type="button"
                     onClick={sendCode}
                     disabled={sending || cooldown > 0}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${
-                      sending || cooldown > 0
-                        ? "bg-surface text-muted cursor-not-allowed dark:bg-surface-dark dark:text-muted-dark border border-border dark:border-border-dark"
-                        : "bg-primary text-primary-contrast hover:bg-accent dark:bg-primary-dark dark:hover:bg-accent-dark"
-                    }`}
+                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${sending || cooldown > 0
+                      ? "bg-surface text-muted cursor-not-allowed dark:bg-surface-dark dark:text-muted-dark border border-border dark:border-border-dark"
+                      : "bg-primary text-primary-contrast hover:bg-accent dark:bg-primary-dark dark:hover:bg-accent-dark"
+                      }`}
                   >
                     {sending
                       ? "Sending..."
                       : cooldown > 0
-                      ? `Wait ${cooldown}s`
-                      : "Send Code"}
+                        ? `Wait ${cooldown}s`
+                        : "Send Code"}
                   </button>
                 </div>
                 {error && <p className="text-sm text-red-600">{error}</p>}
@@ -120,7 +119,6 @@ export default function ForgotPasswordModal({
                         inputsRef.current = inputsRef.current ?? [];
                         inputsRef.current[i] = el;
                       }}
-                      // TS artık kabul eder
                       value={codeArr[i]}
                       onChange={(e) => handleCodeChange(e, i)}
                       onKeyDown={(e) => handleCodeKey(e, i)}
@@ -137,11 +135,6 @@ export default function ForgotPasswordModal({
                   <button
                     type="button"
                     onClick={() => {
-                      // allow parent to go back to request (we can't call parent's resetAll from here)
-                      // but we can call controller's function: setStage is not exposed here; if needed expose in hook.
-                      // For now we'll call window.history or instruct parent to re-open; best is to expose setStage in controller.
-                      // (Assuming controller includes setStage; if not, we can extend hook.)
-                      // using (controller as any).setStage("request")
                       (controller as any).setStage?.("request");
                       (controller as any).setCodeArr?.(
                         Array(CODE_LENGTH).fill("")
@@ -156,11 +149,10 @@ export default function ForgotPasswordModal({
                     type="button"
                     onClick={verifyCode}
                     disabled={verifying}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${
-                      verifying
-                        ? "bg-surface text-muted cursor-not-allowed"
-                        : "bg-primary text-primary-contrast hover:bg-accent dark:bg-primary-dark dark:hover:bg-accent-dark"
-                    }`}
+                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${verifying
+                      ? "bg-surface text-muted cursor-not-allowed"
+                      : "bg-primary text-primary-contrast hover:bg-accent dark:bg-primary-dark dark:hover:bg-accent-dark"
+                      }`}
                   >
                     {verifying ? "Verifying..." : "Verify Code"}
                   </button>
@@ -226,11 +218,10 @@ export default function ForgotPasswordModal({
                     type="button"
                     onClick={resetPassword}
                     disabled={resetting}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${
-                      resetting
-                        ? "bg-surface text-muted cursor-not-allowed"
-                        : "bg-primary text-primary-contrast hover:bg-accent dark:bg-primary-dark dark:hover:bg-accent-dark"
-                    }`}
+                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${resetting
+                      ? "bg-surface text-muted cursor-not-allowed"
+                      : "bg-primary text-primary-contrast hover:bg-accent dark:bg-primary-dark dark:hover:bg-accent-dark"
+                      }`}
                   >
                     {resetting ? "Resetting..." : "Reset Password"}
                   </button>

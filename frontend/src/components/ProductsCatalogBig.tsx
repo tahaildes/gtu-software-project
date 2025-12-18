@@ -133,10 +133,10 @@ export default function ProductsCatalogBig({
     setTotalPages(1);
     setTotalElements(0);
     fetchPage(0, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [JSON.stringify(initialFilters), sort, pageSizeState]);
 
-  // load current user's favorites and build a map productId -> favoriteId
+
   useEffect(() => {
     let mounted = true;
     const load = async () => {
@@ -518,7 +518,7 @@ export default function ProductsCatalogBig({
                             }}
                             className="text-xs px-3 py-1 rounded-md bg-[#eef6f5] hover:bg-[#e0efe6] dark:bg-gray-700 dark:hover:bg-gray-600"
                           >
-                            Detay
+                            Details
                           </button>
                         </div>
                       </div>
@@ -630,7 +630,7 @@ export default function ProductsCatalogBig({
                       }}
                       className="text-xs px-3 py-1 rounded bg-[#eef6f5] hover:bg-[#e0efe6] dark:bg-gray-700"
                     >
-                      Detay
+                      Details
                     </button>
                   </div>
                 </div>
@@ -688,7 +688,7 @@ export default function ProductsCatalogBig({
           onClick={handleNext}
           disabled={pageNo >= totalPages - 1 || loading}
           className="flex items-center gap-2 px-3 py-1 rounded-md text-gray-600 disabled:opacity-50 hover:bg-[#eef6f5] dark:hover:bg-gray-800"
-          aria-label="Sonraki sayfa"
+          aria-label="Next page"
         >
           Next <ChevronRight size={16} />
         </button>

@@ -31,8 +31,6 @@ export default function SettingsContent() {
     });
 
     const [profileLoading, setProfileLoading] = useState(true);
-
-    // Sayfa açılınca /users/me'den güncel verileri çek (telefon numarası dahil)
     useEffect(() => {
         const fetchProfile = async () => {
             try {
@@ -78,7 +76,7 @@ export default function SettingsContent() {
 
     const handleProfileSubmit = async () => {
         if (!user?.userId) {
-            alert('Kullanıcı bilgisi bulunamadı!');
+            alert('User information not found!');
             return;
         }
         setSaving(true);
@@ -95,10 +93,10 @@ export default function SettingsContent() {
             // Refresh user data from /me endpoint to update all components
             await refreshUser();
 
-            alert('Profil bilgileri güncellendi!');
+            alert('Profile information updated!');
         } catch (error) {
             console.error('Failed to save profile:', error);
-            alert('Profil güncellenirken hata oluştu.');
+            alert('An error occurred while updating profile.');
         } finally {
             setSaving(false);
         }
@@ -106,19 +104,19 @@ export default function SettingsContent() {
 
     const handlePasswordSubmit = async () => {
         if (!codeSent) {
-            alert('Lütfen önce doğrulama kodu gönderin!');
+            alert('Please send the verification code first!');
             return;
         }
         if (!passwordData.verificationCode) {
-            alert('Lütfen doğrulama kodunu girin!');
+            alert('Please enter the verification code!');
             return;
         }
         if (passwordData.newPassword !== passwordData.confirmPassword) {
-            alert('Yeni şifreler eşleşmiyor!');
+            alert('New passwords do not match!');
             return;
         }
         if (passwordData.newPassword.length < 6) {
-            alert('Şifre en az 6 karakter olmalıdır!');
+            alert('Password must be at least 6 characters!');
             return;
         }
         setSaving(true);
@@ -128,12 +126,12 @@ export default function SettingsContent() {
                 passwordData.verificationCode,
                 passwordData.newPassword
             );
-            alert('Şifre başarıyla güncellendi!');
+            alert('Password updated successfully!');
             setPasswordData({ verificationCode: '', newPassword: '', confirmPassword: '' });
             setCodeSent(false);
         } catch (error: any) {
             console.error('Failed to update password:', error);
-            alert(error.message || 'Şifre güncellenirken hata oluştu.');
+            alert(error.message || 'An error occurred while updating password.');
         } finally {
             setSaving(false);
         }
@@ -141,7 +139,7 @@ export default function SettingsContent() {
 
     const handleSendCode = async () => {
         if (!user?.email) {
-            alert('Email adresi bulunamadı!');
+            alert('Email address not found!');
             return;
         }
         setSendingCode(true);
@@ -149,10 +147,10 @@ export default function SettingsContent() {
             await sendForgotCode(user.email);
             setCodeSent(true);
             setCodeCountdown(60);
-            alert('Doğrulama kodu email adresinize gönderildi!');
+            alert('Verification code sent to your email address!');
         } catch (error: any) {
             console.error('Failed to send code:', error);
-            alert(error.message || 'Kod gönderilirken hata oluştu.');
+            alert(error.message || 'An error occurred while sending code.');
         } finally {
             setSendingCode(false);
         }
@@ -168,17 +166,17 @@ export default function SettingsContent() {
 
     const handleDeleteAccount = async () => {
         if (!user?.userId) {
-            alert('Kullanıcı bilgisi bulunamadı!');
+            alert('User information not found!');
             return;
         }
-        if (confirm('Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+        if (confirm('Are you sure you want to delete your account? This action cannot be undone!')) {
             try {
                 await deleteAccount(user.userId);
-                alert('Hesabınız silindi.');
+                alert('Your account has been deleted.');
                 logout();
             } catch (error) {
                 console.error('Failed to delete account:', error);
-                alert('Hesap silinirken hata oluştu.');
+                alert('An error occurred while deleting account.');
             }
         }
     };
@@ -191,7 +189,7 @@ export default function SettingsContent() {
                 {profileLoading ? (
                     <div className="flex items-center justify-center py-8">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#558f9e]"></div>
-                        <span className="ml-2 text-gray-500">Yükleniyor...</span>
+                        <span className="ml-2 text-gray-500">Loading...</span>
                     </div>
                 ) : (
                     <div className="space-y-4">

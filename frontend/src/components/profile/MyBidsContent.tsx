@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import { Loader2, AlertCircle, Gavel, PartyPopper, ThumbsDown, Hourglass, Timer, CalendarX } from 'lucide-react';
 import { getMyBids, type MyBid } from '../../api/bidsService';
 
-// Bid durumunu hesaplayan yardımcı fonksiyon
+// Helper function to calculate bid status
 const getBidStatus = (bid: MyBid): { status: string; statusIcon: 'won' | 'lost' | 'ongoing'; statusColor: string } => {
     const isEnded = bid.auctionStatus === 'ENDED' || new Date(bid.endTime) < new Date();
-    
+
     if (isEnded) {
         if (bid.isWinning) {
             return {
@@ -21,7 +21,7 @@ const getBidStatus = (bid: MyBid): { status: string; statusIcon: 'won' | 'lost' 
             };
         }
     }
-    
+
     return {
         status: 'Ongoing',
         statusIcon: 'ongoing',
@@ -29,24 +29,24 @@ const getBidStatus = (bid: MyBid): { status: string; statusIcon: 'won' | 'lost' 
     };
 };
 
-// Kalan süreyi hesaplayan yardımcı fonksiyon
+// Helper function to calculate remaining time
 const getTimeLeft = (endTime: string): string => {
     const end = new Date(endTime);
     const now = new Date();
     const diff = end.getTime() - now.getTime();
-    
+
     if (diff <= 0) return 'Auction Ended';
-    
+
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    
+
     if (days > 0) return `${days}d ${hours}h`;
     if (hours > 0) return `${hours}h ${minutes}m`;
     return `${minutes}m`;
 };
 
-// Para formatı
+// Currency format
 const formatCurrency = (amount: number): string => {
     return `$${amount.toFixed(2)}`;
 };
@@ -59,35 +59,32 @@ export default function MyBidsContent() {
 
     const filters = ['All', 'Won', 'Ongoing', 'Lost'];
 
-    // Filter değiştiğinde veya sayfa yüklendiğinde bids'leri çek
     useEffect(() => {
         const fetchBids = async () => {
             setLoading(true);
             setError(null);
             try {
-                // Backend'den status filtresini map et
-                // DB enum values: ACTIVE, ENDED, CANCELLED
                 let statusParam: string | undefined;
                 if (activeFilter === 'Won' || activeFilter === 'Lost') {
                     statusParam = 'ENDED';
                 } else if (activeFilter === 'Ongoing') {
                     statusParam = 'ACTIVE';
                 }
-                
+
                 const response = await getMyBids({ status: statusParam, pageSize: 50 });
-                
-                // Frontend'de Won/Lost filtreleme (backend sadece ENDED döner)
+
+
                 let filteredBids = response.content;
                 if (activeFilter === 'Won') {
                     filteredBids = filteredBids.filter(bid => bid.isWinning);
                 } else if (activeFilter === 'Lost') {
                     filteredBids = filteredBids.filter(bid => !bid.isWinning);
                 }
-                
+
                 setBids(filteredBids);
             } catch (err) {
                 console.error('Failed to fetch bids:', err);
-                setError('Teklifler yüklenirken bir hata oluştu.');
+                setError('An error occurred while loading bids.');
             } finally {
                 setLoading(false);
             }
@@ -108,11 +105,10 @@ export default function MyBidsContent() {
                         <button
                             key={filter}
                             onClick={() => setActiveFilter(filter)}
-                            className={`px-3 py-1.5 text-sm font-medium rounded-full transition-colors ${
-                                activeFilter === filter
-                                    ? 'bg-[#469088] text-white'
-                                    : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-[#558f9e]/20 hover:text-[#558f9e] dark:hover:bg-[#558f9e]/30'
-                            }`}
+                            className={`px-3 py-1.5 text-sm font-medium rounded-full transition-colors ${activeFilter === filter
+                                ? 'bg-[#469088] text-white'
+                                : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-[#558f9e]/20 hover:text-[#558f9e] dark:hover:bg-[#558f9e]/30'
+                                }`}
                         >
                             {filter}
                         </button>
@@ -125,33 +121,33 @@ export default function MyBidsContent() {
                 {loading && (
                     <div className="text-center py-8">
                         <Loader2 size={40} className="animate-spin text-[#558f9e] mx-auto" />
-                        <p className="mt-2 text-gray-500">Yükleniyor...</p>
+                        <p className="mt-2 text-gray-500">Loading...</p>
                     </div>
                 )}
-                
+
                 {error && (
                     <div className="text-center py-8 text-red-500">
                         <AlertCircle size={40} className="mx-auto" />
                         <p className="mt-2">{error}</p>
                     </div>
                 )}
-                
+
                 {!loading && !error && bids.length === 0 && (
                     <div className="text-center py-8 text-gray-500">
                         <Gavel size={40} className="mx-auto" />
                         <p className="mt-2">
-                            {activeFilter === 'Won' && 'Henüz kazandığınız teklif yok.'}
-                            {activeFilter === 'Lost' && 'Henüz kaybettiğiniz teklif yok.'}
-                            {activeFilter === 'Ongoing' && 'Devam eden teklifiniz yok.'}
-                            {activeFilter === 'All' && 'Henüz teklif vermediniz.'}
+                            {activeFilter === 'Won' && 'You haven\'t won any bids yet.'}
+                            {activeFilter === 'Lost' && 'You haven\'t lost any bids yet.'}
+                            {activeFilter === 'Ongoing' && 'You have no ongoing bids.'}
+                            {activeFilter === 'All' && 'You haven\'t placed any bids yet.'}
                         </p>
                     </div>
                 )}
-                
+
                 {!loading && !error && bids.map((bid) => {
                     const bidStatus = getBidStatus(bid);
                     const timeLeft = getTimeLeft(bid.endTime);
-                    
+
                     return (
                         <div
                             key={bid.bidId}
