@@ -7,4 +7,5 @@ export interface User {
   memberSince?: number;
   profilePhotoUrl?: string | null;
   donationPoints?: number | null;
+  reservedPoints?: number | null;
 }

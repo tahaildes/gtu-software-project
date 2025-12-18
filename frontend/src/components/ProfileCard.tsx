@@ -13,10 +13,13 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
     onEditPhoto,
     viewMode = false
 }) => {
-    const displayName = user?.fullName || 'User';
-    const displayDepartment = user?.department || 'Department not specified';
+    // Varsayılan değerler
+    const displayName = user?.fullName || 'Kullanıcı';
+    const displayDepartment = user?.department || 'Bölüm belirtilmemiş';
     const displayMemberSince = user?.memberSince || new Date().getFullYear();
-    const displayDonationPoints = user?.donationPoints ?? 0;
+    const totalDonationPoints = user?.donationPoints ?? 0;
+    const reservedPoints = user?.reservedPoints ?? 0;
+    const availableDonationPoints = totalDonationPoints - reservedPoints;
     const displayPhoto = user?.profilePhotoUrl || '/default-avatar.png';
 
     return (
@@ -52,12 +55,17 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                 {/* Stats */}
                 <div className="grid grid-cols-1 gap-4 w-full md:w-auto">
                     <div className="bg-[#f9f9f9] dark:bg-[#1a2528] p-4 rounded-lg text-center">
-                        <p className="text-3xl font-bold text-[#558f9e]">{displayDonationPoints}</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">Donation Score</p>
+                        <p className="text-3xl font-bold text-[#558f9e]">{availableDonationPoints}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">Available Points</p>
+                        {reservedPoints > 0 && (
+                            <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                                ({reservedPoints} reserved)
+                            </p>
+                        )}
                     </div>
                 </div>
             </div>
-        </div >
+        </div>
     );
 };
 

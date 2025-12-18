@@ -1,7 +1,7 @@
 package com.campuslink.backend.donationauction.bids.controller;
 
 import com.campuslink.backend.donationauction.bids.dto.request.DonationAuctionBidCreateRequestDTO;
-import com.campuslink.backend.donationauction.bids.entity.DonationAuctionBid;
+import com.campuslink.backend.donationauction.bids.dto.response.DonationAuctionBidResponseDTO;
 import com.campuslink.backend.donationauction.bids.service.DonationAuctionBidQueryService;
 import com.campuslink.backend.donationauction.bids.service.DonationAuctionBidService;
 import com.campuslink.backend.utils.response.RestResponse;
@@ -15,7 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/donation-auction-bids")
-@Tag(name = "Donation Auction Bid API", description = "Bağış açık artırma teklif işlemleri")
+@Tag(name = "Donation Auction Bid API", description = "Donation auction bid operations")
 @RequiredArgsConstructor
 public class DonationAuctionBidController {
 
@@ -28,17 +28,17 @@ public class DonationAuctionBidController {
         return donationAuctionBidService.placeBid(dto);
     }
 
-    @Operation(summary = "Bağış açık artırma tekliflerini listele", description = "Belirtilen bağış açık artırmasına ait tüm teklifleri getirir.")
+    @Operation(summary = "List donation auction bids", description = "Retrieves all bids for a specified donation auction.")
     @GetMapping("/auction/{auctionId}")
-    public RestResponse<List<DonationAuctionBid>> getBidsByAuction(@PathVariable Long auctionId) {
-        List<DonationAuctionBid> bids = donationAuctionBidQueryService.findAllByAuction(auctionId);
-        return RestResponse.success(bids, "Teklifler başarıyla getirildi.");
+    public RestResponse<List<DonationAuctionBidResponseDTO>> getBidsByAuction(@PathVariable Long auctionId) {
+        List<DonationAuctionBidResponseDTO> bids = donationAuctionBidQueryService.findAllByAuctionAsDTO(auctionId);
+        return RestResponse.success(bids, "Bids retrieved successfully.");
     }
 
-    @Operation(summary = "Kullanıcının tüm tekliflerini listele", description = "Belirtilen kullanıcının tüm bağış açık artırma tekliflerini getirir.")
+    @Operation(summary = "List user's bids", description = "Retrieves all donation auction bids for a specified user.")
     @GetMapping("/user/{userId}")
-    public RestResponse<List<DonationAuctionBid>> getBidsByUser(@PathVariable Long userId) {
-        List<DonationAuctionBid> bids = donationAuctionBidQueryService.findAllByUser(userId);
-        return RestResponse.success(bids, "Kullanıcı teklifleri başarıyla getirildi.");
+    public RestResponse<List<DonationAuctionBidResponseDTO>> getBidsByUser(@PathVariable Long userId) {
+        List<DonationAuctionBidResponseDTO> bids = donationAuctionBidQueryService.findAllByUserAsDTO(userId);
+        return RestResponse.success(bids, "User bids retrieved successfully.");
     }
 }

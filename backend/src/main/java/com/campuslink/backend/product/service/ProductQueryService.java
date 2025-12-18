@@ -56,7 +56,7 @@ public class ProductQueryService extends BaseQueryService<ProductView> {
 
     public ProductView getProductById(Long id) {
         return productViewRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Ürün bulunamadı", HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new BusinessException("Product not found", HttpStatus.NOT_FOUND));
     }
 
     /**

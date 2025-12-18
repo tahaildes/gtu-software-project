@@ -17,6 +17,7 @@ interface TokenPayload {
   role: string;
   profilePhotoUrl?: string;
   donation_points?: number;
+  reserved_points?: number;
   department?: string;
   memberSince?: number;
   iat?: number;
@@ -113,6 +114,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         role: decoded.role,
         profilePhotoUrl: decoded.profilePhotoUrl ?? null,
         donationPoints: decoded.donation_points ?? 0,
+        reservedPoints: decoded.reserved_points ?? 0,
         department: decoded.department ?? null,
         memberSince: decoded.memberSince ?? undefined,
       };
@@ -220,9 +222,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         role: user?.role ?? "USER", // Keep existing role, not in /me response
         profilePhotoUrl: profile.profilePhotoUrl ?? null,
         donationPoints: profile.donationPoints ?? 0,
+        reservedPoints: profile.reservedPoints ?? 0,
         department: profile.department ?? null,
         memberSince: user?.memberSince, // Keep existing memberSince
       };
+
 
       console.log("refreshUser: Updated profile photo URL:", refreshedUser.profilePhotoUrl);
       setUser(refreshedUser);

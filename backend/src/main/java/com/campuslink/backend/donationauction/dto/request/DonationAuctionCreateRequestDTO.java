@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Positive;
 
 public record DonationAuctionCreateRequestDTO(
 
-        @NotNull(message = "Ürün kimliği boş olamaz.") @Positive(message = "Ürün kimliği pozitif bir sayı olmalıdır.") Long productId,
+                @NotNull(message = "Product ID cannot be empty.") @Positive(message = "Product ID must be a positive number.") Long productId,
 
-        @NotNull(message = "Başlangıç puanı boş olamaz.") @Positive(message = "Başlangıç puanı pozitif olmalıdır.") Integer startingPoints,
+                @NotNull(message = "Starting points cannot be empty.") @Positive(message = "Starting points must be positive.") Integer startingPoints,
 
-        @NotNull(message = "Minimum artış miktarı boş olamaz.") @Positive(message = "Minimum artış miktarı pozitif olmalıdır.") Integer minimumBidIncrement,
+                @NotNull(message = "Minimum bid increment cannot be empty.") @Positive(message = "Minimum bid increment must be positive.") Integer minimumBidIncrement,
 
-        @NotNull(message = "Süre boş olamaz.") @Min(value = 1, message = "Bağış açık artırma süresi en az 1 gün olmalıdır.") Integer durationDays) {
+                @NotNull(message = "Duration cannot be empty.") @Min(value = 1, message = "Donation auction duration must be at least 1 day.") Integer durationDays) {
 }

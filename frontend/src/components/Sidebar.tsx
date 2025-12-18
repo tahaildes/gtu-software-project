@@ -83,6 +83,7 @@ function getIconComponentForCategory(name?: string) {
   return Tag;
 }
 
+// Modal untuk semua kategori
 function CategoriesModal({
   isOpen,
   onClose,
@@ -145,8 +146,8 @@ function CategoriesModal({
                   key={key}
                   onClick={() => handleSelect(cat)}
                   className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${active
-                      ? "bg-[#558f9e]/25 ring-2 ring-[#558f9e]"
-                      : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/60 dark:hover:bg-gray-700"
+                    ? "bg-[#558f9e]/25 ring-2 ring-[#558f9e]"
+                    : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/60 dark:hover:bg-gray-700"
                     }`}
                   title={cat.description ?? cat.name}
                 >
@@ -256,7 +257,9 @@ export default function Sidebar({
   onQuickFilter,
 }: Props) {
   const { user } = useAuth();
-  const points = user?.donationPoints ?? 0;
+  const totalPoints = user?.donationPoints ?? 0;
+  const reservedPoints = user?.reservedPoints ?? 0;
+  const availablePoints = totalPoints - reservedPoints;
 
   const [showAllCategoriesModal, setShowAllCategoriesModal] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
@@ -324,7 +327,7 @@ export default function Sidebar({
     // Reset subcategory when category changes
     onSelectSubcategory?.(null, null);
 
-    // Reset advanced filters when category is selected
+    // Kategori seçilince advanced filters'ı sıfırla
     setMinPrice("");
     setMaxPrice("");
     setSelectedConditions(new Set());
@@ -336,19 +339,19 @@ export default function Sidebar({
     filters: Record<string, any> | null,
     label?: string
   ) => {
-    // Reset all other filters when quick filter is selected
+    // Quick filter seçildiğinde tüm diğer filtreleri sıfırla
     setAppliedFilters({});
     setMinPrice("");
     setMaxPrice("");
     setSelectedConditions(new Set());
 
-    // If category is selected and filter exists, add category ID
+    // Eğer kategori seçiliyse ve filter varsa, kategori ID'sini ekle
     if (selCatStr && filters) {
       filters["categoryId.eq"] = Number(selCatStr);
     }
 
     onQuickFilter?.(filters, label);
-    // Keep category if selected
+    // Kategori seçilmişse onu koru
     if (!selCatStr) {
       onSelectCategory?.(null, label);
     }
@@ -360,7 +363,7 @@ export default function Sidebar({
     let hasFilters = false;
     const labels: string[] = [];
 
-    // Add price filters
+    // Price filtreleri ekle
     if (minPrice || maxPrice) {
       const min = minPrice ? Number(minPrice) : 0;
       const max = maxPrice ? Number(maxPrice) : 999999;
@@ -374,7 +377,7 @@ export default function Sidebar({
       hasFilters = true;
     }
 
-    // Add condition filters
+    // Condition filtreleri ekle
     if (selectedConditions.size > 0) {
       const conditions = Array.from(selectedConditions);
       if (conditions.length === 1) {
@@ -391,7 +394,7 @@ export default function Sidebar({
     }
 
     if (!hasFilters) {
-      // If no filters, clear all
+      // Eğer filter yoksa hepsini temizle
       setAppliedFilters({});
       onQuickFilter?.(null, undefined);
       return;
@@ -400,13 +403,13 @@ export default function Sidebar({
     setAppliedFilters(filters);
     const finalLabel = labels.join(" + ");
 
-    // Pass label to onQuickFilter
+    // Label'ı onQuickFilter'a pass et
     onQuickFilter?.(filters, finalLabel);
   };
 
   const toggleCondition = (condition: string) => {
     const newSet = new Set(selectedConditions);
-    // Single selection - remove if selected, otherwise clear others and add this
+    // Single selection - seçiliyse kaldır, değilse diğerlerini sil ve bunu ekle
     if (newSet.has(condition)) {
       newSet.delete(condition);
     } else {
@@ -427,8 +430,8 @@ export default function Sidebar({
         type="button"
         onClick={() => handleQuickFilter(filters, label)}
         className={`flex w-full items-center gap-3 px-4 py-3 rounded-lg transition-all ${active
-            ? "bg-[#558f9e]/20 dark:bg-[#2c6b63]/20 text-[#1f5a52] dark:text-[#e6fbf7] font-semibold"
-            : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+          ? "bg-[#558f9e]/20 dark:bg-[#2c6b63]/20 text-[#1f5a52] dark:text-[#e6fbf7] font-semibold"
+          : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
           }`}
         aria-pressed={active}
       >
@@ -444,16 +447,18 @@ export default function Sidebar({
       {user && (
         <div className="bg-gradient-to-br from-[#558f9e]/15 to-[#558f9e]/5 dark:from-[#558f9e]/25 dark:to-[#558f9e]/10 p-5 rounded-xl border border-[#558f9e]/20 dark:border-[#558f9e]/30">
           <h3 className="font-bold text-[#558f9e] dark:text-blue-300 text-sm uppercase tracking-wide">
-            Donation Points
+            Available Points
           </h3>
           <p className="text-4xl font-black text-[#558f9e] dark:text-blue-300 mt-3">
-            {points}
+            {availablePoints}
           </p>
           <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
-            Thank you for contributing to the community!
+            {reservedPoints > 0 && `${reservedPoints} points reserved • `}
+            Thank you for contributing!
           </p>
         </div>
       )}
+
 
       {/* Categories Section */}
       <div>
@@ -482,8 +487,8 @@ export default function Sidebar({
                   title={cat.description ?? cat.name}
                   aria-pressed={active}
                   className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all transform ${active
-                      ? "bg-gradient-to-b from-[#558f9e]/25 to-[#558f9e]/12 dark:from-[#2c6b63]/30 dark:to-[#2c6b63]/12 shadow-md scale-105 ring-2 ring-[#558f9e] dark:ring-[#2c9980]"
-                      : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/50 dark:hover:bg-gray-700 hover:shadow-sm"
+                    ? "bg-gradient-to-b from-[#558f9e]/25 to-[#558f9e]/12 dark:from-[#2c6b63]/30 dark:to-[#2c6b63]/12 shadow-md scale-105 ring-2 ring-[#558f9e] dark:ring-[#2c9980]"
+                    : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/50 dark:hover:bg-gray-700 hover:shadow-sm"
                     }`}
                 >
                   {cat.iconUrl ? (
@@ -500,8 +505,8 @@ export default function Sidebar({
                   )}
                   <span
                     className={`mt-2 text-xs font-medium text-center line-clamp-2 ${active
-                        ? "text-[#1f5a52] dark:text-[#e6fbf7]"
-                        : "text-gray-700 dark:text-gray-300"
+                      ? "text-[#1f5a52] dark:text-[#e6fbf7]"
+                      : "text-gray-700 dark:text-gray-300"
                       }`}
                   >
                     {cat.name}
@@ -570,8 +575,8 @@ export default function Sidebar({
                       animationDelay: `${idx * 50}ms`,
                     }}
                     className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 group animate-in fade-in slide-in-from-left-2 ${active
-                        ? "bg-gradient-to-r from-[#558f9e]/25 via-[#558f9e]/15 to-transparent dark:from-[#2c6b63]/30 dark:via-[#2c6b63]/15 dark:to-transparent border-l-4 border-[#558f9e] dark:border-[#2c9980] text-[#1f5a52] dark:text-[#a8e6e1] font-semibold shadow-sm"
-                        : "bg-gray-50 dark:bg-gray-800/30 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/60 border-l-4 border-transparent hover:border-[#558f9e]/40"
+                      ? "bg-gradient-to-r from-[#558f9e]/25 via-[#558f9e]/15 to-transparent dark:from-[#2c6b63]/30 dark:via-[#2c6b63]/15 dark:to-transparent border-l-4 border-[#558f9e] dark:border-[#2c9980] text-[#1f5a52] dark:text-[#a8e6e1] font-semibold shadow-sm"
+                      : "bg-gray-50 dark:bg-gray-800/30 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/60 border-l-4 border-transparent hover:border-[#558f9e]/40"
                       }`}
                     title={sub.description ?? sub.name}
                   >
@@ -667,7 +672,7 @@ export default function Sidebar({
                   setAppliedFilters({});
                   onQuickFilter?.(null);
                   onSelectSubcategory?.(null, null);
-                  // Keep category if selected, otherwise reset category info too
+                  // Kategori seçiliyse onu koru, yoksa category bilgisini de sıfırla
                   if (!selCatStr) {
                     onSelectCategory?.(null, null);
                   }

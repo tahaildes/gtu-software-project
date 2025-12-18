@@ -10,8 +10,10 @@ export interface UserProfileResponse {
   profilePhotoUrl?: string;
   about?: string;
   donationPoints?: number;
+  reservedPoints?: number;
   createdAt?: string;
 }
+
 
 export interface UpdateProfileRequest {
   id: number;
