@@ -1,5 +1,6 @@
 package com.campuslink.backend.user.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
 public class User {
 
     @Id
@@ -50,17 +52,25 @@ public class User {
     private String about;
 
     @Column(name = "donation_points", nullable = false)
+    @Builder.Default
     private Integer donationPoints = 5;
 
+    @Column(name = "reserved_points", nullable = false)
+    @Builder.Default
+    private Integer reservedPoints = 0;
+
     @Column(name = "is_active", nullable = false)
+    @Builder.Default
     private Boolean isActive = true;
 
     @Column(name = "is_phone_visible", nullable = false)
+    @Builder.Default
     private Boolean isPhoneVisible = false;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false, columnDefinition = "user_role")
+    @Builder.Default
     private UserRole role = UserRole.USER;
 
     @CreationTimestamp

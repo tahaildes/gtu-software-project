@@ -5,6 +5,7 @@ import com.campuslink.backend.common.category.entity.Subcategory;
 import com.campuslink.backend.product.enums.ProductCondition;
 import com.campuslink.backend.product.enums.ProductStatus;
 import com.campuslink.backend.user.entity.User;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -23,6 +24,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
 public class Product {
 
     @Id
