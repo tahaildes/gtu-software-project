@@ -5,14 +5,12 @@ import { getMyListings, deleteListing, markAsSold, type ListingItem } from '../.
 
 type FilterType = 'All' | 'Active' | 'Sold';
 
-// Para formatı
 const formatPrice = (price: number | null, isFree: boolean): string => {
-    if (isFree) return 'Ücretsiz';
-    if (price === null) return 'Fiyat belirtilmemiş';
+    if (isFree) return 'Free';
+    if (price === null) return 'Price not specified';
     return `₺${price.toFixed(2)}`;
 };
 
-// Status badge renkleri
 const getStatusBadge = (status: string, isSold: boolean) => {
     if (isSold) {
         return { label: 'Sold', color: 'text-gray-500', bg: 'bg-gray-100' };
@@ -23,7 +21,7 @@ const getStatusBadge = (status: string, isSold: boolean) => {
         case 'INACTIVE':
             return { label: 'Inactive', color: 'text-yellow-600', bg: 'bg-yellow-100' };
         case 'PENDING':
-            return { label: 'Beklemede', color: 'text-orange-600', bg: 'bg-orange-100' };
+            return { label: 'Pending', color: 'text-orange-600', bg: 'bg-orange-100' };
         default:
             return { label: status, color: 'text-gray-600', bg: 'bg-gray-100' };
     }
@@ -49,7 +47,6 @@ export default function MyListingsContent() {
         try {
             const response = await getMyListings({ pageSize: 50 });
 
-            // Frontend'de filtreleme
             let filteredListings = response.content;
             if (activeFilter === 'Active') {
                 filteredListings = filteredListings.filter(l => !l.isSold && l.status === 'ACTIVE');
@@ -61,14 +58,14 @@ export default function MyListingsContent() {
             setTotalElements(filteredListings.length);
         } catch (err) {
             console.error('Failed to fetch listings:', err);
-            setError('İlanlar yüklenirken bir hata oluştu.');
+            setError('An error occurred while loading listings.');
         } finally {
             setLoading(false);
         }
     };
 
     const handleDelete = async (productId: number) => {
-        if (!confirm('Bu ilanı silmek istediğinizden emin misiniz?')) return;
+        if (!confirm('Are you sure you want to delete this listing?')) return;
 
         try {
             await deleteListing(productId);
@@ -76,12 +73,12 @@ export default function MyListingsContent() {
             setTotalElements(prev => prev - 1);
         } catch (err) {
             console.error('Failed to delete listing:', err);
-            alert('İlan silinirken bir hata oluştu.');
+            alert('An error occurred while deleting the listing.');
         }
     };
 
     const handleMarkAsSold = async (productId: number) => {
-        if (!confirm('Bu ürünü satıldı olarak işaretlemek istediğinizden emin misiniz?')) return;
+        if (!confirm('Are you sure you want to mark this product as sold?')) return;
 
         try {
             await markAsSold(productId);
@@ -93,7 +90,7 @@ export default function MyListingsContent() {
             ));
         } catch (err) {
             console.error('Failed to mark as sold:', err);
-            alert('İşlem sırasında bir hata oluştu.');
+            alert('An error occurred during the operation.');
         }
     };
 
@@ -126,7 +123,7 @@ export default function MyListingsContent() {
             {loading && (
                 <div className="text-center py-8">
                     <Loader2 size={40} className="animate-spin text-[#558f9e] mx-auto" />
-                    <p className="mt-2 text-gray-500">Yükleniyor...</p>
+                    <p className="mt-2 text-gray-500">Loading...</p>
                 </div>
             )}
 
@@ -143,9 +140,9 @@ export default function MyListingsContent() {
                 <div className="text-center py-8 text-gray-500">
                     <Package size={40} className="mx-auto" />
                     <p className="mt-2">
-                        {activeFilter === 'Active' && 'Aktif ilanınız bulunmuyor.'}
-                        {activeFilter === 'Sold' && 'Satılmış ürününüz bulunmuyor.'}
-                        {activeFilter === 'All' && 'Henüz ilan eklemediniz.'}
+                        {activeFilter === 'Active' && 'You have no active listings.'}
+                        {activeFilter === 'Sold' && 'You have no sold products.'}
+                        {activeFilter === 'All' && 'You haven\'t added any listings yet.'}
                     </p>
                 </div>
             )}

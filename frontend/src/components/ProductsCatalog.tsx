@@ -98,7 +98,7 @@ export default function ProductsCatalog({
       const res = await searchProducts(payload);
       setItems(res.content ?? []);
       setTotalPages(res.totalPages ?? 1);
-      // ❌ artık setPageNo(res.pageNo ?? page) yapmıyoruz
+      // No longer calling setPageNo(res.pageNo ?? page)
     } catch (e: any) {
       if ((e as Error).message === "request-cancelled") return;
       setError(e?.message ?? "Error during request");

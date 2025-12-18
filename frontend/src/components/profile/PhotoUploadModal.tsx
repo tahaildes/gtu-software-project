@@ -19,22 +19,19 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
     const handleFileChange = (file: File | null) => {
         if (!file) return;
 
-        // Dosya tipi kontrolü
         if (!file.type.startsWith('image/')) {
-            setError('Lütfen geçerli bir resim dosyası seçin.');
+            setError('Please select a valid image file.');
             return;
         }
 
-        // Dosya boyutu kontrolü (5MB)
         if (file.size > 5 * 1024 * 1024) {
-            setError('Dosya boyutu 5MB\'dan küçük olmalıdır.');
+            setError('File size must be less than 5MB.');
             return;
         }
 
         setError(null);
         setSelectedFile(file);
 
-        // Preview için base64 oluştur
         const reader = new FileReader();
         reader.onloadend = () => {
             const result = reader.result as string;
@@ -65,7 +62,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
 
     const handleSubmit = async () => {
         if (!selectedFile) {
-            setError('Lütfen bir fotoğraf seçin.');
+            setError('Please select a photo.');
             return;
         }
 
@@ -73,7 +70,6 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
         setError(null);
 
         try {
-            // Upload to Azure via backend
             const formData = new FormData();
             formData.append('files', selectedFile);
 
@@ -91,7 +87,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
             }
         } catch (err) {
             console.error('Upload failed:', err);
-            setError('Fotoğraf yüklenirken bir hata oluştu.');
+            setError('An error occurred while uploading the photo.');
         } finally {
             setLoading(false);
         }
@@ -107,11 +103,11 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
     const handleRemovePhoto = async () => {
         setLoading(true);
         try {
-            await onUpload(''); // Boş string göndererek fotoğrafı kaldır
+            await onUpload('');
             handleClose();
         } catch (err) {
             console.error('Remove failed:', err);
-            setError('Fotoğraf kaldırılırken bir hata oluştu.');
+            setError('An error occurred while removing the photo.');
         } finally {
             setLoading(false);
         }
@@ -133,7 +129,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                     {/* Header */}
                     <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                            Profil Fotoğrafı
+                            Profile Photo
                         </h3>
                         <button
                             onClick={handleClose}
@@ -165,8 +161,8 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                         {/* File Upload */}
                         <div
                             className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${dragActive
-                                    ? 'border-[#558f9e] bg-[#558f9e]/10'
-                                    : 'border-gray-300 dark:border-gray-600 hover:border-[#558f9e]'
+                                ? 'border-[#558f9e] bg-[#558f9e]/10'
+                                : 'border-gray-300 dark:border-gray-600 hover:border-[#558f9e]'
                                 }`}
                             onDragEnter={handleDrag}
                             onDragLeave={handleDrag}
@@ -184,13 +180,13 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                                 cloud_upload
                             </span>
                             <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                                Fotoğrafı sürükleyip bırakın veya
+                                Drag and drop a photo or
                             </p>
                             <button
                                 onClick={() => fileInputRef.current?.click()}
                                 className="text-[#558f9e] hover:text-[#469088] font-medium text-sm"
                             >
-                                dosya seçin
+                                select a file
                             </button>
                             <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
                                 PNG, JPG, GIF (max. 5MB)
@@ -212,7 +208,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                             disabled={loading || !currentPhotoUrl}
                             className="text-red-500 hover:text-red-600 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Fotoğrafı Kaldır
+                            Remove Photo
                         </button>
                         <div className="flex gap-2">
                             <button
@@ -220,7 +216,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                                 disabled={loading}
                                 className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
                             >
-                                İptal
+                                Cancel
                             </button>
                             <button
                                 onClick={handleSubmit}
@@ -230,7 +226,7 @@ export default function PhotoUploadModal({ isOpen, onClose, onUpload, currentPho
                                 {loading && (
                                     <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
                                 )}
-                                Kaydet
+                                Save
                             </button>
                         </div>
                     </div>

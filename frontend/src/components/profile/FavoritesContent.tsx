@@ -3,10 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Trash2, Loader2, AlertCircle, Heart, ImageIcon } from 'lucide-react';
 import { getMyFavorites, removeFavorite, type FavoriteItem } from '../../api/favoritesService';
 
-// Para formatı
 const formatPrice = (price: number | null, isFree: boolean): string => {
-    if (isFree) return 'Ücretsiz';
-    if (price === null) return 'Fiyat belirtilmemiş';
+    if (isFree) return 'Free';
+    if (price === null) return 'Price not specified';
     return `₺${price.toFixed(2)}`;
 };
 
@@ -30,7 +29,7 @@ export default function FavoritesContent() {
             setTotalElements(response.totalElements);
         } catch (err) {
             console.error('Failed to fetch favorites:', err);
-            setError('Favoriler yüklenirken bir hata oluştu.');
+            setError('An error occurred while loading favorites.');
         } finally {
             setLoading(false);
         }
@@ -43,13 +42,13 @@ export default function FavoritesContent() {
             setTotalElements(prev => prev - 1);
         } catch (err) {
             console.error('Failed to remove favorite:', err);
-            alert('Favori kaldırılırken bir hata oluştu.');
+            alert('An error occurred while removing the favorite.');
         }
     };
 
     const handleClearAll = async () => {
-        if (!confirm('Tüm favorileri kaldırmak istediğinizden emin misiniz?')) return;
-        
+        if (!confirm('Are you sure you want to remove all favorites?')) return;
+
         try {
             for (const favorite of favorites) {
                 await removeFavorite(favorite.favoriteId);
@@ -58,7 +57,7 @@ export default function FavoritesContent() {
             setTotalElements(0);
         } catch (err) {
             console.error('Failed to clear favorites:', err);
-            alert('Favoriler kaldırılırken bir hata oluştu.');
+            alert('An error occurred while clearing favorites.');
         }
     };
 
@@ -86,7 +85,7 @@ export default function FavoritesContent() {
             {loading && (
                 <div className="text-center py-8">
                     <Loader2 size={40} className="animate-spin text-[#558f9e] mx-auto" />
-                    <p className="mt-2 text-gray-500">Yükleniyor...</p>
+                    <p className="mt-2 text-gray-500">Loading...</p>
                 </div>
             )}
 
@@ -102,7 +101,7 @@ export default function FavoritesContent() {
             {!loading && !error && favorites.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
                     <Heart size={40} className="mx-auto" />
-                    <p className="mt-2">Henüz favori eklemediniz.</p>
+                    <p className="mt-2">You haven't added any favorites yet.</p>
                 </div>
             )}
 
@@ -135,7 +134,7 @@ export default function FavoritesContent() {
                                         handleRemoveFavorite(item.favoriteId);
                                     }}
                                     className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 dark:bg-black/60 transition-transform duration-150 hover:scale-105 shadow-md"
-                                    title="Favorilerden kaldır"
+                                    title="Remove from favorites"
                                 >
                                     <Heart size={18} className="text-red-600" fill="currentColor" stroke="none" />
                                 </button>
