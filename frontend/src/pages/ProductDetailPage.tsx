@@ -1014,7 +1014,7 @@ export default function ProductDetailPage() {
                   : Math.ceil(Number(product.price || 0) * 1.05)) // Use starting price
             }
             isDonation={product.isFree ?? false}
-            userPoints={user?.donationPoints ?? undefined}
+            userPoints={user ? (user.donationPoints ?? 0) - (user.reservedPoints ?? 0) : undefined}
           />
         )}
       </main>

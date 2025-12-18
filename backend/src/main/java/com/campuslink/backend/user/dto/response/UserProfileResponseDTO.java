@@ -21,5 +21,6 @@ public class UserProfileResponseDTO {
     private String profilePhotoUrl;
     private String about;
     private Integer donationPoints;
+    private Integer reservedPoints;
     private LocalDateTime createdAt;
 }

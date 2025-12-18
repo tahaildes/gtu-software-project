@@ -23,8 +23,7 @@ public class JwtTokenProvider {
 
     public JwtTokenProvider(
             @Value("${security.jwt.secret}") String secret,
-            @Value("${security.jwt.access-token-validity-ms}") long accessTokenValidityMillis
-    ) {
+            @Value("${security.jwt.access-token-validity-ms}") long accessTokenValidityMillis) {
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes());
         this.accessTokenValidityMillis = accessTokenValidityMillis;
     }
@@ -41,6 +40,7 @@ public class JwtTokenProvider {
                 .claim("fullName", user.getFullName())
                 .claim("profilePhotoUrl", user.getProfilePhotoUrl())
                 .claim("donation_points", user.getDonationPoints())
+                .claim("reserved_points", user.getReservedPoints())
                 .claim("department", user.getDepartment())
                 .claim("memberSince", user.getCreatedAt() != null ? user.getCreatedAt().getYear() : null)
                 .issuedAt(Date.from(now))

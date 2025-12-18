@@ -145,11 +145,10 @@ function CategoriesModal({
                 <button
                   key={key}
                   onClick={() => handleSelect(cat)}
-                  className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
-                    active
-                      ? "bg-[#558f9e]/25 ring-2 ring-[#558f9e]"
-                      : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/60 dark:hover:bg-gray-700"
-                  }`}
+                  className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${active
+                    ? "bg-[#558f9e]/25 ring-2 ring-[#558f9e]"
+                    : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/60 dark:hover:bg-gray-700"
+                    }`}
                   title={cat.description ?? cat.name}
                 >
                   {cat.iconUrl ? (
@@ -258,7 +257,9 @@ export default function Sidebar({
   onQuickFilter,
 }: Props) {
   const { user } = useAuth();
-  const points = user?.donationPoints ?? 0;
+  const totalPoints = user?.donationPoints ?? 0;
+  const reservedPoints = user?.reservedPoints ?? 0;
+  const availablePoints = totalPoints - reservedPoints;
 
   const [showAllCategoriesModal, setShowAllCategoriesModal] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
@@ -296,10 +297,10 @@ export default function Sidebar({
     () =>
       selCatStr
         ? allSubcategories.filter(
-            (sub) =>
-              String(sub.category?.id) === selCatStr &&
-              (showInactive || sub.isActive)
-          )
+          (sub) =>
+            String(sub.category?.id) === selCatStr &&
+            (showInactive || sub.isActive)
+        )
         : [],
     [selCatStr, allSubcategories, showInactive]
   );
@@ -428,11 +429,10 @@ export default function Sidebar({
       <button
         type="button"
         onClick={() => handleQuickFilter(filters, label)}
-        className={`flex w-full items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-          active
-            ? "bg-[#558f9e]/20 dark:bg-[#2c6b63]/20 text-[#1f5a52] dark:text-[#e6fbf7] font-semibold"
-            : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-        }`}
+        className={`flex w-full items-center gap-3 px-4 py-3 rounded-lg transition-all ${active
+          ? "bg-[#558f9e]/20 dark:bg-[#2c6b63]/20 text-[#1f5a52] dark:text-[#e6fbf7] font-semibold"
+          : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+          }`}
         aria-pressed={active}
       >
         {icon}
@@ -447,16 +447,18 @@ export default function Sidebar({
       {user && (
         <div className="bg-gradient-to-br from-[#558f9e]/15 to-[#558f9e]/5 dark:from-[#558f9e]/25 dark:to-[#558f9e]/10 p-5 rounded-xl border border-[#558f9e]/20 dark:border-[#558f9e]/30">
           <h3 className="font-bold text-[#558f9e] dark:text-blue-300 text-sm uppercase tracking-wide">
-            Donation Points
+            Available Points
           </h3>
           <p className="text-4xl font-black text-[#558f9e] dark:text-blue-300 mt-3">
-            {points}
+            {availablePoints}
           </p>
           <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
-            Thank you for contributing to the community!
+            {reservedPoints > 0 && `${reservedPoints} points reserved • `}
+            Thank you for contributing!
           </p>
         </div>
       )}
+
 
       {/* Categories Section */}
       <div>
@@ -484,11 +486,10 @@ export default function Sidebar({
                   onClick={() => handleCategoryClick(cat)}
                   title={cat.description ?? cat.name}
                   aria-pressed={active}
-                  className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all transform ${
-                    active
-                      ? "bg-gradient-to-b from-[#558f9e]/25 to-[#558f9e]/12 dark:from-[#2c6b63]/30 dark:to-[#2c6b63]/12 shadow-md scale-105 ring-2 ring-[#558f9e] dark:ring-[#2c9980]"
-                      : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/50 dark:hover:bg-gray-700 hover:shadow-sm"
-                  }`}
+                  className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all transform ${active
+                    ? "bg-gradient-to-b from-[#558f9e]/25 to-[#558f9e]/12 dark:from-[#2c6b63]/30 dark:to-[#2c6b63]/12 shadow-md scale-105 ring-2 ring-[#558f9e] dark:ring-[#2c9980]"
+                    : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/50 dark:hover:bg-gray-700 hover:shadow-sm"
+                    }`}
                 >
                   {cat.iconUrl ? (
                     <img
@@ -503,11 +504,10 @@ export default function Sidebar({
                     />
                   )}
                   <span
-                    className={`mt-2 text-xs font-medium text-center line-clamp-2 ${
-                      active
-                        ? "text-[#1f5a52] dark:text-[#e6fbf7]"
-                        : "text-gray-700 dark:text-gray-300"
-                    }`}
+                    className={`mt-2 text-xs font-medium text-center line-clamp-2 ${active
+                      ? "text-[#1f5a52] dark:text-[#e6fbf7]"
+                      : "text-gray-700 dark:text-gray-300"
+                      }`}
                   >
                     {cat.name}
                   </span>
@@ -543,9 +543,8 @@ export default function Sidebar({
               <div className="flex items-center justify-center w-6 h-6 rounded-md bg-[#558f9e]/15 dark:bg-[#2c6b63]/20">
                 <ChevronRight
                   size={16}
-                  className={`text-[#558f9e] dark:text-[#2c9980] transition-transform duration-200 ${
-                    showSubcategories ? "rotate-90" : ""
-                  }`}
+                  className={`text-[#558f9e] dark:text-[#2c9980] transition-transform duration-200 ${showSubcategories ? "rotate-90" : ""
+                    }`}
                 />
               </div>
               <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">
@@ -575,11 +574,10 @@ export default function Sidebar({
                     style={{
                       animationDelay: `${idx * 50}ms`,
                     }}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 group animate-in fade-in slide-in-from-left-2 ${
-                      active
-                        ? "bg-gradient-to-r from-[#558f9e]/25 via-[#558f9e]/15 to-transparent dark:from-[#2c6b63]/30 dark:via-[#2c6b63]/15 dark:to-transparent border-l-4 border-[#558f9e] dark:border-[#2c9980] text-[#1f5a52] dark:text-[#a8e6e1] font-semibold shadow-sm"
-                        : "bg-gray-50 dark:bg-gray-800/30 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/60 border-l-4 border-transparent hover:border-[#558f9e]/40"
-                    }`}
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 group animate-in fade-in slide-in-from-left-2 ${active
+                      ? "bg-gradient-to-r from-[#558f9e]/25 via-[#558f9e]/15 to-transparent dark:from-[#2c6b63]/30 dark:via-[#2c6b63]/15 dark:to-transparent border-l-4 border-[#558f9e] dark:border-[#2c9980] text-[#1f5a52] dark:text-[#a8e6e1] font-semibold shadow-sm"
+                      : "bg-gray-50 dark:bg-gray-800/30 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/60 border-l-4 border-transparent hover:border-[#558f9e]/40"
+                      }`}
                     title={sub.description ?? sub.name}
                   >
                     <span className="text-sm font-medium">{sub.name}</span>
@@ -638,9 +636,8 @@ export default function Sidebar({
           <span>Advanced Filters</span>
           <ChevronDown
             size={18}
-            className={`transition-transform ${
-              showFilters ? "rotate-180" : ""
-            }`}
+            className={`transition-transform ${showFilters ? "rotate-180" : ""
+              }`}
           />
         </button>
 
@@ -695,8 +692,8 @@ export default function Sidebar({
         onClose={() => setShowAllCategoriesModal(false)}
         categories={visibleCategories}
         selectedCategory={selCatStr}
-        onSelectCategory={onSelectCategory ?? (() => {})}
-        onQuickFilter={onQuickFilter ?? (() => {})}
+        onSelectCategory={onSelectCategory ?? (() => { })}
+        onQuickFilter={onQuickFilter ?? (() => { })}
       />
     </aside>
   );

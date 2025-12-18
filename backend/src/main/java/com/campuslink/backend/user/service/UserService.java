@@ -63,6 +63,7 @@ public class UserService {
                 .profilePhotoUrl(user.getProfilePhotoUrl())
                 .about(user.getAbout())
                 .donationPoints(user.getDonationPoints())
+                .reservedPoints(user.getReservedPoints())
                 .createdAt(user.getCreatedAt())
                 .build();
     }
