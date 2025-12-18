@@ -54,8 +54,8 @@ export default function BidHistory({ productId, listingType, refreshKey }: BidHi
 
                     // Normalize
                     // Donation bids DTO: { id, bidPoints, createdAt, userFirstName, userLastName, isWinning }
-                    // Sort desc by bidPoints
-                    const sorted = rawBids.sort((a, b) => (b.bidPoints || 0) - (a.bidPoints || 0));
+                    // Sort desc by bidPoints and take top 5
+                    const sorted = rawBids.sort((a, b) => (b.bidPoints || 0) - (a.bidPoints || 0)).slice(0, 5);
 
                     const normalized: NormalizedBid[] = sorted.map((b, idx) => ({
                         id: b.id,
@@ -63,7 +63,7 @@ export default function BidHistory({ productId, listingType, refreshKey }: BidHi
                         createdAt: b.createdAt,
                         userFirstName: b.userFirstName,
                         userLastName: b.userLastName,
-                        isWinning: idx === 0 || b.isWinning // Use backend's isWinning or determine by position
+                        isWinning: idx === 0 // First element is winning
                     }));
 
                     setBids(normalized);
@@ -96,11 +96,11 @@ export default function BidHistory({ productId, listingType, refreshKey }: BidHi
                     setHasAction(true);
                     const auctionId = auction.auctionId || auction.id;
 
-                    // 2. Search Bids
+                    // 2. Search Bids (top 5 only)
                     const bidsRes = await api.post("/auction-bids/search", {
                         "auctionId.eq": auctionId,
                         pageNo: 0,
-                        pageSize: 20,
+                        pageSize: 5,
                         sort: "bidAmount,desc",
                     });
 

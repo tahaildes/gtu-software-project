@@ -18,6 +18,6 @@ public class DonationAuctionCreateService {
     @Transactional
     public RestResponse<Long> create(final DonationAuctionCreateRequestDTO dto, final Product product) {
         DonationAuction donationAuction = actions.create(dto, product);
-        return RestResponse.success(donationAuction.getId(), "Bağış açık artırması başarıyla oluşturuldu.");
+        return RestResponse.success(donationAuction.getId(), "Donation auction created successfully.");
     }
 }

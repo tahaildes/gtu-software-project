@@ -27,6 +27,6 @@ public class DonationAuctionBidCreateService {
         checkers.check(donationAuction, dto, bidderUser);
         DonationAuctionBid donationAuctionBid = actions.create(dto, donationAuction, lastWinningBid, bidderUser);
 
-        return RestResponse.success(donationAuctionBid.getId(), "Bağış teklifiniz başarıyla kaydedildi.");
+        return RestResponse.success(donationAuctionBid.getId(), "Your donation bid has been successfully recorded.");
     }
 }

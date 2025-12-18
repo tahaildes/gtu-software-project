@@ -1,15 +1,16 @@
 import { X, TrendingUp, AlertCircle, Coins } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "../hooks/useAuth";
 
 interface BidModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onSubmit: (amount: number) => Promise<void>;
-    productTitle: string;
-    currentPrice: number;
-    minimumBid: number;
-    isDonation?: boolean;
-    userPoints?: number;
+    readonly isOpen: boolean;
+    readonly onClose: () => void;
+    readonly onSubmit: (amount: number) => Promise<void>;
+    readonly productTitle: string;
+    readonly currentPrice: number;
+    readonly minimumBid: number;
+    readonly isDonation?: boolean;
+    readonly userPoints?: number;
 }
 
 export default function BidModal({
@@ -25,6 +26,7 @@ export default function BidModal({
     const [bidAmount, setBidAmount] = useState<string>("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const { refreshUser } = useAuth();
 
     const formatCurrency = (value: number) => {
         return value.toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
@@ -58,6 +60,10 @@ export default function BidModal({
 
         try {
             await onSubmit(amount);
+
+            // Refresh user data to get updated points
+            await refreshUser();
+
             // Reset and close
             setBidAmount("");
             setError(null);

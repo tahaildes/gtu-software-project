@@ -5,9 +5,9 @@ import jakarta.validation.constraints.Positive;
 
 public record DonationAuctionBidCreateRequestDTO(
 
-        @NotNull(message = "Bağış açık artırma kimliği boş olamaz.") @Positive(message = "Bağış açık artırma kimliği pozitif bir sayı olmalıdır.") Long donationAuctionId,
+                @NotNull(message = "Donation auction ID cannot be empty.") @Positive(message = "Donation auction ID must be a positive number.") Long donationAuctionId,
 
-        @NotNull(message = "Kullanıcı kimliği boş olamaz.") @Positive(message = "Kullanıcı kimliği pozitif olmalıdır.") Long userId,
+                @NotNull(message = "User ID cannot be empty.") @Positive(message = "User ID must be positive.") Long userId,
 
-        @NotNull(message = "Teklif puanı boş olamaz.") @Positive(message = "Teklif puanı pozitif olmalıdır.") Integer bidPoints) {
+                @NotNull(message = "Bid points cannot be empty.") @Positive(message = "Bid points must be positive.") Integer bidPoints) {
 }

@@ -24,7 +24,7 @@ public class DonationAuctionQueryService {
      */
     public DonationAuction findById(Long id) {
         return donationAuctionRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Bağış açık artırması bulunamadı: " + id));
+                .orElseThrow(() -> new BusinessException("Donation auction not found: " + id));
     }
 
     /**
@@ -33,7 +33,7 @@ public class DonationAuctionQueryService {
     public DonationAuction findByProductId(Long productId) {
         return donationAuctionRepository.findByProductId(productId)
                 .orElseThrow(() -> new BusinessException(
-                        "Bu ürün için bağış açık artırması bulunamadı: " + productId));
+                        "Donation auction not found for this product: " + productId));
     }
 
     /**

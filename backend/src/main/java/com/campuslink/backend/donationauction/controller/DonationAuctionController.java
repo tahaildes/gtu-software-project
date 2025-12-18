@@ -12,30 +12,30 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/donation-auctions")
-@Tag(name = "Donation Auction API", description = "Bağış açık artırma işlemleri")
+@Tag(name = "Donation Auction API", description = "Donation auction operations")
 @RequiredArgsConstructor
 public class DonationAuctionController {
 
     private final DonationAuctionQueryService queryService;
 
-    @Operation(summary = "Tüm bağış açık artırmalarını listele", description = "Sistemdeki tüm bağış açık artırmalarını getirir.")
+    @Operation(summary = "List all donation auctions", description = "Retrieves all donation auctions in the system.")
     @GetMapping
     public RestResponse<List<DonationAuctionResponseDTO>> getAllDonationAuctions() {
         List<DonationAuctionResponseDTO> auctions = queryService.findAllAsDTO();
-        return RestResponse.success(auctions, "Bağış açık artırmaları başarıyla getirildi.");
+        return RestResponse.success(auctions, "Donation auctions retrieved successfully.");
     }
 
-    @Operation(summary = "Bağış açık artırma detayını getir", description = "ID'ye göre bağış açık artırma detayını getirir.")
+    @Operation(summary = "Get donation auction details", description = "Retrieves donation auction details by ID.")
     @GetMapping("/{id}")
     public RestResponse<DonationAuctionResponseDTO> getDonationAuctionById(@PathVariable Long id) {
         DonationAuctionResponseDTO auction = queryService.findByIdAsDTO(id);
-        return RestResponse.success(auction, "Bağış açık artırma detayı başarıyla getirildi.");
+        return RestResponse.success(auction, "Donation auction details retrieved successfully.");
     }
 
-    @Operation(summary = "Ürüne ait bağış açık artırmasını getir", description = "Ürün ID'sine göre bağış açık artırmasını getirir.")
+    @Operation(summary = "Get donation auction by product", description = "Retrieves donation auction by product ID.")
     @GetMapping("/product/{productId}")
     public RestResponse<DonationAuctionResponseDTO> getDonationAuctionByProductId(@PathVariable Long productId) {
         DonationAuctionResponseDTO auction = queryService.findByProductIdAsDTO(productId);
-        return RestResponse.success(auction, "Bağış açık artırma başarıyla getirildi.");
+        return RestResponse.success(auction, "Donation auction retrieved successfully.");
     }
 }

@@ -23,12 +23,12 @@ public class DonationAuctionBidCreateCheckers {
 
     private void checkAuctionIsStillOpen(DonationAuction donationAuction) {
         if (!DonationAuctionStatus.ACTIVE.equals(donationAuction.getStatus())) {
-            throw new BusinessException("Bu bağış açık artırması artık aktif değil.");
+            throw new BusinessException("This donation auction is no longer active.");
         }
 
         LocalDateTime endTime = donationAuction.getEndTime();
         if (endTime != null && LocalDateTime.now().isAfter(endTime)) {
-            throw new BusinessException("Bağış açık artırması süresi dolduğu için yeni teklif verilemez.");
+            throw new BusinessException("Cannot place new bids as the donation auction has expired.");
         }
     }
 
@@ -37,12 +37,12 @@ public class DonationAuctionBidCreateCheckers {
         if (donationAuction.getProduct() != null
                 && donationAuction.getProduct().getUser() != null
                 && donationAuction.getProduct().getUser().getId().equals(bidderUser.getId())) {
-            throw new BusinessException("Kendi bağışınıza teklif veremezsiniz.");
+            throw new BusinessException("You cannot bid on your own donation.");
         }
     }
 
     public void checkBidGreaterThanCurrentPoints(DonationAuction donationAuction,
-                                                 DonationAuctionBidCreateRequestDTO dto) {
+            DonationAuctionBidCreateRequestDTO dto) {
 
         Integer bidPoints = dto.bidPoints();
         Integer currentPoints = donationAuction.getCurrentPoints();
@@ -52,8 +52,8 @@ public class DonationAuctionBidCreateCheckers {
         if (bidPoints < minAllowed) {
             throw new BusinessException(
                     String.format(
-                            "Yeni teklif, minimum artış kuralını sağlamıyor. " +
-                                    "En az %d puan veya üzeri olmalıdır.",
+                            "New bid does not meet the minimum increment rule. " +
+                                    "Must be at least %d points or higher.",
                             minAllowed));
         }
     }
@@ -63,7 +63,7 @@ public class DonationAuctionBidCreateCheckers {
      * Available points = donationPoints - reservedPoints
      */
     public void checkBidderHasEnoughPoints(User bidderUser, DonationAuctionBidCreateRequestDTO dto,
-                                           DonationAuction donationAuction) {
+            DonationAuction donationAuction) {
         Integer totalPoints = bidderUser.getDonationPoints();
         Integer reservedPoints = bidderUser.getReservedPoints();
         Integer availablePoints = totalPoints - reservedPoints;
@@ -76,8 +76,9 @@ public class DonationAuctionBidCreateCheckers {
         if (bidPoints > availablePoints) {
             throw new BusinessException(
                     String.format(
-                            "Yetersiz bağış puanı. Toplam: %d puan, Rezerve: %d puan, Kullanılabilir: %d puan. " +
-                                    "Teklif: %d puan gerekiyor.",
+                            "Insufficient donation points. Total: %d points, Reserved: %d points, Available: %d points. "
+                                    +
+                                    "Bid requires: %d points.",
                             totalPoints, reservedPoints, availablePoints, bidPoints));
         }
     }
