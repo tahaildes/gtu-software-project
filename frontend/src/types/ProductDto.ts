@@ -91,6 +91,7 @@ export type ProductDto = {
   soldAt?: string | null; // ISO string
   createdAt?: string | null;
   updatedAt?: string | null;
+  sellerProfilePhotoUrl?: string | null; // Seller's profile photo URL
   images?: ImageDto[] | null;
   // any other dynamic fields from backend (index signature)
   [key: string]: any;

@@ -50,6 +50,7 @@ public class ProductDetailResponseDTO {
     // Seller info
     private String sellerFirstName;
     private String sellerLastName;
+    private String sellerProfilePhotoUrl;
 
     // Buyer info
     private String buyerFirstName;

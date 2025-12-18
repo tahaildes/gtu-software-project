@@ -280,11 +280,11 @@ export default function ProductsCatalog({
           </p>
 
           <div className="flex items-center gap-2 mt-2">
-            {p.user && (p.user as any)?.avatarUrl ? (
+            {(p.user && (p.user as any)?.avatarUrl) || (p as any)?.sellerProfilePhotoUrl ? (
               <div
                 className="w-6 h-6 rounded-full bg-cover bg-center"
                 style={{
-                  backgroundImage: `url("${(p.user as any).avatarUrl}")`,
+                  backgroundImage: `url("${(p.user as any)?.avatarUrl ?? (p as any)?.sellerProfilePhotoUrl}")`,
                 }}
               />
             ) : (

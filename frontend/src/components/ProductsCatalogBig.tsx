@@ -480,12 +480,12 @@ export default function ProductsCatalogBig({
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                           <div className="relative flex-shrink-0">
                             {normalizeImageValue(
-                              (p.user as any)?.profilePhotoUrl
+                              (p.user as any)?.profilePhotoUrl ?? (p as any)?.sellerProfilePhotoUrl
                             ) ? (
                               <img
                                 src={
                                   normalizeImageValue(
-                                    (p.user as any)?.profilePhotoUrl
+                                    (p.user as any)?.profilePhotoUrl ?? (p as any)?.sellerProfilePhotoUrl
                                   ) as string
                                 }
                                 alt={ownerName}
