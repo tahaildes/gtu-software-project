@@ -9,13 +9,12 @@ interface ProfileCardProps {
 }
 
 const ProfileCard: React.FC<ProfileCardProps> = ({
-                                                     user,
-                                                     onEditPhoto,
-                                                     viewMode = false
-                                                 }) => {
-    // Varsayılan değerler
-    const displayName = user?.fullName || 'Kullanıcı';
-    const displayDepartment = user?.department || 'Bölüm belirtilmemiş';
+    user,
+    onEditPhoto,
+    viewMode = false
+}) => {
+    const displayName = user?.fullName || 'User';
+    const displayDepartment = user?.department || 'Department not specified';
     const displayMemberSince = user?.memberSince || new Date().getFullYear();
     const displayDonationPoints = user?.donationPoints ?? 0;
     const displayPhoto = user?.profilePhotoUrl || '/default-avatar.png';
@@ -23,14 +22,14 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
     return (
         <div
             className="bg-white dark:bg-gray-900/50 rounded-xl shadow-md overflow-hidden p-6 md:p-8"
-            style={{boxShadow: '0 4px 6px -1px #b2c89d, 0 2px 4px -2px #b2c89d'}}
+            style={{ boxShadow: '0 4px 6px -1px #b2c89d, 0 2px 4px -2px #b2c89d' }}
         >
             <div className="flex flex-col md:flex-row items-center gap-6 md:gap-8">
                 {/* Profile Photo */}
                 <div className="relative">
                     <div
                         className="w-32 h-32 rounded-full bg-cover bg-center ring-4 ring-white dark:ring-gray-900/50"
-                        style={{backgroundImage: `url("${displayPhoto}")`}}
+                        style={{ backgroundImage: `url("${displayPhoto}")` }}
                     ></div>
                     {!viewMode && (
                         <button
@@ -58,7 +57,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                     </div>
                 </div>
             </div>
-        </div>
+        </div >
     );
 };
 

@@ -83,7 +83,6 @@ function getIconComponentForCategory(name?: string) {
   return Tag;
 }
 
-// Modal untuk semua kategori
 function CategoriesModal({
   isOpen,
   onClose,
@@ -145,11 +144,10 @@ function CategoriesModal({
                 <button
                   key={key}
                   onClick={() => handleSelect(cat)}
-                  className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
-                    active
+                  className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${active
                       ? "bg-[#558f9e]/25 ring-2 ring-[#558f9e]"
                       : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/60 dark:hover:bg-gray-700"
-                  }`}
+                    }`}
                   title={cat.description ?? cat.name}
                 >
                   {cat.iconUrl ? (
@@ -296,10 +294,10 @@ export default function Sidebar({
     () =>
       selCatStr
         ? allSubcategories.filter(
-            (sub) =>
-              String(sub.category?.id) === selCatStr &&
-              (showInactive || sub.isActive)
-          )
+          (sub) =>
+            String(sub.category?.id) === selCatStr &&
+            (showInactive || sub.isActive)
+        )
         : [],
     [selCatStr, allSubcategories, showInactive]
   );
@@ -326,7 +324,7 @@ export default function Sidebar({
     // Reset subcategory when category changes
     onSelectSubcategory?.(null, null);
 
-    // Kategori seçilince advanced filters'ı sıfırla
+    // Reset advanced filters when category is selected
     setMinPrice("");
     setMaxPrice("");
     setSelectedConditions(new Set());
@@ -338,19 +336,19 @@ export default function Sidebar({
     filters: Record<string, any> | null,
     label?: string
   ) => {
-    // Quick filter seçildiğinde tüm diğer filtreleri sıfırla
+    // Reset all other filters when quick filter is selected
     setAppliedFilters({});
     setMinPrice("");
     setMaxPrice("");
     setSelectedConditions(new Set());
 
-    // Eğer kategori seçiliyse ve filter varsa, kategori ID'sini ekle
+    // If category is selected and filter exists, add category ID
     if (selCatStr && filters) {
       filters["categoryId.eq"] = Number(selCatStr);
     }
 
     onQuickFilter?.(filters, label);
-    // Kategori seçilmişse onu koru
+    // Keep category if selected
     if (!selCatStr) {
       onSelectCategory?.(null, label);
     }
@@ -362,7 +360,7 @@ export default function Sidebar({
     let hasFilters = false;
     const labels: string[] = [];
 
-    // Price filtreleri ekle
+    // Add price filters
     if (minPrice || maxPrice) {
       const min = minPrice ? Number(minPrice) : 0;
       const max = maxPrice ? Number(maxPrice) : 999999;
@@ -376,7 +374,7 @@ export default function Sidebar({
       hasFilters = true;
     }
 
-    // Condition filtreleri ekle
+    // Add condition filters
     if (selectedConditions.size > 0) {
       const conditions = Array.from(selectedConditions);
       if (conditions.length === 1) {
@@ -393,7 +391,7 @@ export default function Sidebar({
     }
 
     if (!hasFilters) {
-      // Eğer filter yoksa hepsini temizle
+      // If no filters, clear all
       setAppliedFilters({});
       onQuickFilter?.(null, undefined);
       return;
@@ -402,13 +400,13 @@ export default function Sidebar({
     setAppliedFilters(filters);
     const finalLabel = labels.join(" + ");
 
-    // Label'ı onQuickFilter'a pass et
+    // Pass label to onQuickFilter
     onQuickFilter?.(filters, finalLabel);
   };
 
   const toggleCondition = (condition: string) => {
     const newSet = new Set(selectedConditions);
-    // Single selection - seçiliyse kaldır, değilse diğerlerini sil ve bunu ekle
+    // Single selection - remove if selected, otherwise clear others and add this
     if (newSet.has(condition)) {
       newSet.delete(condition);
     } else {
@@ -428,11 +426,10 @@ export default function Sidebar({
       <button
         type="button"
         onClick={() => handleQuickFilter(filters, label)}
-        className={`flex w-full items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-          active
+        className={`flex w-full items-center gap-3 px-4 py-3 rounded-lg transition-all ${active
             ? "bg-[#558f9e]/20 dark:bg-[#2c6b63]/20 text-[#1f5a52] dark:text-[#e6fbf7] font-semibold"
             : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-        }`}
+          }`}
         aria-pressed={active}
       >
         {icon}
@@ -484,11 +481,10 @@ export default function Sidebar({
                   onClick={() => handleCategoryClick(cat)}
                   title={cat.description ?? cat.name}
                   aria-pressed={active}
-                  className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all transform ${
-                    active
+                  className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all transform ${active
                       ? "bg-gradient-to-b from-[#558f9e]/25 to-[#558f9e]/12 dark:from-[#2c6b63]/30 dark:to-[#2c6b63]/12 shadow-md scale-105 ring-2 ring-[#558f9e] dark:ring-[#2c9980]"
                       : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/50 dark:hover:bg-gray-700 hover:shadow-sm"
-                  }`}
+                    }`}
                 >
                   {cat.iconUrl ? (
                     <img
@@ -503,11 +499,10 @@ export default function Sidebar({
                     />
                   )}
                   <span
-                    className={`mt-2 text-xs font-medium text-center line-clamp-2 ${
-                      active
+                    className={`mt-2 text-xs font-medium text-center line-clamp-2 ${active
                         ? "text-[#1f5a52] dark:text-[#e6fbf7]"
                         : "text-gray-700 dark:text-gray-300"
-                    }`}
+                      }`}
                   >
                     {cat.name}
                   </span>
@@ -543,9 +538,8 @@ export default function Sidebar({
               <div className="flex items-center justify-center w-6 h-6 rounded-md bg-[#558f9e]/15 dark:bg-[#2c6b63]/20">
                 <ChevronRight
                   size={16}
-                  className={`text-[#558f9e] dark:text-[#2c9980] transition-transform duration-200 ${
-                    showSubcategories ? "rotate-90" : ""
-                  }`}
+                  className={`text-[#558f9e] dark:text-[#2c9980] transition-transform duration-200 ${showSubcategories ? "rotate-90" : ""
+                    }`}
                 />
               </div>
               <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">
@@ -575,11 +569,10 @@ export default function Sidebar({
                     style={{
                       animationDelay: `${idx * 50}ms`,
                     }}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 group animate-in fade-in slide-in-from-left-2 ${
-                      active
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 group animate-in fade-in slide-in-from-left-2 ${active
                         ? "bg-gradient-to-r from-[#558f9e]/25 via-[#558f9e]/15 to-transparent dark:from-[#2c6b63]/30 dark:via-[#2c6b63]/15 dark:to-transparent border-l-4 border-[#558f9e] dark:border-[#2c9980] text-[#1f5a52] dark:text-[#a8e6e1] font-semibold shadow-sm"
                         : "bg-gray-50 dark:bg-gray-800/30 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/60 border-l-4 border-transparent hover:border-[#558f9e]/40"
-                    }`}
+                      }`}
                     title={sub.description ?? sub.name}
                   >
                     <span className="text-sm font-medium">{sub.name}</span>
@@ -638,9 +631,8 @@ export default function Sidebar({
           <span>Advanced Filters</span>
           <ChevronDown
             size={18}
-            className={`transition-transform ${
-              showFilters ? "rotate-180" : ""
-            }`}
+            className={`transition-transform ${showFilters ? "rotate-180" : ""
+              }`}
           />
         </button>
 
@@ -675,7 +667,7 @@ export default function Sidebar({
                   setAppliedFilters({});
                   onQuickFilter?.(null);
                   onSelectSubcategory?.(null, null);
-                  // Kategori seçiliyse onu koru, yoksa category bilgisini de sıfırla
+                  // Keep category if selected, otherwise reset category info too
                   if (!selCatStr) {
                     onSelectCategory?.(null, null);
                   }
@@ -695,8 +687,8 @@ export default function Sidebar({
         onClose={() => setShowAllCategoriesModal(false)}
         categories={visibleCategories}
         selectedCategory={selCatStr}
-        onSelectCategory={onSelectCategory ?? (() => {})}
-        onQuickFilter={onQuickFilter ?? (() => {})}
+        onSelectCategory={onSelectCategory ?? (() => { })}
+        onQuickFilter={onQuickFilter ?? (() => { })}
       />
     </aside>
   );

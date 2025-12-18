@@ -49,7 +49,7 @@ function normalizeImageValue(v: any): string | null {
     if (typeof v.path === "string") return v.path;
     try {
       if (typeof v.toString === "function") return String(v.toString());
-    } catch {}
+    } catch { }
   }
   return null;
 }
@@ -133,10 +133,10 @@ export default function ProductsCatalogBig({
     setTotalPages(1);
     setTotalElements(0);
     fetchPage(0, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [JSON.stringify(initialFilters), sort, pageSizeState]);
 
-  // load current user's favorites and build a map productId -> favoriteId
+
   useEffect(() => {
     let mounted = true;
     const load = async () => {
@@ -289,11 +289,10 @@ export default function ProductsCatalogBig({
           <button
             title="Grid view"
             onClick={() => setView("grid")}
-            className={`p-2 rounded-lg transition ${
-              view === "grid"
+            className={`p-2 rounded-lg transition ${view === "grid"
                 ? "bg-[#558f9e] text-white shadow"
                 : "text-gray-500 dark:text-gray-400 hover:bg-[#eef6f5]"
-            }`}
+              }`}
             aria-pressed={view === "grid"}
           >
             <Grid3x3 size={18} />
@@ -302,11 +301,10 @@ export default function ProductsCatalogBig({
           <button
             title="List view"
             onClick={() => setView("list")}
-            className={`p-2 rounded-lg transition ${
-              view === "list"
+            className={`p-2 rounded-lg transition ${view === "list"
                 ? "bg-[#558f9e] text-white shadow"
                 : "text-gray-500 dark:text-gray-400 hover:bg-[#eef6f5]"
-            }`}
+              }`}
             aria-pressed={view === "list"}
           >
             <List size={18} />
@@ -360,8 +358,8 @@ export default function ProductsCatalogBig({
                 const badgeLabel = isDonation
                   ? "Donation"
                   : isAuction
-                  ? "Auction"
-                  : "For Sale";
+                    ? "Auction"
+                    : "For Sale";
                 const priceText = isDonation
                   ? "Donation"
                   : formatPrice(p.price as any);
@@ -422,19 +420,17 @@ export default function ProductsCatalogBig({
                                 ? "Remove favorite"
                                 : "Add to favorites"
                             }
-                            className={`bg-white/90 dark:bg-black/60 p-2 rounded-full shadow-sm transition-transform duration-150 ${
-                              favLoading[Number(p.id)]
+                            className={`bg-white/90 dark:bg-black/60 p-2 rounded-full shadow-sm transition-transform duration-150 ${favLoading[Number(p.id)]
                                 ? "opacity-60"
                                 : "hover:scale-105"
-                            }`}
+                              }`}
                           >
                             <Heart
                               size={16}
-                              className={`${
-                                favoritesMap[Number(p.id)]
+                              className={`${favoritesMap[Number(p.id)]
                                   ? "text-red-600"
                                   : "text-gray-500 dark:text-gray-200"
-                              } `}
+                                } `}
                               {...(favoritesMap[Number(p.id)]
                                 ? { fill: "currentColor", stroke: "none" }
                                 : {})}
@@ -522,7 +518,7 @@ export default function ProductsCatalogBig({
                             }}
                             className="text-xs px-3 py-1 rounded-md bg-[#eef6f5] hover:bg-[#e0efe6] dark:bg-gray-700 dark:hover:bg-gray-600"
                           >
-                            Detay
+                            Details
                           </button>
                         </div>
                       </div>
@@ -569,19 +565,17 @@ export default function ProductsCatalogBig({
                           ? "Remove favorite"
                           : "Add to favorites"
                       }
-                      className={`bg-white/90 dark:bg-black/60 p-2 rounded-full shadow-sm transition-transform duration-150 ${
-                        favLoading[Number(p.id)]
+                      className={`bg-white/90 dark:bg-black/60 p-2 rounded-full shadow-sm transition-transform duration-150 ${favLoading[Number(p.id)]
                           ? "opacity-60"
                           : "hover:scale-105"
-                      }`}
+                        }`}
                     >
                       <Heart
                         size={16}
-                        className={`${
-                          favoritesMap[Number(p.id)]
+                        className={`${favoritesMap[Number(p.id)]
                             ? "text-red-600"
                             : "text-gray-500 dark:text-gray-200"
-                        } `}
+                          } `}
                         {...(favoritesMap[Number(p.id)]
                           ? { fill: "currentColor", stroke: "none" }
                           : {})}
@@ -612,8 +606,8 @@ export default function ProductsCatalogBig({
                         return donation
                           ? "Donation"
                           : auction
-                          ? "Auction"
-                          : formatPrice(p.price as any);
+                            ? "Auction"
+                            : formatPrice(p.price as any);
                       })()}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">
@@ -636,7 +630,7 @@ export default function ProductsCatalogBig({
                       }}
                       className="text-xs px-3 py-1 rounded bg-[#eef6f5] hover:bg-[#e0efe6] dark:bg-gray-700"
                     >
-                      Detay
+                      Details
                     </button>
                   </div>
                 </div>
@@ -677,11 +671,10 @@ export default function ProductsCatalogBig({
               <button
                 key={idx}
                 onClick={() => goToPage(idx)}
-                className={`px-3 py-1 rounded-full text-sm ${
-                  idx === pageNo
+                className={`px-3 py-1 rounded-full text-sm ${idx === pageNo
                     ? "bg-[#558f9e] text-white"
                     : "text-gray-600 hover:bg-[#eef6f5]"
-                }`}
+                  }`}
                 disabled={loading}
                 aria-current={idx === pageNo ? "page" : undefined}
               >
@@ -695,7 +688,7 @@ export default function ProductsCatalogBig({
           onClick={handleNext}
           disabled={pageNo >= totalPages - 1 || loading}
           className="flex items-center gap-2 px-3 py-1 rounded-md text-gray-600 disabled:opacity-50 hover:bg-[#eef6f5] dark:hover:bg-gray-800"
-          aria-label="Sonraki sayfa"
+          aria-label="Next page"
         >
           Next <ChevronRight size={16} />
         </button>
