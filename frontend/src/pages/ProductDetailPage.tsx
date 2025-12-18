@@ -26,6 +26,7 @@ import * as favoritesService from "../api/favoritesService";
 import * as reportService from "../api/reportService";
 import api from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
+import BidHistory from "../components/BidHistory";
 
 type TabKey = "description" | "details" | "location";
 
@@ -411,8 +412,8 @@ export default function ProductDetailPage() {
                     key={idx}
                     onClick={() => setThumbIndex(idx)}
                     className={`w-full h-24 rounded bg-cover bg-center cursor-pointer ${idx === thumbIndex
-                        ? "border-2 border-primary"
-                        : "border-2 border-transparent hover:border-primary"
+                      ? "border-2 border-primary"
+                      : "border-2 border-transparent hover:border-primary"
                       }`}
                     style={{ backgroundImage: `url('${src}')` }}
                   />
@@ -424,8 +425,8 @@ export default function ProductDetailPage() {
                   <button
                     onClick={() => setActiveTab("description")}
                     className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "description"
-                        ? "text-primary border-primary"
-                        : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
+                      ? "text-primary border-primary"
+                      : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
                       }`}
                   >
                     Description
@@ -433,8 +434,8 @@ export default function ProductDetailPage() {
                   <button
                     onClick={() => setActiveTab("details")}
                     className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "details"
-                        ? "text-primary border-primary"
-                        : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
+                      ? "text-primary border-primary"
+                      : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
                       }`}
                   >
                     Details
@@ -442,8 +443,8 @@ export default function ProductDetailPage() {
                   <button
                     onClick={() => setActiveTab("location")}
                     className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "location"
-                        ? "text-primary border-primary"
-                        : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
+                      ? "text-primary border-primary"
+                      : "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400"
                       }`}
                   >
                     Location
@@ -678,6 +679,13 @@ export default function ProductDetailPage() {
               </button>
             </div>
 
+            {(product.isNegotiable || product.isFree) && (
+              <BidHistory
+                productId={product.id}
+                listingType={product.isFree ? 'DONATION' : 'AUCTION'}
+              />
+            )}
+
             <div className="space-y-3">
               <button
                 disabled={!!product.isFree}
@@ -690,8 +698,8 @@ export default function ProductDetailPage() {
                   }
                 }}
                 className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg ${product.isFree
-                    ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-                    : "bg-primary text-white hover:opacity-90"
+                  ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                  : "bg-primary text-white hover:opacity-90"
                   } text-sm font-bold transition`}
               >
                 <ShoppingCart size={18} />
@@ -1091,8 +1099,8 @@ export default function ProductDetailPage() {
                     key={idx}
                     onClick={() => setSliderIndex(idx)}
                     className={`h-2 rounded-full transition-all duration-300 ${idx === sliderIndex
-                        ? "w-8 bg-[#558f9e]"
-                        : "w-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400"
+                      ? "w-8 bg-[#558f9e]"
+                      : "w-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400"
                       }`}
                     aria-label={`Slide ${idx + 1}`}
                   />

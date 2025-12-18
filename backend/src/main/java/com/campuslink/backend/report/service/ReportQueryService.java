@@ -6,8 +6,11 @@ import com.campuslink.backend.report.repository.ReportViewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -18,5 +21,14 @@ public class ReportQueryService extends BaseQueryService<ReportView> {
     @Override
     protected Page<ReportView> execute(Specification<ReportView> spec, Pageable pageable) {
         return reportViewRepository.findAll(spec, pageable);
+    }
+
+    @Override
+    protected Sort buildSort(Map<String, Object> filters) {
+        if (!filters.containsKey("sort")) {
+            // Use reportId as default sort field, descending to show newest first
+            return Sort.by(Sort.Direction.DESC, "reportId");
+        }
+        return super.buildSort(filters);
     }
 }
