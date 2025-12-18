@@ -42,7 +42,7 @@ public class DonationAuctionBidCreateCheckers {
     }
 
     public void checkBidGreaterThanCurrentPoints(DonationAuction donationAuction,
-            DonationAuctionBidCreateRequestDTO dto) {
+                                                 DonationAuctionBidCreateRequestDTO dto) {
 
         Integer bidPoints = dto.bidPoints();
         Integer currentPoints = donationAuction.getCurrentPoints();
@@ -63,7 +63,7 @@ public class DonationAuctionBidCreateCheckers {
      * Available points = donationPoints - reservedPoints
      */
     public void checkBidderHasEnoughPoints(User bidderUser, DonationAuctionBidCreateRequestDTO dto,
-            DonationAuction donationAuction) {
+                                           DonationAuction donationAuction) {
         Integer totalPoints = bidderUser.getDonationPoints();
         Integer reservedPoints = bidderUser.getReservedPoints();
         Integer availablePoints = totalPoints - reservedPoints;
@@ -73,7 +73,7 @@ public class DonationAuctionBidCreateCheckers {
         // The actual check happens in the Actions layer, but we do a preliminary check
         // here
 
-        if (bidPoints > totalPoints) {
+        if (bidPoints > availablePoints) {
             throw new BusinessException(
                     String.format(
                             "Yetersiz bağış puanı. Toplam: %d puan, Rezerve: %d puan, Kullanılabilir: %d puan. " +
