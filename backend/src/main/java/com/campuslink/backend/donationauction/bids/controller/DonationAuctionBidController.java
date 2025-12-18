@@ -1,7 +1,7 @@
 package com.campuslink.backend.donationauction.bids.controller;
 
 import com.campuslink.backend.donationauction.bids.dto.request.DonationAuctionBidCreateRequestDTO;
-import com.campuslink.backend.donationauction.bids.entity.DonationAuctionBid;
+import com.campuslink.backend.donationauction.bids.dto.response.DonationAuctionBidResponseDTO;
 import com.campuslink.backend.donationauction.bids.service.DonationAuctionBidQueryService;
 import com.campuslink.backend.donationauction.bids.service.DonationAuctionBidService;
 import com.campuslink.backend.utils.response.RestResponse;
@@ -30,15 +30,15 @@ public class DonationAuctionBidController {
 
     @Operation(summary = "Bağış açık artırma tekliflerini listele", description = "Belirtilen bağış açık artırmasına ait tüm teklifleri getirir.")
     @GetMapping("/auction/{auctionId}")
-    public RestResponse<List<DonationAuctionBid>> getBidsByAuction(@PathVariable Long auctionId) {
-        List<DonationAuctionBid> bids = donationAuctionBidQueryService.findAllByAuction(auctionId);
+    public RestResponse<List<DonationAuctionBidResponseDTO>> getBidsByAuction(@PathVariable Long auctionId) {
+        List<DonationAuctionBidResponseDTO> bids = donationAuctionBidQueryService.findAllByAuctionAsDTO(auctionId);
         return RestResponse.success(bids, "Teklifler başarıyla getirildi.");
     }
 
     @Operation(summary = "Kullanıcının tüm tekliflerini listele", description = "Belirtilen kullanıcının tüm bağış açık artırma tekliflerini getirir.")
     @GetMapping("/user/{userId}")
-    public RestResponse<List<DonationAuctionBid>> getBidsByUser(@PathVariable Long userId) {
-        List<DonationAuctionBid> bids = donationAuctionBidQueryService.findAllByUser(userId);
+    public RestResponse<List<DonationAuctionBidResponseDTO>> getBidsByUser(@PathVariable Long userId) {
+        List<DonationAuctionBidResponseDTO> bids = donationAuctionBidQueryService.findAllByUserAsDTO(userId);
         return RestResponse.success(bids, "Kullanıcı teklifleri başarıyla getirildi.");
     }
 }

@@ -2,27 +2,6 @@ import { useEffect, useState } from "react";
 import { Clock, User as UserIcon, Award } from "lucide-react";
 import api from "../api/axios";
 import { formatDistanceToNow } from "date-fns";
-// import { tr } from "date-fns/locale"; // Unused for now, using default en-US or can add if needed
-
-interface Bid {
-    // Common fields
-    bidId?: number;     // Regular bid ID
-    id?: number;        // Donation bid ID
-
-    bidAmount?: number; // Regular
-    amount?: number;    // Donation
-
-    bidCreatedAt?: string; // Regular
-    createdAt?: string;    // Donation
-
-    // User info might differ slightly or be flattened in views
-    userFirstName?: string;
-    userLastName?: string;
-    userEmail?: string;
-
-    // Donation bid user info might be nested or different, let's normalize in fetch
-    userId?: number;
-}
 
 interface NormalizedBid {
     id: number;
@@ -36,9 +15,10 @@ interface NormalizedBid {
 interface BidHistoryProps {
     productId: number;
     listingType?: "AUCTION" | "DONATION" | string;
+    refreshKey?: number | string; // Force refresh when this changes
 }
 
-export default function BidHistory({ productId, listingType }: BidHistoryProps) {
+export default function BidHistory({ productId, listingType, refreshKey }: BidHistoryProps) {
     const [bids, setBids] = useState<NormalizedBid[]>([]);
     const [loading, setLoading] = useState(true);
     const [hasAction, setHasAction] = useState(false); // Action exists?
@@ -73,17 +53,17 @@ export default function BidHistory({ productId, listingType }: BidHistoryProps) 
                     const rawBids: any[] = bidsRes.data?.data || [];
 
                     // Normalize
-                    // Donation bids: { id, amount, createdAt, user: { firstName, ... } }
-                    // Sort desc by amount
-                    const sorted = rawBids.sort((a, b) => (b.amount || 0) - (a.amount || 0));
+                    // Donation bids DTO: { id, bidPoints, createdAt, userFirstName, userLastName, isWinning }
+                    // Sort desc by bidPoints
+                    const sorted = rawBids.sort((a, b) => (b.bidPoints || 0) - (a.bidPoints || 0));
 
                     const normalized: NormalizedBid[] = sorted.map((b, idx) => ({
                         id: b.id,
-                        amount: b.amount,
+                        amount: b.bidPoints, // Map bidPoints to amount for normalized structure
                         createdAt: b.createdAt,
-                        userFirstName: b.user?.firstName,
-                        userLastName: b.user?.lastName,
-                        isWinning: idx === 0
+                        userFirstName: b.userFirstName,
+                        userLastName: b.userLastName,
+                        isWinning: idx === 0 || b.isWinning // Use backend's isWinning or determine by position
                     }));
 
                     setBids(normalized);
@@ -150,7 +130,7 @@ export default function BidHistory({ productId, listingType }: BidHistoryProps) 
         if (productId) {
             fetchData();
         }
-    }, [productId, listingType]);
+    }, [productId, listingType, refreshKey]);
 
     if (loading) return <div className="p-4 text-center text-sm text-gray-500 mt-6">Loading bid history...</div>;
 
@@ -186,8 +166,8 @@ export default function BidHistory({ productId, listingType }: BidHistoryProps) 
                         <div
                             key={bid.id}
                             className={`flex items-center justify-between p-3 rounded-lg border transition-all ${bid.isWinning
-                                    ? "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800"
-                                    : "bg-gray-50 dark:bg-gray-800/50 border-gray-100 dark:border-gray-700"
+                                ? "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800"
+                                : "bg-gray-50 dark:bg-gray-800/50 border-gray-100 dark:border-gray-700"
                                 }`}
                         >
                             <div className="flex items-center gap-3">

@@ -1,5 +1,6 @@
 package com.campuslink.backend.donationauction.bids.service;
 
+import com.campuslink.backend.donationauction.bids.dto.response.DonationAuctionBidResponseDTO;
 import com.campuslink.backend.donationauction.bids.entity.DonationAuctionBid;
 import com.campuslink.backend.donationauction.bids.repository.DonationAuctionBidRepository;
 import lombok.RequiredArgsConstructor;
@@ -45,5 +46,43 @@ public class DonationAuctionBidQueryService {
      */
     public List<DonationAuctionBid> findAllByUser(Long userId) {
         return donationAuctionBidRepository.findByUser_IdOrderByCreatedAtDesc(userId);
+    }
+
+    /**
+     * ========== DTO Response Methods ==========
+     */
+
+    /**
+     * Find all bids for a specific donation auction as DTOs
+     */
+    public List<DonationAuctionBidResponseDTO> findAllByAuctionAsDTO(Long auctionId) {
+        return findAllByAuction(auctionId).stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    /**
+     * Find all bids by a user as DTOs
+     */
+    public List<DonationAuctionBidResponseDTO> findAllByUserAsDTO(Long userId) {
+        return findAllByUser(userId).stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    /**
+     * Convert entity to DTO
+     */
+    private DonationAuctionBidResponseDTO toDTO(DonationAuctionBid bid) {
+        return DonationAuctionBidResponseDTO.builder()
+                .id(bid.getId())
+                .donationAuctionId(bid.getDonationAuction().getId())
+                .userId(bid.getUser().getId())
+                .userFirstName(bid.getUser().getFirstName())
+                .userLastName(bid.getUser().getLastName())
+                .bidPoints(bid.getBidPoints())
+                .isWinning(bid.getIsWinning())
+                .createdAt(bid.getCreatedAt())
+                .build();
     }
 }

@@ -16,6 +16,8 @@ import {
   MapPin,
   Calendar,
   AlertTriangle,
+  Gavel,
+  Tag,
 } from "lucide-react";
 import type { ProductDto } from "../types/ProductDto";
 import Header from "../components/Header";
@@ -27,6 +29,8 @@ import * as reportService from "../api/reportService";
 import api from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
 import BidHistory from "../components/BidHistory";
+import BidModal from "../components/BidModal";
+import { toast } from "react-toastify";
 
 type TabKey = "description" | "details" | "location";
 
@@ -51,8 +55,6 @@ export default function ProductDetailPage() {
   const [showReportModal, setShowReportModal] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
   const [favoriteId, setFavoriteId] = useState<number | null>(null);
-  const [offerAmount, setOfferAmount] = useState<number | "">("");
-  const [busy, setBusy] = useState(false);
   const [categoryProducts, setCategoryProducts] = useState<ProductDto[]>([]);
   const [sliderIndex, setSliderIndex] = useState(0);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -64,6 +66,8 @@ export default function ProductDetailPage() {
   const [loginModalMessage, setLoginModalMessage] = useState(
     "You need to log in to perform this action"
   );
+  const [bidRefreshKey, setBidRefreshKey] = useState(0);
+  const [currentAuctionPrice, setCurrentAuctionPrice] = useState<number | null>(null);
 
   useEffect(() => {
     async function loadProduct() {
@@ -140,13 +144,7 @@ export default function ProductDetailPage() {
     loadCategoryProducts();
   }, [product?.category?.id, product?.id]);
 
-  useEffect(() => {
-    // compute suggested offer when product changes
-    if (!product) return;
-    const base = product.price ? Number(product.price) : 0;
-    const suggested = Math.ceil(base * 1.1);
-    setOfferAmount(suggested || "");
-  }, [product]);
+  // Removed unused useEffect - offer amount is now handled by BidModal component
 
   // Load favorites and check if this product is favorited
   useEffect(() => {
@@ -223,6 +221,43 @@ export default function ProductDetailPage() {
     };
   }, [product?.userId]);
 
+  // Fetch current auction/donation price
+  useEffect(() => {
+    let mounted = true;
+    const fetchAuctionPrice = async () => {
+      if (!product?.id) return;
+
+      try {
+        if (product.isFree) {
+          // Donation auction
+          const auctionRes = await api.get(`/donation-auctions/product/${product.id}`);
+          const auction = auctionRes.data?.data;
+          if (mounted && auction?.currentPoints !== undefined) {
+            setCurrentAuctionPrice(auction.currentPoints);
+          }
+        } else if (product.isNegotiable) {
+          // Regular auction  
+          const searchRes = await api.post("/auctions/search", {
+            "productId.eq": product.id,
+            pageNo: 0,
+            pageSize: 1,
+          });
+          const auction = searchRes.data?.content?.[0];
+          if (mounted && auction?.currentPrice !== undefined) {
+            setCurrentAuctionPrice(Number(auction.currentPrice));
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch auction price:", error);
+      }
+    };
+
+    fetchAuctionPrice();
+    return () => {
+      mounted = false;
+    };
+  }, [product?.id, product?.isFree, product?.isNegotiable, bidRefreshKey]);
+
   const images = useMemo(() => {
     if (!product) return [] as string[];
     const imgs: string[] = [];
@@ -271,8 +306,7 @@ export default function ProductDetailPage() {
       setShowLoginModal(true);
       return;
     }
-    if (!product?.id || busy) return;
-    setBusy(true);
+    if (!product?.id) return;
     try {
       if (favoriteId) {
         // Remove from favorites
@@ -321,39 +355,92 @@ export default function ProductDetailPage() {
       }
     } catch (e) {
       console.error(e);
-    } finally {
-      setBusy(false);
     }
   }
 
-  async function handleMakeOfferSubmit() {
-    // Check if user is authenticated
-    if (!user?.userId) {
-      setLoginModalMessage("You need to log in to make an offer");
-      setShowLoginModal(true);
-      return;
+  async function handleMakeOfferSubmit(bidAmount: number) {
+    if (!user?.userId || !product) {
+      throw new Error("User not authenticated or product not found");
     }
-    if (!product || product.isFree) return;
-    setBusy(true);
+
+    const isDonation = product.isFree;
+
     try {
-      // Create auction if backend requires it, then post bid
-      const startingPrice = product.price ? Number(product.price) : 0;
-      // Try create auction (backend may return existing auction)
-      const createRes = await api.post("/auctions/create", {
-        productId: product.id,
-        startingPrice,
-      });
-      const auctionId =
-        createRes?.data?.data?.id ?? createRes?.data?.id ?? createRes?.data;
-      const bidPayload = { auctionId, bidAmount: Number(offerAmount) };
-      await api.post("/bids/create", bidPayload);
-      setShowOffer(false);
-      // optional: navigate to my bids or show toast
+      if (isDonation) {
+        // DONATION AUCTION FLOW
+        // 1. Get or create donation auction
+        const auctionRes = await api.get(`/donation-auctions/product/${product.id}`);
+        const auction = auctionRes.data?.data;
+
+        if (!auction || !auction.id) {
+          throw new Error("Donation auction not found for this product");
+        }
+
+        // 2. Place donation bid
+        const bidPayload = {
+          donationAuctionId: auction.id,
+          userId: user.userId,
+          bidPoints: Math.floor(bidAmount), // Points must be integer
+        };
+
+        await api.post("/donation-auction-bids/create", bidPayload);
+        toast.success("Donation bid placed successfully! 🎉");
+      } else {
+        // REGULAR AUCTION FLOW
+        // 1. Get or find auction by product
+        let auctionId: number | null = null;
+
+        try {
+          const searchRes = await api.post("/auctions/search", {
+            "productId.eq": product.id,
+            pageNo: 0,
+            pageSize: 1,
+          });
+
+          const existingAuction = searchRes.data?.content?.[0];
+          if (existingAuction) {
+            auctionId = existingAuction.auctionId || existingAuction.id;
+          }
+        } catch (searchErr) {
+          console.log("No existing auction found, will need admin to create one");
+        }
+
+        if (!auctionId) {
+          throw new Error("No active auction found for this product. The seller must create an auction first.");
+        }
+
+        // 2. Place auction bid
+        const bidPayload = {
+          auctionId,
+          userId: user.userId,
+          bidAmount: bidAmount,
+        };
+
+        await api.post("/auction-bids/create", bidPayload);
+        toast.success("Bid placed successfully! 🎉");
+      }
+
+      // Refresh product data to show updated price and bid history
+      try {
+        const updatedProduct = await productsService.getProductById(Number(product.id));
+        setProduct(updatedProduct as ProductDto);
+        setBidRefreshKey(prev => prev + 1); // Force BidHistory to refresh
+        console.log("Product data refreshed after bid");
+      } catch (refreshErr) {
+        console.error("Failed to refresh product data:", refreshErr);
+        // Force BidHistory refresh even if product refresh fails
+        setBidRefreshKey(prev => prev + 1);
+        // If refresh fails, reload page as fallback
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
+
     } catch (err: any) {
-      console.error(err);
-      // show error handling if needed
-    } finally {
-      setBusy(false);
+      console.error("Bid submission error:", err);
+      const errorMessage = err.response?.data?.message || err.message || "Failed to place bid";
+      toast.error(errorMessage);
+      throw err;
     }
   }
 
@@ -610,24 +697,35 @@ export default function ProductDetailPage() {
               <h1 className="text-3xl font-bold mt-4 text-gray-900 dark:text-white">
                 {product.title}
               </h1>
-              <div className="mt-4 grid grid-cols-2 gap-4">
-                <div>
-                  <span className="text-gray-500 dark:text-gray-400 text-sm">
-                    Price
-                  </span>
-                  <p className="text-2xl font-bold text-primary mt-1">
-                    {product.isFree ? "Donation" : formatPrice(product.price)}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-gray-500 dark:text-gray-400 text-sm">
-                    Auction Price
-                  </span>
-                  <p className="text-2xl font-bold text-primary mt-1">
-                    {product?.auctionPrice
-                      ? formatPrice(product.auctionPrice)
-                      : "-"}
-                  </p>
+              <div className="mt-4">
+                <div className="bg-white dark:bg-gray-800/50 rounded-xl p-5 border border-gray-200 dark:border-gray-700/50">
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-700/50 flex items-center justify-center">
+                      {product.isFree ? (
+                        <Heart size={24} className="text-[#558f9e] dark:text-[#2c9980]" />
+                      ) : (product as any)?.isNegotiable ? (
+                        <Gavel size={24} className="text-[#558f9e] dark:text-[#2c9980]" />
+                      ) : (
+                        <Tag size={24} className="text-[#558f9e] dark:text-[#2c9980]" />
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                        {product.isFree
+                          ? "Current Points"
+                          : (product as any)?.isNegotiable
+                            ? "Current Price"
+                            : "Price"}
+                      </p>
+                      <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                        {product.isFree
+                          ? (currentAuctionPrice !== null ? `${currentAuctionPrice} Points` : "No bids yet")
+                          : (product as any)?.isNegotiable
+                            ? (currentAuctionPrice !== null ? formatPrice(currentAuctionPrice) : formatPrice(product.price))
+                            : formatPrice(product.price)}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -683,27 +781,24 @@ export default function ProductDetailPage() {
               <BidHistory
                 productId={product.id}
                 listingType={product.isFree ? 'DONATION' : 'AUCTION'}
+                refreshKey={bidRefreshKey}
               />
             )}
 
             <div className="space-y-3">
               <button
-                disabled={!!product.isFree}
                 onClick={() => {
                   if (!user?.userId) {
-                    setLoginModalMessage("You need to log in to make an offer");
+                    setLoginModalMessage(product.isFree ? "You need to log in to make a bid" : "You need to log in to make an offer");
                     setShowLoginModal(true);
                   } else {
                     setShowOffer(true);
                   }
                 }}
-                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg ${product.isFree
-                  ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-                  : "bg-primary text-white hover:opacity-90"
-                  } text-sm font-bold transition`}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-primary text-white hover:opacity-90 text-sm font-bold transition"
               >
                 <ShoppingCart size={18} />
-                Make an Offer
+                {product.isFree ? "Make a Bid" : "Make an Offer"}
               </button>
 
               <button
@@ -897,38 +992,30 @@ export default function ProductDetailPage() {
           </div>
         )}
 
-        {/* Offer modal */}
-        {showOffer && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div className="bg-white dark:bg-background-dark rounded-lg p-6 w-full max-w-md">
-              <h3 className="text-lg font-bold mb-2">Make an Offer</h3>
-              <p className="text-sm text-gray-500 mb-4">
-                Suggested minimum: {"  "}
-                {formatPrice(Math.ceil(Number(product.price ?? 0) * 1.1))}
-              </p>
-              <input
-                type="number"
-                value={offerAmount === "" ? "" : String(offerAmount)}
-                onChange={(e) => setOfferAmount(Number(e.target.value))}
-                className="w-full p-2 border rounded mb-4"
-              />
-              <div className="flex gap-2 justify-end">
-                <button
-                  onClick={() => setShowOffer(false)}
-                  className="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700"
-                >
-                  Cancel
-                </button>
-                <button
-                  disabled={busy}
-                  onClick={handleMakeOfferSubmit}
-                  className="px-4 py-2 rounded bg-primary text-white"
-                >
-                  Send Offer
-                </button>
-              </div>
-            </div>
-          </div>
+        {/* Bid Modal - Modern Component */}
+        {product && (
+          <BidModal
+            isOpen={showOffer}
+            onClose={() => setShowOffer(false)}
+            onSubmit={handleMakeOfferSubmit}
+            productTitle={product.title ?? "Product"}
+            currentPrice={
+              currentAuctionPrice !== null
+                ? currentAuctionPrice
+                : (product.isFree ? 0 : Number(product.price || 0))
+            }
+            minimumBid={
+              currentAuctionPrice !== null
+                ? (product.isFree
+                  ? currentAuctionPrice + 1 // Donation: at least 1 point more
+                  : Math.ceil(currentAuctionPrice * 1.05)) // Regular auction: 5% more
+                : (product.isFree
+                  ? 1  // Donation minimum is 1 point if no current price
+                  : Math.ceil(Number(product.price || 0) * 1.05)) // Use starting price
+            }
+            isDonation={product.isFree ?? false}
+            userPoints={user?.donationPoints ?? undefined}
+          />
         )}
       </main>
 
