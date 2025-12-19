@@ -12,6 +12,7 @@ import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.security.JwtTokenProvider;
 import com.campuslink.backend.user.entity.User;
 import com.campuslink.backend.user.repository.UserRepository;
+import com.campuslink.backend.userban.repository.UserBanRepository;
 import com.campuslink.backend.utils.response.RestResponse;
 
 import jakarta.validation.Valid;
@@ -24,30 +25,33 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
+    private final UserBanRepository userBanRepository;
 
     public RestResponse<LoginResponseDTO> login(@Valid LoginRequestDTO request) {
 
         User user = userRepository
                 .findByEmailIgnoreCase(request.email())
-                .orElseThrow(()
-                        -> new BusinessException(
+                .orElseThrow(() -> new BusinessException(
                         "User with this email does not exist.",
-                        HttpStatus.NOT_FOUND
-                )
-                );
+                        HttpStatus.NOT_FOUND));
 
         if (Boolean.FALSE.equals(user.getIsActive())) {
             throw new BusinessException(
                     "Your account is inactive. Please contact support.",
-                    HttpStatus.FORBIDDEN
-            );
+                    HttpStatus.FORBIDDEN);
+        }
+
+        // Check if user is banned
+        if (userBanRepository.existsByUserIdAndIsActiveTrue(user.getId())) {
+            throw new BusinessException(
+                    "Your account has been banned. Please contact support.",
+                    HttpStatus.FORBIDDEN);
         }
 
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new BusinessException(
                     "Incorrect email or password.",
-                    HttpStatus.UNAUTHORIZED
-            );
+                    HttpStatus.UNAUTHORIZED);
         }
 
         user.setLastLoginAt(LocalDateTime.now());
@@ -61,8 +65,7 @@ public class AuthService {
                 user.getId(),
                 user.getEmail(),
                 user.getFullName(),
-                user.getRole().name()
-        );
+                user.getRole().name());
 
         return RestResponse.success(response, "Login successful.");
     }
