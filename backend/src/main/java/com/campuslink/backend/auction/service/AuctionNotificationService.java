@@ -3,6 +3,7 @@ package com.campuslink.backend.auction.service;
 import com.campuslink.backend.auction.bids.entity.AuctionBid;
 import com.campuslink.backend.auction.entity.Auction;
 import com.campuslink.backend.product.entity.Product;
+import com.campuslink.backend.report.service.ReportLinkService;
 import com.campuslink.backend.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
@@ -17,6 +18,7 @@ import java.util.Set;
 public class AuctionNotificationService {
 
     private final JavaMailSender mailSender;
+    private final ReportLinkService reportLinkService;
 
     public void notifyWinner(Auction auction, AuctionBid winningBid) {
         User winner = winningBid.getUser();
@@ -43,7 +45,11 @@ public class AuctionNotificationService {
             messageBuilder.append("Teslimat Yöntemi: ").append(product.getDeliveryMethod()).append("\n");
         }
 
-        messageBuilder.append("\nLütfen satıcıyla iletişime geçerek ürün teslim sürecini planlayın.\n\n")
+        String reportLink = reportLinkService.buildReportLink(winner.getId(), product.getId());
+        messageBuilder.append("\nLütfen satıcıyla iletişime geçerek ürün teslim sürecini planlayın.")
+                .append("\nHerhangi bir sorun yaşarsanız bu bağlantıdan bildirimi iletebilirsiniz: ")
+                .append(reportLink)
+                .append("\n\n")
                 .append("CampusLink ekibi");
 
         SimpleMailMessage mailMessage = new SimpleMailMessage();
@@ -79,5 +85,33 @@ public class AuctionNotificationService {
                 .append("Sizi diğer açık artırmalarımızda görmek isteriz.\n\n")
                 .append("CampusLink ekibi")
                 .toString();
+    }
+
+    public void notifySeller(Auction auction, AuctionBid winningBid) {
+        Product product = auction.getProduct();
+        User seller = product.getUser();
+        User winner = winningBid.getUser();
+
+        StringBuilder messageBuilder = new StringBuilder();
+        messageBuilder.append("Merhaba ").append(seller.getFullName()).append(",\n\n")
+                .append("\"").append(product.getTitle()).append("\" açık artırmasını kazanan kullanıcı bilgileri:\n")
+                .append("Ad Soyad: ").append(winner.getFullName()).append("\n")
+                .append("E-posta: ").append(winner.getEmail()).append("\n");
+
+        if (winner.getPhoneNumber() != null && !winner.getPhoneNumber().isBlank()) {
+            messageBuilder.append("Telefon: ").append(winner.getPhoneNumber()).append("\n");
+        }
+
+        messageBuilder.append("\nToplam teklif tutarı: ")
+                .append(winningBid.getBidAmount().toPlainString())
+                .append(" TL.\nLütfen kazanan kullanıcı ile iletişime geçerek teslim sürecini organize edin.\n\n")
+                .append("CampusLink ekibi");
+
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setTo(seller.getEmail());
+        mailMessage.setSubject("\"" + product.getTitle() + "\" açık artırmasını kazanan kullanıcı bilgileri");
+        mailMessage.setText(messageBuilder.toString());
+
+        mailSender.send(mailMessage);
     }
 }

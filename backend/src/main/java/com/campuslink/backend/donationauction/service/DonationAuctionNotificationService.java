@@ -3,6 +3,7 @@ package com.campuslink.backend.donationauction.service;
 import com.campuslink.backend.donationauction.bids.entity.DonationAuctionBid;
 import com.campuslink.backend.donationauction.entity.DonationAuction;
 import com.campuslink.backend.product.entity.Product;
+import com.campuslink.backend.report.service.ReportLinkService;
 import com.campuslink.backend.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ import java.util.Set;
 public class DonationAuctionNotificationService {
 
     private final JavaMailSender mailSender;
+    private final ReportLinkService reportLinkService;
 
     public void notifyWinner(DonationAuction auction, DonationAuctionBid winningBid) {
         User winner = winningBid.getUser();
@@ -44,7 +46,11 @@ public class DonationAuctionNotificationService {
             messageBuilder.append("Teslimat Yöntemi: ").append(product.getDeliveryMethod()).append("\n");
         }
 
-        messageBuilder.append("\nLütfen bağışçıyla iletişime geçerek ürün teslim sürecini planlayın.\n\n")
+        String reportLink = reportLinkService.buildReportLink(winner.getId(), product.getId());
+        messageBuilder.append("\nLütfen bağışçıyla iletişime geçerek ürün teslim sürecini planlayın.")
+                .append("\nHerhangi bir sorun yaşarsanız bu bağlantıdan bildirimi iletebilirsiniz: ")
+                .append(reportLink)
+                .append("\n\n")
                 .append("CampusLink ekibi");
 
         SimpleMailMessage mailMessage = new SimpleMailMessage();

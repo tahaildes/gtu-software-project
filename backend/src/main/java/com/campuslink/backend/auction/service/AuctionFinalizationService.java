@@ -29,7 +29,7 @@ public class AuctionFinalizationService {
     private final ProductRepository productRepository;
     private final AuctionNotificationService notificationService;
 
-    @Scheduled(cron = "0 0 * * * *")
+    @Scheduled(cron = "0 * * * * *")
     @Transactional
     public void finalizeExpiredAuctions() {
         LocalDateTime now = LocalDateTime.now();
@@ -73,6 +73,7 @@ public class AuctionFinalizationService {
         productRepository.save(product);
 
         notificationService.notifyWinner(auction, winningBid);
+        notificationService.notifySeller(auction, winningBid);
 
         List<AuctionBid> uniqueLoserBids =
                 auctionBidRepository.findUniqueLoserBidsPerUser(auction.getId());
