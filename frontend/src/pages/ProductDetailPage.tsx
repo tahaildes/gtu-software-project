@@ -18,6 +18,7 @@ import {
   AlertTriangle,
   Gavel,
   Tag,
+  HandHeart,
 } from "lucide-react";
 import type { ProductDto } from "../types/ProductDto";
 import Header from "../components/Header";
@@ -702,7 +703,7 @@ export default function ProductDetailPage() {
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-700/50 flex items-center justify-center">
                       {product.isFree ? (
-                        <Heart size={24} className="text-[#558f9e] dark:text-[#2c9980]" />
+                        <HandHeart size={40} className="text-[#558f9e] dark:text-[#2c9980]" />
                       ) : (product as any)?.isNegotiable ? (
                         <Gavel size={24} className="text-[#558f9e] dark:text-[#2c9980]" />
                       ) : (
@@ -712,7 +713,7 @@ export default function ProductDetailPage() {
                     <div className="flex-1">
                       <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
                         {product.isFree
-                          ? "Current Points"
+                          ? "Current Donation Points"
                           : (product as any)?.isNegotiable
                             ? "Current Price"
                             : "Price"}
@@ -812,7 +813,7 @@ export default function ProductDetailPage() {
                     setShowContact(true);
                   }
                 }}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-bold hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#d4e0c8] text-gray-900 text-sm font-bold hover:bg-[#c4d0b8] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
                 <Phone size={18} />
                 Show Contact Information

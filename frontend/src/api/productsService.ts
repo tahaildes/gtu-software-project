@@ -63,10 +63,10 @@ export async function searchProducts(
     const rawContent: any[] = Array.isArray(data.content)
       ? data.content
       : Array.isArray(data)
-      ? data
-      : Array.isArray(data.items)
-      ? data.items
-      : [];
+        ? data
+        : Array.isArray(data.items)
+          ? data.items
+          : [];
 
     const content: ProductDto[] = rawContent as ProductDto[];
 

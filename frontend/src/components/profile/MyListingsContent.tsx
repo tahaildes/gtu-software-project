@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, AlertCircle, Package, ImageIcon, Heart } from 'lucide-react';
-import { getMyListings, deleteListing, markAsSold, type ListingItem } from '../../api/listingsService';
+import { getMyListings, deleteListing, type ListingItem } from '../../api/listingsService';
 
 type FilterType = 'All' | 'Active' | 'Sold';
 
+// Price format
 const formatPrice = (price: number | null, isFree: boolean): string => {
     if (isFree) return 'Free';
     if (price === null) return 'Price not specified';
-    return `₺${price.toFixed(2)}`;
+    return `$${price.toFixed(2)}`;
 };
 
+// Status badge colors
 const getStatusBadge = (status: string, isSold: boolean) => {
     if (isSold) {
         return { label: 'Sold', color: 'text-gray-500', bg: 'bg-gray-100' };
@@ -47,6 +49,7 @@ export default function MyListingsContent() {
         try {
             const response = await getMyListings({ pageSize: 50 });
 
+            // Frontend filtering
             let filteredListings = response.content;
             if (activeFilter === 'Active') {
                 filteredListings = filteredListings.filter(l => !l.isSold && l.status === 'ACTIVE');
@@ -74,23 +77,6 @@ export default function MyListingsContent() {
         } catch (err) {
             console.error('Failed to delete listing:', err);
             alert('An error occurred while deleting the listing.');
-        }
-    };
-
-    const handleMarkAsSold = async (productId: number) => {
-        if (!confirm('Are you sure you want to mark this product as sold?')) return;
-
-        try {
-            await markAsSold(productId);
-            // Update local state
-            setListings(prev => prev.map(l =>
-                l.id === productId
-                    ? { ...l, isSold: true, status: 'PASSIVE' }
-                    : l
-            ));
-        } catch (err) {
-            console.error('Failed to mark as sold:', err);
-            alert('An error occurred during the operation.');
         }
     };
 
@@ -141,8 +127,8 @@ export default function MyListingsContent() {
                     <Package size={40} className="mx-auto" />
                     <p className="mt-2">
                         {activeFilter === 'Active' && 'You have no active listings.'}
-                        {activeFilter === 'Sold' && 'You have no sold products.'}
-                        {activeFilter === 'All' && 'You haven\'t added any listings yet.'}
+                        {activeFilter === 'Sold' && 'You have no sold items.'}
+                        {activeFilter === 'All' && 'You have not added any listings yet.'}
                     </p>
                 </div>
             )}
@@ -155,7 +141,8 @@ export default function MyListingsContent() {
                         return (
                             <div
                                 key={listing.id}
-                                className="bg-white dark:bg-gray-900/50 rounded-lg shadow-sm p-4 flex flex-col md:flex-row items-center gap-4"
+                                onClick={() => navigate(`/product/${listing.id}`)}
+                                className="bg-white dark:bg-gray-900/50 rounded-lg shadow-sm p-4 flex flex-col md:flex-row items-center gap-4 cursor-pointer hover:shadow-md hover:border-[#558f9e]/50 transition-all duration-200 border border-transparent"
                                 style={{ boxShadow: '0 1px 2px 0 #b2c89d' }}
                             >
                                 <div
@@ -193,21 +180,24 @@ export default function MyListingsContent() {
                                         </span>
                                     </div>
                                 </div>
-                                <div className="flex gap-2 w-full md:w-auto">
-                                    {!listing.isSold && (
+                                <div className="flex gap-2 w-full md:w-auto" onClick={(e) => e.stopPropagation()}>
+                                    {/* Hide Sold button for donation/auction products */}
+                                    {!listing.isSold && !listing.isFree && !listing.isNegotiable && (
                                         <button
-                                            onClick={() => handleMarkAsSold(listing.id)}
                                             className="bg-[#b2c89d] text-white font-bold py-2 px-4 rounded hover:bg-[#9ab589] transition-colors text-sm flex-1 md:flex-none"
                                         >
                                             Sold
                                         </button>
                                     )}
-                                    <button
-                                        onClick={() => navigate(`/add-listing/${listing.id}`)}
-                                        className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm flex-1 md:flex-none"
-                                    >
-                                        Edit
-                                    </button>
+                                    {/* Hide Edit button for donation/auction products */}
+                                    {!listing.isFree && !listing.isNegotiable && (
+                                        <button
+                                            onClick={() => navigate(`/add-listing/${listing.id}`)}
+                                            className="bg-[#558f9e] text-white font-bold py-2 px-4 rounded hover:bg-[#469088] transition-colors text-sm flex-1 md:flex-none"
+                                        >
+                                            Edit
+                                        </button>
+                                    )}
                                     <button
                                         onClick={() => handleDelete(listing.id)}
                                         className="bg-red-500 text-white font-bold py-2 px-4 rounded hover:bg-red-600 transition-colors text-sm flex-1 md:flex-none"
