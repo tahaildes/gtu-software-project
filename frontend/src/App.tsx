@@ -17,6 +17,8 @@ import Register from "./pages/Register";
 import ProfilePage from "./pages/ProfilePage";
 import ProfileView from "./pages/ProfileView";
 import ProductDetailPage from "./pages/ProductDetailPage.tsx";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import AdminProductsPage from "./pages/AdminProductsPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 const App: React.FC = () => {
@@ -63,6 +65,24 @@ const App: React.FC = () => {
 
           {/* Public profile view for other users */}
           <Route path="/user/:userId" element={<ProfileView />} />
+
+          {/* Admin Routes */}
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute>
+                <AdminUsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/products"
+            element={
+              <ProtectedRoute>
+                <AdminProductsPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

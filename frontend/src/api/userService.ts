@@ -63,3 +63,71 @@ export async function deleteAccount(userId: number): Promise<void> {
     params: { id: userId }
   });
 }
+
+// Admin user interface - matches backend User entity
+export interface AdminUserResponse {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  department?: string;
+  classLevel?: string;
+  phoneNumber?: string;
+  profilePhotoUrl?: string;
+  about?: string;
+  donationPoints: number;
+  reservedPoints?: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface PageResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+}
+
+export interface UserSearchFilters {
+  pageNo?: number;
+  pageSize?: number;
+  sort?: string;
+  'firstName.ilike'?: string;
+  'lastName.ilike'?: string;
+  'email.ilike'?: string;
+  'department.ilike'?: string;
+  'isActive.bool'?: boolean;
+}
+
+/**
+ * Search users with filters (Admin only)
+ */
+export async function searchUsers(filters: UserSearchFilters = {}): Promise<PageResponse<AdminUserResponse>> {
+  const res = await api.post('/users/search', {
+    pageNo: filters.pageNo ?? 0,
+    pageSize: filters.pageSize ?? 20,
+    ...filters
+  });
+  return res.data;
+}
+
+/**
+ * Update user status (activate/deactivate)
+ * Requires all mandatory fields for the update DTO
+ */
+export async function updateUserStatus(
+  userId: number,
+  firstName: string,
+  lastName: string,
+  department: string,
+  isActive: boolean
+): Promise<void> {
+  await api.put('/users/update', {
+    id: userId,
+    firstName,
+    lastName,
+    department,
+    isActive
+  });
+}
