@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { updateProfile, deleteAccount, getMe } from '../../api/userService';
 import { sendForgotCode, resetPasswordRequest } from '../../api/forgotService';
+import { toast } from 'react-toastify';
+import ConfirmModal from '../ConfirmModal';
 
 interface FormData {
     firstName: string;
@@ -63,6 +65,7 @@ export default function SettingsContent() {
     const [codeSent, setCodeSent] = useState(false);
     const [sendingCode, setSendingCode] = useState(false);
     const [codeCountdown, setCodeCountdown] = useState(0);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
@@ -166,18 +169,28 @@ export default function SettingsContent() {
 
     const handleDeleteAccount = async () => {
         if (!user?.userId) {
-            alert('User information not found!');
+            toast.error('User information not found!');
             return;
         }
-        if (confirm('Are you sure you want to delete your account? This action cannot be undone!')) {
-            try {
-                await deleteAccount(user.userId);
-                alert('Your account has been deleted.');
-                logout();
-            } catch (error) {
-                console.error('Failed to delete account:', error);
-                alert('An error occurred while deleting account.');
+
+        try {
+            await deleteAccount(user.userId);
+            toast.success('Your account has been deleted.');
+            logout();
+        } catch (error: any) {
+            console.error('Failed to delete account:', error);
+            const errorMessage = error?.response?.data?.message || error?.message || 'An error occurred while deleting account.';
+
+            // Check if the error is about active products
+            if (errorMessage.includes('active products') || errorMessage.includes('delete your products') || error?.response?.status === 400) {
+                toast.error('You cannot delete your account while you have active listings. Please delete or deactivate all your products first.', {
+                    autoClose: 5000,
+                });
+            } else {
+                toast.error(errorMessage);
             }
+        } finally {
+            setShowDeleteConfirm(false); // Close modal regardless of success/failure
         }
     };
 
@@ -400,7 +413,7 @@ export default function SettingsContent() {
                         <div className="mt-4">
                             <button
                                 className="bg-red-600 text-white font-bold py-2 px-4 rounded hover:bg-red-700 transition-colors text-sm"
-                                onClick={handleDeleteAccount}
+                                onClick={() => setShowDeleteConfirm(true)}
                             >
                                 Delete My Account
                             </button>
@@ -408,6 +421,18 @@ export default function SettingsContent() {
                     </div>
                 </div>
             </div>
+
+            {/* Confirm Delete Modal */}
+            <ConfirmModal
+                isOpen={showDeleteConfirm}
+                onClose={() => setShowDeleteConfirm(false)}
+                onConfirm={handleDeleteAccount}
+                title="Delete Account"
+                message="Are you sure you want to delete your account? This action cannot be undone!&#10;&#10;All your data, including listings, bids, and reviews will be permanently removed."
+                confirmText="Delete My Account"
+                cancelText="Cancel"
+                confirmButtonClass="bg-red-600 hover:bg-red-700"
+            />
         </div>
     );
 }
