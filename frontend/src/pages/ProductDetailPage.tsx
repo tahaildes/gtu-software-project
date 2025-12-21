@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ShoppingCart,
@@ -18,6 +18,7 @@ import {
   AlertTriangle,
   Gavel,
   Tag,
+  X,
   HandHeart,
 } from "lucide-react";
 import type { ProductDto } from "../types/ProductDto";
@@ -69,6 +70,15 @@ export default function ProductDetailPage() {
   );
   const [bidRefreshKey, setBidRefreshKey] = useState(0);
   const [currentAuctionPrice, setCurrentAuctionPrice] = useState<number | null>(null);
+  const [showFullscreenImage, setShowFullscreenImage] = useState(false);
+  const fullscreenModalRef = useRef<HTMLDivElement>(null);
+
+  // Auto-focus the fullscreen modal when it opens to enable keyboard navigation
+  useEffect(() => {
+    if (showFullscreenImage && fullscreenModalRef.current) {
+      fullscreenModalRef.current.focus();
+    }
+  }, [showFullscreenImage]);
 
   useEffect(() => {
     async function loadProduct() {
@@ -487,9 +497,12 @@ export default function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <div className="grid grid-cols-1 gap-4">
-              <div className="relative w-full h-[420px] rounded-lg overflow-hidden group">
+              <div
+                className="relative w-full h-[420px] rounded-lg overflow-hidden cursor-pointer"
+                onClick={() => setShowFullscreenImage(true)}
+              >
                 <div
-                  className="absolute inset-0 bg-cover bg-center transition-transform duration-500 ease-in-out group-hover:scale-110"
+                  className="absolute inset-0 bg-cover bg-center"
                   style={{ backgroundImage: `url('${images[thumbIndex]}')` }}
                 />
               </div>
@@ -787,20 +800,23 @@ export default function ProductDetailPage() {
             )}
 
             <div className="space-y-3">
-              <button
-                onClick={() => {
-                  if (!user?.userId) {
-                    setLoginModalMessage(product.isFree ? "You need to log in to make a bid" : "You need to log in to make an offer");
-                    setShowLoginModal(true);
-                  } else {
-                    setShowOffer(true);
-                  }
-                }}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-primary text-white hover:opacity-90 text-sm font-bold transition"
-              >
-                <ShoppingCart size={18} />
-                {product.isFree ? "Make a Bid" : "Make an Offer"}
-              </button>
+              {/* Show Make an Offer/Bid button only for Auction and Donation */}
+              {(product.isNegotiable || product.isFree) && (
+                <button
+                  onClick={() => {
+                    if (!user?.userId) {
+                      setLoginModalMessage(product.isFree ? "You need to log in to make a bid" : "You need to log in to make an offer");
+                      setShowLoginModal(true);
+                    } else {
+                      setShowOffer(true);
+                    }
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-primary text-white hover:opacity-90 text-sm font-bold transition"
+                >
+                  <ShoppingCart size={18} />
+                  {product.isFree ? "Make a Bid" : "Make an Offer"}
+                </button>
+              )}
 
               <button
                 onClick={() => {
@@ -1215,6 +1231,79 @@ export default function ProductDetailPage() {
         onClose={() => setShowReportModal(false)}
         onSubmit={handleReportSubmit}
       />
+
+      {/* Fullscreen Image Modal */}
+      {showFullscreenImage && (
+        <div
+          ref={fullscreenModalRef}
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 outline-none"
+          onClick={() => setShowFullscreenImage(false)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              setThumbIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              setThumbIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+            } else if (e.key === "Escape") {
+              setShowFullscreenImage(false);
+            }
+          }}
+          tabIndex={0}
+        >
+          {/* Close Button */}
+          <button
+            onClick={() => setShowFullscreenImage(false)}
+            className="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all duration-200 hover:scale-110 z-10"
+            aria-label="Close fullscreen"
+          >
+            <X size={24} />
+          </button>
+
+          {/* Previous Image Button */}
+          {images.length > 1 && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setThumbIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+              }}
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all duration-200 hover:scale-110 z-10"
+              aria-label="Previous image"
+            >
+              <ChevronLeft size={28} />
+            </button>
+          )}
+
+          {/* Next Image Button */}
+          {images.length > 1 && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setThumbIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+              }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all duration-200 hover:scale-110 z-10"
+              aria-label="Next image"
+            >
+              <ChevronRight size={28} />
+            </button>
+          )}
+
+          {/* Image */}
+          <img
+            src={images[thumbIndex]}
+            alt={product.title || "Product image"}
+            className="max-w-full max-h-full object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+
+          {/* Image Counter */}
+          {images.length > 1 && (
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-white/10 text-white text-sm font-medium">
+              {thumbIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 }
