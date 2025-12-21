@@ -3,6 +3,7 @@ package com.campuslink.backend.auction.service;
 import com.campuslink.backend.auction.bids.entity.AuctionBid;
 import com.campuslink.backend.auction.entity.Auction;
 import com.campuslink.backend.product.entity.Product;
+import com.campuslink.backend.report.service.ReportLinkService;
 import com.campuslink.backend.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
@@ -17,6 +18,7 @@ import java.util.Set;
 public class AuctionNotificationService {
 
     private final JavaMailSender mailSender;
+    private final ReportLinkService reportLinkService;
 
     public void notifyWinner(Auction auction, AuctionBid winningBid) {
         User winner = winningBid.getUser();
@@ -24,27 +26,30 @@ public class AuctionNotificationService {
         User seller = product.getUser();
 
         StringBuilder messageBuilder = new StringBuilder();
-        messageBuilder.append("Merhaba ").append(winner.getFullName()).append(",\n\n")
-                .append("\"").append(product.getTitle()).append("\" ürünü için düzenlenen açık artırmayı ")
-                .append(winningBid.getBidAmount().toPlainString()).append(" TL teklifiniz ile kazandınız.\n\n")
-                .append("Satıcı iletişim bilgileri:\n")
-                .append("Ad Soyad: ").append(seller.getFullName()).append("\n")
-                .append("E-posta: ").append(seller.getEmail()).append("\n");
+        messageBuilder.append("Hello ").append(winner.getFullName()).append(",\n\n")
+                .append("You won the auction for \"").append(product.getTitle()).append("\" with your bid of ")
+                .append(winningBid.getBidAmount().toPlainString()).append(" TL.\n\n")
+                .append("Seller contact information:\n")
+                .append("Name: ").append(seller.getFullName()).append("\n")
+                .append("Email: ").append(seller.getEmail()).append("\n");
 
         if (Boolean.TRUE.equals(seller.getIsPhoneVisible()) && seller.getPhoneNumber() != null) {
-            messageBuilder.append("Telefon: ").append(seller.getPhoneNumber()).append("\n");
+            messageBuilder.append("Phone: ").append(seller.getPhoneNumber()).append("\n");
         }
 
         if (product.getMeetingLocation() != null) {
-            messageBuilder.append("Buluşma Noktası: ").append(product.getMeetingLocation()).append("\n");
+            messageBuilder.append("Meeting Location: ").append(product.getMeetingLocation()).append("\n");
         }
 
         if (product.getDeliveryMethod() != null) {
-            messageBuilder.append("Teslimat Yöntemi: ").append(product.getDeliveryMethod()).append("\n");
+            messageBuilder.append("Delivery Method: ").append(product.getDeliveryMethod()).append("\n");
         }
 
-        messageBuilder.append("\nLütfen satıcıyla iletişime geçerek ürün teslim sürecini planlayın.\n\n")
-                .append("CampusLink ekibi");
+        String reportLink = reportLinkService.buildReportLink(winner.getId(), product.getId());
+        messageBuilder.append("\nPlease contact the seller to arrange delivery.")
+                .append("\nIf the product is not delivered or is incorrect, you can report it here: ")
+                .append(reportLink)
+                .append("\n\nRegards,\nCampusLink Team");
 
         SimpleMailMessage mailMessage = new SimpleMailMessage();
         mailMessage.setTo(winner.getEmail());
@@ -60,7 +65,7 @@ public class AuctionNotificationService {
         }
 
         Product product = auction.getProduct();
-        String subject = "\"" + product.getTitle() + "\" açık artırması sonuçlandı";
+        String subject = "\"" + product.getTitle() + "\" auction has ended";
 
         for (User loser : losingUsers) {
             SimpleMailMessage mailMessage = new SimpleMailMessage();
@@ -73,11 +78,39 @@ public class AuctionNotificationService {
 
     private String buildLoserMessage(User user, String productTitle, BigDecimal winningAmount) {
         return new StringBuilder()
-                .append("Merhaba ").append(user.getFullName()).append(",\n\n")
-                .append("Maalesef \"").append(productTitle).append("\" açık artırmasını kazanamadınız.\n")
-                .append("En yüksek teklif: ").append(winningAmount.toPlainString()).append(" TL.\n\n")
-                .append("Sizi diğer açık artırmalarımızda görmek isteriz.\n\n")
-                .append("CampusLink ekibi")
+                .append("Hello ").append(user.getFullName()).append(",\n\n")
+                .append("Unfortunately you did not win the auction for \"").append(productTitle).append("\".\n")
+                .append("Highest bid: ").append(winningAmount.toPlainString()).append(" TL.\n\n")
+                .append("Hope to see you in our other auctions.\n\n")
+                .append("CampusLink Team")
                 .toString();
+    }
+
+    public void notifySeller(Auction auction, AuctionBid winningBid) {
+        Product product = auction.getProduct();
+        User seller = product.getUser();
+        User winner = winningBid.getUser();
+
+        StringBuilder messageBuilder = new StringBuilder();
+        messageBuilder.append("Hello ").append(seller.getFullName()).append(",\n\n")
+                .append("Auction winner details for \"").append(product.getTitle()).append("\":\n")
+                .append("Name: ").append(winner.getFullName()).append("\n")
+                .append("Email: ").append(winner.getEmail()).append("\n");
+
+        if (winner.getPhoneNumber() != null && !winner.getPhoneNumber().isBlank()) {
+            messageBuilder.append("Phone: ").append(winner.getPhoneNumber()).append("\n");
+        }
+
+        messageBuilder.append("\nWinning bid: ")
+                .append(winningBid.getBidAmount().toPlainString())
+                .append(" TL.\nPlease contact the winner to organize delivery.\n\n")
+                .append("CampusLink Team");
+
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setTo(seller.getEmail());
+        mailMessage.setSubject("\"" + product.getTitle() + "\" auction winner information");
+        mailMessage.setText(messageBuilder.toString());
+
+        mailSender.send(mailMessage);
     }
 }
