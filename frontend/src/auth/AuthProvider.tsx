@@ -1,9 +1,11 @@
-// src/context/AuthProvider.tsx
+// src/auth/AuthProvider.tsx
 import React, { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User } from "../types/user";
 import { storage } from "../utils/storage";
-import { AuthContext } from ".././context/AuthContext";
+import { AuthContext } from "../context/AuthContext";
 import { jwtDecode } from "jwt-decode";
+import { getMe, type UserProfileResponse } from "../api/userService";
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -29,6 +31,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const refreshTimeoutRef = React.useRef<number | null>(null);
+  const queryClient = useQueryClient();
 
   const clearRefreshTimer = () => {
     if (refreshTimeoutRef.current) {
@@ -47,6 +50,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       import("../api/axios").then(({ default: api }) => {
         delete api.defaults.headers.common["Authorization"];
       });
+    }
+  };
+
+  const parseToken = (t: string) => {
+    try {
+      const decoded = jwtDecode<TokenPayload>(t);
+      // userId claim veya sub claim'inden al
+      const userId =
+        decoded.userId ?? (decoded.sub ? parseInt(decoded.sub, 10) : undefined);
+      const userFromToken: User = {
+        userId: userId,
+        email: decoded.email,
+        fullName: decoded.fullName,
+        role: decoded.role,
+        profilePhotoUrl: decoded.profilePhotoUrl ?? null,
+        donationPoints: decoded.donation_points ?? 0,
+        reservedPoints: decoded.reserved_points ?? 0,
+        department: decoded.department ?? null,
+        memberSince: decoded.memberSince ?? undefined,
+      };
+      return userFromToken;
+    } catch (err) {
+      console.error("Invalid token:", err);
+      return null;
     }
   };
 
@@ -83,7 +110,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const scheduleRefresh = (t: string) => {
     clearRefreshTimer();
     try {
-      const decoded: any = jwtDecode(t);
+      const decoded: TokenPayload = jwtDecode(t);
       const exp = decoded?.exp ? decoded.exp * 1000 : null;
       if (!exp) return;
       const now = Date.now();
@@ -101,30 +128,54 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const parseToken = (t: string) => {
-    try {
-      const decoded = jwtDecode<TokenPayload>(t);
-      // userId claim veya sub claim'inden al
-      const userId =
-        decoded.userId ?? (decoded.sub ? parseInt(decoded.sub, 10) : undefined);
-      const userFromToken: User = {
-        userId: userId,
-        email: decoded.email,
-        fullName: decoded.fullName,
-        role: decoded.role,
-        profilePhotoUrl: decoded.profilePhotoUrl ?? null,
-        donationPoints: decoded.donation_points ?? 0,
-        reservedPoints: decoded.reserved_points ?? 0,
-        department: decoded.department ?? null,
-        memberSince: decoded.memberSince ?? undefined,
-      };
-      return userFromToken;
-    } catch (err) {
-      console.error("Invalid token:", err);
-      return null;
-    }
-  };
+  // TanStack Query for fetching user profile
+  const {
+    data: profileData,
+    isLoading: isProfileLoading,
+    error: profileError,
+    refetch: refetchProfile,
+  } = useQuery<UserProfileResponse, Error>({
+    queryKey: ["userProfile"],
+    queryFn: getMe,
+    enabled: !!token, // Only fetch when we have a token
+    staleTime: 0, // Always refetch on mount
+    gcTime: 5 * 60 * 1000, // Keep in cache for 5 minutes
+    retry: 1,
+  });
 
+  // Update user state when profile data changes
+  useEffect(() => {
+    if (profileData && token) {
+      const updatedUser: User = {
+        userId: profileData.id,
+        email: profileData.email,
+        fullName: profileData.fullName,
+        role: user?.role ?? "USER", // Keep existing role
+        profilePhotoUrl: profileData.profilePhotoUrl ?? null,
+        donationPoints: profileData.donationPoints ?? 0,
+        reservedPoints: profileData.reservedPoints ?? 0,
+        department: profileData.department ?? null,
+        memberSince: user?.memberSince,
+      };
+
+      setUser(updatedUser);
+
+      // Update storage based on where the token is
+      const hasLocalToken = !!localStorage.getItem("auth_token");
+      const hasSessionToken = !!sessionStorage.getItem("auth_token");
+
+      if (hasLocalToken) {
+        storage.setUserLocal(updatedUser);
+      }
+      if (hasSessionToken) {
+        storage.setUserSession(updatedUser);
+      }
+
+      console.log("Profile data updated from /me endpoint:", updatedUser.fullName);
+    }
+  }, [profileData, token]);
+
+  // Initial load from storage
   useEffect(() => {
     setLoading(true);
     const t = storage.getToken(); // localStorage / sessionStorage
@@ -145,10 +196,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       return;
     }
 
+    // Use stored user as initial value (will be updated by useQuery)
+    const storedUser = storage.getUser();
+    const initialUser = storedUser && storedUser.userId === userFromToken.userId
+      ? storedUser
+      : userFromToken;
+
     setToken(t);
-    setUser(userFromToken);
+    setUser(initialUser);
     applyTokenToApi(t);
-    storage.setUserLocal(userFromToken); // güncel user’ı localStorage’a kaydet
     scheduleRefresh(t);
     setLoading(false);
   }, []);
@@ -179,6 +235,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(userFromToken);
       applyTokenToApi(accessToken);
       scheduleRefresh(accessToken);
+
+      // Trigger profile fetch after login
+      await queryClient.invalidateQueries({ queryKey: ["userProfile"] });
     } catch (err) {
       console.error(err);
       storage.clearAuth();
@@ -197,63 +256,37 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setToken(null);
     setUser(null);
     applyTokenToApi(null);
+    // Clear profile cache on logout
+    queryClient.removeQueries({ queryKey: ["userProfile"] });
   };
 
   const updateUser = (updates: Partial<User>) => {
     setUser((prev) => {
       if (!prev) return prev;
       const updated = { ...prev, ...updates };
-      storage.setUserLocal(updated);
+
+      const hasLocalToken = !!localStorage.getItem("auth_token");
+      const hasSessionToken = !!sessionStorage.getItem("auth_token");
+
+      if (hasLocalToken) {
+        storage.setUserLocal(updated);
+      }
+      if (hasSessionToken) {
+        storage.setUserSession(updated);
+      }
+
       return updated;
     });
   };
 
   const refreshUser = async () => {
     try {
-      // Import getMe service
-      const { getMe } = await import("../api/userService");
-      const profile = await getMe();
-
-      // Map UserProfileResponse to User type
-      const refreshedUser: User = {
-        userId: profile.id,
-        email: profile.email,
-        fullName: profile.fullName,
-        role: user?.role ?? "USER", // Keep existing role, not in /me response
-        profilePhotoUrl: profile.profilePhotoUrl ?? null,
-        donationPoints: profile.donationPoints ?? 0,
-        reservedPoints: profile.reservedPoints ?? 0,
-        department: profile.department ?? null,
-        memberSince: user?.memberSince, // Keep existing memberSince
-      };
-
-
-      console.log("refreshUser: Updated profile photo URL:", refreshedUser.profilePhotoUrl);
-      setUser(refreshedUser);
-
-      // Update storage based on where the token is stored
-      // Check localStorage first
-      const hasLocalToken = !!localStorage.getItem("auth_token");
-      const hasSessionToken = !!sessionStorage.getItem("auth_token");
-
-      if (hasLocalToken) {
-        storage.setUserLocal(refreshedUser);
-        console.log("refreshUser: Updated localStorage");
-      }
-      if (hasSessionToken) {
-        storage.setUserSession(refreshedUser);
-        console.log("refreshUser: Updated sessionStorage");
-      }
-
-      // If somehow no token but we got here, update both to be safe
-      if (!hasLocalToken && !hasSessionToken) {
-        console.warn("refreshUser: No token found in storage, updating both");
-        storage.setUserLocal(refreshedUser);
-        storage.setUserSession(refreshedUser);
-      }
+      // Invalidate and refetch the profile query
+      await queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+      await refetchProfile();
+      console.log("refreshUser: Profile refetched via TanStack Query");
     } catch (err) {
       console.error("Failed to refresh user:", err);
-      // Don't throw - silently fail to avoid disrupting user experience
     }
   };
 
@@ -269,8 +302,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const contextValue = useMemo(
-    () => ({ user, token, loading, login, logout, updateUser, refreshUser }),
-    [user, token, loading]
+    () => ({
+      user,
+      token,
+      loading,
+      isProfileLoading,
+      profileError: profileError ?? null,
+      login,
+      logout,
+      updateUser,
+      refreshUser,
+    }),
+    [user, token, loading, isProfileLoading, profileError]
   );
 
   return (
