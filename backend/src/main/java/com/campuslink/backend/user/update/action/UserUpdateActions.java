@@ -26,6 +26,11 @@ public class UserUpdateActions {
         user.setClassLevel(dto.classLevel());
         user.setPhoneNumber(dto.phoneNumber());
         user.setAbout(dto.about());
+
+        // Update isActive if provided (for admin deactivation)
+        if (dto.isActive() != null) {
+            user.setIsActive(dto.isActive());
+        }
         // Note: Profile photo updates are handled by dedicated updateProfilePicture
         // endpoint
 
