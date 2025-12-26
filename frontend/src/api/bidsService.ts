@@ -20,6 +20,25 @@ export interface MyBid {
   userDepartment: string;
 }
 
+export interface MyDonationBid {
+  id: number;
+  donationAuctionId: number;
+  userId: number;
+  userFirstName: string;
+  userLastName: string;
+  bidPoints: number;
+  isWinning: boolean;
+  createdAt: string;
+  // Additional fields from auction
+  productId?: number;
+  productTitle?: string;
+  productImageUrl?: string;
+  auctionStatus?: 'ACTIVE' | 'ENDED' | 'CANCELLED';
+  endTime?: string;
+  startingPoints?: number;
+  currentPoints?: number;
+}
+
 export interface MyBidsResponse {
   content: MyBid[];
   totalElements: number;
@@ -36,7 +55,7 @@ export interface MyBidsParams {
 
 export const getMyBids = async (params: MyBidsParams = {}): Promise<MyBidsResponse> => {
   const queryParams = new URLSearchParams();
-  
+
   if (params.status && params.status !== 'All') {
     queryParams.append('status', params.status);
   }
@@ -49,4 +68,10 @@ export const getMyBids = async (params: MyBidsParams = {}): Promise<MyBidsRespon
 
   const response = await api.get(`/auction-bids/my-bids?${queryParams.toString()}`);
   return response.data;
+};
+
+export const getMyDonationBids = async (userId: number): Promise<MyDonationBid[]> => {
+  const response = await api.get(`/donation-auction-bids/user/${userId}`);
+  // Backend returns RestResponse<List<DonationAuctionBidResponseDTO>>
+  return response.data.data || response.data || [];
 };

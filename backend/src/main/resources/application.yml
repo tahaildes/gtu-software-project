@@ -64,3 +64,7 @@ azure:
   storage:
     connection-string: ${AZURE_STORAGE_CONNECTION_STRING}
     container-name: campuslink-media
+
+app:
+  report:
+    base-path: ${APP_REPORT_BASE_PATH:https://campuslink.azurewebsites.net/report}

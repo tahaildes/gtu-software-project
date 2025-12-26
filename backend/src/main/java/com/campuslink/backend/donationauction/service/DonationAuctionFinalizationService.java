@@ -31,7 +31,7 @@ public class DonationAuctionFinalizationService {
     private final UserRepository userRepository;
     private final DonationAuctionNotificationService notificationService;
 
-    @Scheduled(cron = "0 0 * * * *")
+    @Scheduled(cron = "0 * * * * *")
     @Transactional
     public void finalizeExpiredAuctions() {
         LocalDateTime now = LocalDateTime.now();

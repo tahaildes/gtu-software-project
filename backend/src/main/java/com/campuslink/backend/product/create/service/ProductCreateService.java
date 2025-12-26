@@ -84,7 +84,7 @@ public class ProductCreateService {
             startingPoints = 10; // Default starting points
         }
 
-        Integer minimumBidIncrement = 5; // Default minimum increment for donation points
+        Integer minimumBidIncrement = 1; // Default minimum increment for donation points
 
         int durationDays = dto.donationDurationDays() != null ? dto.donationDurationDays() : 7;
 

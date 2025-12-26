@@ -3,6 +3,7 @@ package com.campuslink.backend.donationauction.service;
 import com.campuslink.backend.donationauction.bids.entity.DonationAuctionBid;
 import com.campuslink.backend.donationauction.entity.DonationAuction;
 import com.campuslink.backend.product.entity.Product;
+import com.campuslink.backend.report.service.ReportLinkService;
 import com.campuslink.backend.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ import java.util.Set;
 public class DonationAuctionNotificationService {
 
     private final JavaMailSender mailSender;
+    private final ReportLinkService reportLinkService;
 
     public void notifyWinner(DonationAuction auction, DonationAuctionBid winningBid) {
         User winner = winningBid.getUser();
@@ -25,27 +27,30 @@ public class DonationAuctionNotificationService {
         User donor = product.getUser();
 
         StringBuilder messageBuilder = new StringBuilder();
-        messageBuilder.append("Merhaba ").append(winner.getFullName()).append(",\n\n")
-                .append("\"").append(product.getTitle()).append("\" ürünü için düzenlenen bağış açık artırmasını ")
-                .append(winningBid.getBidPoints()).append(" bağış puanı teklifiniz ile kazandınız.\n\n")
-                .append("Bağışçı iletişim bilgileri:\n")
-                .append("Ad Soyad: ").append(donor.getFullName()).append("\n")
-                .append("E-posta: ").append(donor.getEmail()).append("\n");
+        messageBuilder.append("Hello ").append(winner.getFullName()).append(",\n\n")
+                .append("You won the donation auction for \"").append(product.getTitle()).append("\" with your bid of ")
+                .append(winningBid.getBidPoints()).append(" donation points.\n\n")
+                .append("Donor contact information:\n")
+                .append("Name: ").append(donor.getFullName()).append("\n")
+                .append("Email: ").append(donor.getEmail()).append("\n");
 
         if (Boolean.TRUE.equals(donor.getIsPhoneVisible()) && donor.getPhoneNumber() != null) {
-            messageBuilder.append("Telefon: ").append(donor.getPhoneNumber()).append("\n");
+            messageBuilder.append("Phone: ").append(donor.getPhoneNumber()).append("\n");
         }
 
         if (product.getMeetingLocation() != null) {
-            messageBuilder.append("Buluşma Noktası: ").append(product.getMeetingLocation()).append("\n");
+            messageBuilder.append("Meeting Location: ").append(product.getMeetingLocation()).append("\n");
         }
 
         if (product.getDeliveryMethod() != null) {
-            messageBuilder.append("Teslimat Yöntemi: ").append(product.getDeliveryMethod()).append("\n");
+            messageBuilder.append("Delivery Method: ").append(product.getDeliveryMethod()).append("\n");
         }
 
-        messageBuilder.append("\nLütfen bağışçıyla iletişime geçerek ürün teslim sürecini planlayın.\n\n")
-                .append("CampusLink ekibi");
+        String reportLink = reportLinkService.buildReportLink(winner.getId(), product.getId());
+        messageBuilder.append("\nPlease contact the donor to arrange delivery.")
+                .append("\nIf anything goes wrong with the delivery, you can report it here: ")
+                .append(reportLink)
+                .append("\n\nRegards,\nCampusLink Team");
 
         SimpleMailMessage mailMessage = new SimpleMailMessage();
         mailMessage.setTo(winner.getEmail());
@@ -67,7 +72,7 @@ public class DonationAuctionNotificationService {
         }
 
         Product product = auction.getProduct();
-        String subject = "\"" + product.getTitle() + "\" bağış açık artırması sonuçlandı";
+        String subject = "\"" + product.getTitle() + "\" donation auction has ended";
 
         for (User loser : losingUsers) {
             SimpleMailMessage mailMessage = new SimpleMailMessage();
@@ -91,21 +96,20 @@ public class DonationAuctionNotificationService {
         User winner = winningBid.getUser();
 
         StringBuilder messageBuilder = new StringBuilder();
-        messageBuilder.append("Merhaba ").append(donor.getFullName()).append(",\n\n")
-                .append("\"").append(product.getTitle())
-                .append("\" ürününüz için düzenlenen bağış açık artırması sonuçlandı.\n")
-                .append("Kazanan: ").append(winner.getFullName()).append("\n")
-                .append("Kazanan teklif: ").append(winningBid.getBidPoints()).append(" bağış puanı\n\n")
-                .append("Hesabınıza ").append(winningBid.getBidPoints()).append(" bağış puanı eklenmiştir.\n\n")
-                .append("Kazanan ile iletişim bilgileri:\n")
-                .append("E-posta: ").append(winner.getEmail()).append("\n");
+        messageBuilder.append("Hello ").append(donor.getFullName()).append(",\n\n")
+                .append("Your donation auction for \"").append(product.getTitle()).append("\" has ended.\n")
+                .append("Winner: ").append(winner.getFullName()).append("\n")
+                .append("Winning bid: ").append(winningBid.getBidPoints()).append(" donation points\n\n")
+                .append(winningBid.getBidPoints()).append(" donation points have been added to your account.\n\n")
+                .append("Winner contact info:\n")
+                .append("Email: ").append(winner.getEmail()).append("\n");
 
         if (Boolean.TRUE.equals(winner.getIsPhoneVisible()) && winner.getPhoneNumber() != null) {
-            messageBuilder.append("Telefon: ").append(winner.getPhoneNumber()).append("\n");
+            messageBuilder.append("Phone: ").append(winner.getPhoneNumber()).append("\n");
         }
 
-        messageBuilder.append("\nLütfen kazanan ile iletişime geçerek ürün teslim sürecini planlayın.\n\n")
-                .append("CampusLink ekibi");
+        messageBuilder.append("\nPlease contact the winner to plan the delivery.\n\n")
+                .append("CampusLink Team");
 
         SimpleMailMessage mailMessage = new SimpleMailMessage();
         mailMessage.setTo(donor.getEmail());
@@ -124,12 +128,12 @@ public class DonationAuctionNotificationService {
 
     private String buildLoserMessage(User user, String productTitle, Integer winningPoints) {
         return new StringBuilder()
-                .append("Merhaba ").append(user.getFullName()).append(",\n\n")
-                .append("Maalesef \"").append(productTitle).append("\" bağış açık artırmasını kazanamadınız.\n")
-                .append("En yüksek teklif: ").append(winningPoints).append(" bağış puanı.\n\n")
-                .append("Rezerve ettiğiniz bağış puanları hesabınıza iade edilmiştir.\n\n")
-                .append("Sizi diğer bağış açık artırmalarımızda görmek isteriz.\n\n")
-                .append("CampusLink ekibi")
+                .append("Hello ").append(user.getFullName()).append(",\n\n")
+                .append("Unfortunately you did not win the donation auction for \"").append(productTitle).append("\".\n")
+                .append("Highest bid: ").append(winningPoints).append(" donation points.\n\n")
+                .append("Reserved donation points have been refunded to your account.\n\n")
+                .append("Hope to see you in our other donation auctions.\n\n")
+                .append("CampusLink Team")
                 .toString();
     }
 }
