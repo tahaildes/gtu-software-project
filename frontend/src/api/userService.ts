@@ -79,6 +79,7 @@ export interface AdminUserResponse {
   reservedPoints?: number;
   isActive: boolean;
   createdAt: string;
+  role?: 'ADMIN' | 'USER';
 }
 
 export interface PageResponse<T> {
@@ -130,4 +131,38 @@ export async function updateUserStatus(
     department,
     isActive
   });
+}
+
+// Ban duration enum - matches backend BanDuration enum
+export type BanDuration = 'ONE_DAY' | 'ONE_WEEK' | 'ONE_MONTH' | 'PERMANENT';
+
+export interface BanUserRequest {
+  userId: number;
+  reason: string;
+  duration: BanDuration;
+}
+
+/**
+ * Ban a user (Admin only)
+ * Calls /api/user-bans/ban endpoint
+ */
+export async function banUser(request: BanUserRequest): Promise<void> {
+  await api.post('/user-bans/ban', request);
+}
+
+/**
+ * Unban a user by ban ID (Admin only)
+ */
+export async function unbanUser(banId: number): Promise<void> {
+  await api.delete('/user-bans/unban', {
+    params: { banId }
+  });
+}
+
+/**
+ * Check if a user is banned (Admin only)
+ */
+export async function checkUserBanStatus(userId: number): Promise<{ userId: number; isBanned: boolean }> {
+  const res = await api.get(`/user-bans/check/${userId}`);
+  return res.data;
 }

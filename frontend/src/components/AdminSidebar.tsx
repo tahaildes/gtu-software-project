@@ -8,7 +8,7 @@ interface AdminSidebarProps {
 export default function AdminSidebar({ activePage }: AdminSidebarProps) {
     const location = useLocation();
     const navigate = useNavigate();
-    const { logout } = useAuth();
+    const { logout, user } = useAuth();
 
     // Auto-detect active page from URL if not provided
     const currentPage = activePage || (() => {
@@ -31,18 +31,38 @@ export default function AdminSidebar({ activePage }: AdminSidebarProps) {
         navigate('/');
     };
 
+    // Get user initials for avatar fallback
+    const getUserInitials = () => {
+        if (!user?.fullName) return 'AD';
+        const names = user.fullName.split(' ');
+        if (names.length >= 2) {
+            return `${names[0].charAt(0)}${names[names.length - 1].charAt(0)}`.toUpperCase();
+        }
+        return names[0].charAt(0).toUpperCase();
+    };
+
     return (
         <aside className="flex w-64 flex-col gap-y-6 border-r border-[#e0e1c6] bg-white p-4">
             {/* Header */}
             <div className="flex items-center gap-3">
-                <img
-                    src="/default-avatar.png"
-                    alt="Admin"
-                    className="rounded-full size-10 object-cover"
-                />
+                {user?.profilePhotoUrl ? (
+                    <img
+                        src={user.profilePhotoUrl}
+                        alt={user.fullName || 'Admin'}
+                        className="rounded-full size-10 object-cover border-2 border-[#558f9e]/30"
+                    />
+                ) : (
+                    <div className="rounded-full size-10 bg-[#558f9e]/20 flex items-center justify-center text-[#558f9e] font-semibold text-sm">
+                        {getUserInitials()}
+                    </div>
+                )}
                 <div className="flex flex-col">
-                    <h1 className="text-[#1f2937] text-base font-medium leading-normal">Admin Panel</h1>
-                    <p className="text-[#6b7280] text-sm font-normal leading-normal">campuslink@gtu.edu.tr</p>
+                    <h1 className="text-[#1f2937] text-base font-medium leading-normal">
+                        {user?.fullName || 'Admin Panel'}
+                    </h1>
+                    <p className="text-[#6b7280] text-sm font-normal leading-normal truncate max-w-[160px]">
+                        {user?.email || 'admin@gtu.edu.tr'}
+                    </p>
                 </div>
             </div>
 

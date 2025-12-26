@@ -20,6 +20,7 @@ import ProductDetailPage from "./pages/ProductDetailPage.tsx";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminProductsPage from "./pages/AdminProductsPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import AdminRoute from "./routes/AdminRoute";
 
 const App: React.FC = () => {
   return (
@@ -66,21 +67,21 @@ const App: React.FC = () => {
           {/* Public profile view for other users */}
           <Route path="/user/:userId" element={<ProfileView />} />
 
-          {/* Admin Routes */}
+          {/* Admin Routes - Only accessible by ADMIN users */}
           <Route
             path="/admin/users"
             element={
-              <ProtectedRoute>
+              <AdminRoute>
                 <AdminUsersPage />
-              </ProtectedRoute>
+              </AdminRoute>
             }
           />
           <Route
             path="/admin/products"
             element={
-              <ProtectedRoute>
+              <AdminRoute>
                 <AdminProductsPage />
-              </ProtectedRoute>
+              </AdminRoute>
             }
           />
 

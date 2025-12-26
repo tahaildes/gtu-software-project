@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Search } from 'lucide-react';
-import { searchUsers, updateUserStatus, type AdminUserResponse, type PageResponse } from '../api/userService';
+import { searchUsers, banUser, checkUserBanStatus, unbanUser, type AdminUserResponse, type PageResponse, type BanDuration } from '../api/userService';
 import AdminSidebar from '../components/AdminSidebar';
 import UserDetailModal from '../components/UserDetailModal';
 
@@ -15,6 +15,16 @@ export default function AdminUsersPage() {
     const [selectedUser, setSelectedUser] = useState<AdminUserResponse | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const pageSize = 10;
+
+    // Ban modal state
+    const [isBanModalOpen, setIsBanModalOpen] = useState(false);
+    const [userToBan, setUserToBan] = useState<AdminUserResponse | null>(null);
+    const [banReason, setBanReason] = useState('');
+    const [banDuration, setBanDuration] = useState<BanDuration>('PERMANENT');
+    const [banLoading, setBanLoading] = useState(false);
+
+    // Ban status map: userId -> isBanned
+    const [banStatusMap, setBanStatusMap] = useState<Record<number, boolean>>({});
 
     const fetchUsers = useCallback(async () => {
         setLoading(true);
@@ -33,9 +43,24 @@ export default function AdminUsersPage() {
             }
 
             const response: PageResponse<AdminUserResponse> = await searchUsers(filters);
-            setUsers(response.content || []);
+            const userList = response.content || [];
+            setUsers(userList);
             setTotalPages(response.totalPages || 0);
             setTotalElements(response.totalElements || 0);
+
+            // Fetch ban status for each user
+            const banStatuses: Record<number, boolean> = {};
+            await Promise.all(
+                userList.map(async (user) => {
+                    try {
+                        const status = await checkUserBanStatus(user.id);
+                        banStatuses[user.id] = status.isBanned;
+                    } catch {
+                        banStatuses[user.id] = false;
+                    }
+                })
+            );
+            setBanStatusMap(banStatuses);
         } catch (err) {
             console.error('Failed to fetch users:', err);
             setError('Failed to load users. Please try again.');
@@ -54,17 +79,89 @@ export default function AdminUsersPage() {
         fetchUsers();
     };
 
-    const handleDeactivate = async (user: AdminUserResponse) => {
-        const action = user.isActive ? 'deactivate' : 'activate';
-        if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+    // Check if user is banned based on banStatusMap
+    const isUserBanned = (userId: number): boolean => {
+        return banStatusMap[userId] === true;
+    };
 
-        try {
-            await updateUserStatus(user.id, user.firstName, user.lastName, user.department || '', !user.isActive);
-            fetchUsers(); // Refresh list
-        } catch (err) {
-            console.error(`Failed to ${action} user:`, err);
-            alert(`Failed to ${action} user. Please try again.`);
+    const handleBanToggle = async (user: AdminUserResponse) => {
+        const isBanned = isUserBanned(user.id);
+
+        if (!isBanned) {
+            // User is not banned, open the ban modal to ban them
+            setUserToBan(user);
+            setBanReason('');
+            setBanDuration('PERMANENT');
+            setIsBanModalOpen(true);
+        } else {
+            // User is banned, unban them
+            if (!confirm(`Are you sure you want to unban ${user.firstName} ${user.lastName}?`)) return;
+            try {
+                // We need to get the ban ID - for now, we'll search for active bans
+                // This is a simplified approach - ideally the ban ID should be stored
+                await unbanUserByUserId(user.id);
+                fetchUsers(); // Refresh list
+            } catch (err) {
+                console.error('Failed to unban user:', err);
+                alert('Failed to unban user. Please try again.');
+            }
         }
+    };
+
+    // Helper function to unban a user by searching their active ban
+    const unbanUserByUserId = async (userId: number) => {
+        // Use the axios api instance which already handles auth
+        const { default: api } = await import('../api/axios');
+
+        // Search for active ban
+        const response = await api.post('/user-bans/search', {
+            'user.id.eq': userId,
+            'isActive.bool': true,
+            pageNo: 0,
+            pageSize: 1
+        });
+
+        const data = response.data;
+        if (data.content && data.content.length > 0) {
+            const banId = data.content[0].id;
+            await unbanUser(banId);
+        } else {
+            throw new Error('No active ban found');
+        }
+    };
+
+    const handleBanSubmit = async () => {
+        if (!userToBan) return;
+        if (!banReason.trim()) {
+            alert('Please provide a reason for the ban.');
+            return;
+        }
+
+        setBanLoading(true);
+        try {
+            // Ban the user
+            await banUser({
+                userId: userToBan.id,
+                reason: banReason.trim(),
+                duration: banDuration
+            });
+
+            setIsBanModalOpen(false);
+            setUserToBan(null);
+            setBanReason('');
+            fetchUsers(); // Refresh list to show updated status
+        } catch (err) {
+            console.error('Failed to ban user:', err);
+            alert('Failed to ban user. Please try again.');
+        } finally {
+            setBanLoading(false);
+        }
+    };
+
+    const closeBanModal = () => {
+        setIsBanModalOpen(false);
+        setUserToBan(null);
+        setBanReason('');
     };
 
     const formatDate = (dateString: string) => {
@@ -201,11 +298,11 @@ export default function AdminUsersPage() {
                                                             {user.donationPoints ?? 0}
                                                         </td>
                                                         <td className="px-4 py-3">
-                                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${user.isActive
+                                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${!isUserBanned(user.id)
                                                                 ? 'bg-[#b2c89d]/50 text-green-800'
-                                                                : 'bg-yellow-100 text-yellow-800'
+                                                                : 'bg-red-100 text-red-800'
                                                                 }`}>
-                                                                {user.isActive ? 'Active' : 'Inactive'}
+                                                                {isUserBanned(user.id) ? 'Banned' : 'Active'}
                                                             </span>
                                                         </td>
                                                         <td className="px-4 py-3">
@@ -219,15 +316,17 @@ export default function AdminUsersPage() {
                                                                 >
                                                                     View
                                                                 </button>
-                                                                <button
-                                                                    className={`px-3 py-1.5 rounded-md text-sm font-medium leading-normal ${user.isActive
-                                                                        ? 'bg-red-600 text-white hover:bg-red-700'
-                                                                        : 'bg-green-600 text-white hover:bg-green-700'
-                                                                        }`}
-                                                                    onClick={() => handleDeactivate(user)}
-                                                                >
-                                                                    {user.isActive ? 'Deactivate' : 'Activate'}
-                                                                </button>
+                                                                {user.role !== 'ADMIN' && (
+                                                                    <button
+                                                                        className={`px-3 py-1.5 rounded-md text-sm font-medium leading-normal ${!isUserBanned(user.id)
+                                                                            ? 'bg-red-600 text-white hover:bg-red-700'
+                                                                            : 'bg-green-600 text-white hover:bg-green-700'
+                                                                            }`}
+                                                                        onClick={() => handleBanToggle(user)}
+                                                                    >
+                                                                        {isUserBanned(user.id) ? 'Unban' : 'Ban'}
+                                                                    </button>
+                                                                )}
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -279,6 +378,138 @@ export default function AdminUsersPage() {
                     setSelectedUser(null);
                 }}
             />
+
+            {/* Ban User Modal */}
+            {isBanModalOpen && userToBan && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={closeBanModal}></div>
+                    <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+                        {/* Header with gradient */}
+                        <div className="bg-gradient-to-r from-[#558f9e] to-[#6ba3b1] px-6 py-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                </div>
+                                <h2 className="text-xl font-bold text-white">
+                                    Ban User
+                                </h2>
+                            </div>
+                        </div>
+
+                        {/* Content */}
+                        <div className="p-6">
+                            {/* User info card */}
+                            <div className="bg-[#f9f9f9] border border-[#e0e1c6] rounded-xl p-4 mb-5">
+                                <div className="flex items-center gap-3">
+                                    {userToBan.profilePhotoUrl ? (
+                                        <img
+                                            src={userToBan.profilePhotoUrl}
+                                            alt={`${userToBan.firstName} ${userToBan.lastName}`}
+                                            className="w-12 h-12 rounded-full object-cover border-2 border-[#558f9e]/30"
+                                        />
+                                    ) : (
+                                        <div className="w-12 h-12 rounded-full bg-[#558f9e]/20 flex items-center justify-center text-[#558f9e] font-semibold text-lg">
+                                            {userToBan.firstName?.charAt(0)}{userToBan.lastName?.charAt(0)}
+                                        </div>
+                                    )}
+                                    <div>
+                                        <p className="text-[#1f2937] font-semibold">
+                                            {userToBan.firstName} {userToBan.lastName}
+                                        </p>
+                                        <p className="text-[#6b7280] text-sm">{userToBan.email}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                {/* Duration Select */}
+                                <div>
+                                    <label className="block text-sm font-semibold text-[#1f2937] mb-2">
+                                        <span className="flex items-center gap-2">
+                                            <svg className="w-4 h-4 text-[#558f9e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Ban Duration
+                                        </span>
+                                    </label>
+                                    <select
+                                        value={banDuration}
+                                        onChange={(e) => setBanDuration(e.target.value as BanDuration)}
+                                        className="w-full px-4 py-3 border-2 border-[#e0e1c6] rounded-xl bg-white focus:outline-none focus:border-[#558f9e] focus:ring-2 focus:ring-[#558f9e]/20 transition-all text-[#1f2937] font-medium"
+                                    >
+                                        <option value="ONE_DAY">🕐 1 Day</option>
+                                        <option value="ONE_WEEK">📅 1 Week</option>
+                                        <option value="ONE_MONTH">📆 1 Month</option>
+                                        <option value="PERMANENT">⛔ Permanent</option>
+                                    </select>
+                                </div>
+
+                                {/* Reason Textarea */}
+                                <div>
+                                    <label className="block text-sm font-semibold text-[#1f2937] mb-2">
+                                        <span className="flex items-center gap-2">
+                                            <svg className="w-4 h-4 text-[#558f9e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            Reason for Ban <span className="text-red-500">*</span>
+                                        </span>
+                                    </label>
+                                    <textarea
+                                        value={banReason}
+                                        onChange={(e) => setBanReason(e.target.value)}
+                                        placeholder="Please provide a reason for banning this user..."
+                                        className="w-full px-4 py-3 border-2 border-[#e0e1c6] rounded-xl bg-white focus:outline-none focus:border-[#558f9e] focus:ring-2 focus:ring-[#558f9e]/20 transition-all min-h-[100px] resize-none text-[#1f2937] placeholder:text-[#9ca3af]"
+                                        maxLength={500}
+                                    />
+                                    <div className="flex justify-between items-center mt-2">
+                                        <p className="text-xs text-[#6b7280]">
+                                            {!banReason.trim() && <span className="text-amber-600">⚠️ Required field</span>}
+                                        </p>
+                                        <p className="text-xs text-[#6b7280] font-medium">
+                                            <span className={banReason.length > 450 ? 'text-amber-600' : ''}>{banReason.length}</span>/500
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer with buttons */}
+                        <div className="bg-[#f9f9f9] border-t border-[#e0e1c6] px-6 py-4 flex justify-end gap-3">
+                            <button
+                                onClick={closeBanModal}
+                                className="px-5 py-2.5 text-sm font-semibold text-[#1f2937] bg-white border-2 border-[#e0e1c6] rounded-xl hover:bg-gray-50 hover:border-[#558f9e]/50 transition-all disabled:opacity-50"
+                                disabled={banLoading}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleBanSubmit}
+                                disabled={banLoading || !banReason.trim()}
+                                className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#558f9e] to-[#6ba3b1] rounded-xl hover:from-[#4a7d8a] hover:to-[#5a9199] shadow-lg shadow-[#558f9e]/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                            >
+                                {banLoading ? (
+                                    <span className="flex items-center gap-2">
+                                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                        </svg>
+                                        Banning...
+                                    </span>
+                                ) : (
+                                    <span className="flex items-center gap-2">
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                        </svg>
+                                        Ban User
+                                    </span>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
