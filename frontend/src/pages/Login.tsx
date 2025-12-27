@@ -25,10 +25,12 @@ export default function CampusLinkLogin() {
   // privacy modal state
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
-  // Eğer kullanıcı zaten login ise direkt home'a at
+  // Eğer kullanıcı zaten login ise, role'e göre yönlendir
   useEffect(() => {
     if (auth.user) {
-      navigate("/home", { replace: true });
+      // Admin users go to /admin, regular users go to /home
+      const redirectPath = auth.user.role === "ADMIN" ? "/admin" : "/home";
+      navigate(redirectPath, { replace: true });
     }
   }, [auth.user, navigate]);
 
@@ -38,8 +40,8 @@ export default function CampusLinkLogin() {
     setSubmitting(true);
     try {
       await auth.login(email.trim(), password, rememberMe);
-      // başarılı -> dashboard'a yönlendir
-      navigate("/home", { replace: true });
+      // Login successful - useEffect will handle the redirect based on user role
+      // Since auth.login updates the user state, the useEffect above will trigger
     } catch (err: any) {
       console.error(err);
       const msg =

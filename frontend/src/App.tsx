@@ -17,6 +17,7 @@ import Register from "./pages/Register";
 import ProfilePage from "./pages/ProfilePage";
 import ProfileView from "./pages/ProfileView";
 import ProductDetailPage from "./pages/ProductDetailPage.tsx";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminProductsPage from "./pages/AdminProductsPage";
 import AdminComplaintsPage from "./pages/AdminComplaintsPage";
@@ -69,6 +70,14 @@ const App: React.FC = () => {
           <Route path="/user/:userId" element={<ProfileView />} />
 
           {/* Admin Routes - Only accessible by ADMIN users */}
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminDashboardPage />
+              </AdminRoute>
+            }
+          />
           <Route
             path="/admin/users"
             element={

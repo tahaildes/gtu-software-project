@@ -1,5 +1,6 @@
 package com.campuslink.backend.user.repository;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -22,4 +23,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByPhoneNumberAndIdNot(String phoneNumber, Long id);
 
     Page<User> findAll(Specification<User> spec, Pageable pageable);
+
+    // Statistics methods
+    long countByCreatedAtAfter(LocalDateTime date);
+
+    long countByCreatedAtBetween(LocalDateTime startDate, LocalDateTime endDate);
 }
