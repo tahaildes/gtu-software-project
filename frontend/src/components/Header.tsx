@@ -8,6 +8,7 @@ import {
   User as UserIcon,
   LogOut as LogOutIcon,
   Link as LucideLink,
+  Shield as ShieldIcon,
 } from "lucide-react";
 
 import type { User } from "../types/user";
@@ -160,6 +161,24 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
                   className="z-50 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-2xl overflow-hidden backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-200"
                 >
                   <div className="py-2">
+                    {/* Admin Panel - only show for admins */}
+                    {user.role === 'ADMIN' && (
+                      <>
+                        <button
+                          onClick={() => {
+                            setOpen(false);
+                            navigate('/admin');
+                          }}
+                          className="w-full text-left px-4 py-3 text-sm text-gray-800 dark:text-gray-100 hover:bg-gradient-to-r hover:from-[#558f9e]/10 hover:to-[#469088]/10 dark:hover:from-[#558f9e]/20 dark:hover:to-[#469088]/20 flex items-center gap-3 transition-all duration-150 font-medium"
+                        >
+                          <div className="p-1.5 bg-[#558f9e]/10 dark:bg-[#558f9e]/20 rounded-lg">
+                            <ShieldIcon size={16} className="text-[#558f9e]" />
+                          </div>
+                          Admin Panel
+                        </button>
+                        <div className="border-t border-gray-100 dark:border-gray-700"></div>
+                      </>
+                    )}
                     <button
                       onClick={() => {
                         handleProfileClick();
