@@ -7,8 +7,8 @@ import {
   Routes,
 } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider";
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 import Home from "./pages/Home";
 import AddListingPage from "./pages/AddListingPage";
@@ -19,6 +19,7 @@ import ProfileView from "./pages/ProfileView";
 import ProductDetailPage from "./pages/ProductDetailPage.tsx";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminProductsPage from "./pages/AdminProductsPage";
+import AdminComplaintsPage from "./pages/AdminComplaintsPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
 
@@ -81,6 +82,14 @@ const App: React.FC = () => {
             element={
               <AdminRoute>
                 <AdminProductsPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/complaints"
+            element={
+              <AdminRoute>
+                <AdminComplaintsPage />
               </AdminRoute>
             }
           />
