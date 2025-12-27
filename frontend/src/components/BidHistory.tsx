@@ -178,7 +178,10 @@ export default function BidHistory({ productId, listingType, refreshKey }: BidHi
                                     <img
                                         src={bid.userProfilePhotoUrl}
                                         alt="Bidder"
-                                        className={`w-8 h-8 rounded-full object-cover blur-sm ${bid.isWinning ? "ring-2 ring-orange-500" : ""}`}
+                                        className={`w-8 h-8 rounded-full object-cover blur-sm ring-2 ${bid.isWinning
+                                                ? "ring-orange-500 dark:ring-orange-400"
+                                                : "ring-gray-300 dark:ring-gray-600"
+                                            }`}
                                     />
                                 ) : (
                                     <div className={`w-8 h-8 rounded-full flex items-center justify-center ${bid.isWinning ? "bg-orange-500 text-white" : "bg-gray-200 dark:bg-gray-700 text-gray-500"}`}>
