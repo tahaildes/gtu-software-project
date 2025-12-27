@@ -13,6 +13,6 @@ export interface AdminStatsResponse {
  * Fetches admin dashboard statistics including totals and weekly change percentages.
  */
 export async function getAdminStats(): Promise<AdminStatsResponse> {
-    const response = await api.get<AdminStatsResponse>('/api/admin/stats');
+    const response = await api.get<AdminStatsResponse>('/admin/stats');
     return response.data;
 }
