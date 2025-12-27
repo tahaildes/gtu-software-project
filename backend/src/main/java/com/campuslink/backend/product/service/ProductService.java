@@ -50,10 +50,9 @@ public class ProductService {
         return productUpdateService.updateProduct(product, dto, category, subCategory);
     }
 
-    public RestResponse<Void> delete(Long productId) {
-        Product product = findByIdInternal(productId);
-
-        return productDeleteService.deleteProduct(product);
+    public RestResponse<Void> delete(Long id, Long currentUserId) {
+        Product product = findByIdInternal(id);
+        return productDeleteService.deleteProduct(product, currentUserId);
     }
 
     public RestResponse<Void> markAsSold(Long productId) {

@@ -1,5 +1,6 @@
 package com.campuslink.backend.product.delete.checker;
 
+import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.user.entity.User;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,7 +9,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ProductDeleteCheckers Tests")
@@ -41,44 +44,59 @@ class ProductDeleteCheckersTest {
         }
 
         @Test
-        @DisplayName("Should pass when owner deletes product")
+        @DisplayName("Should pass when owner deletes their own product")
         void shouldPassWhenOwnerDeletes() {
+                // Given
+                Long ownerId = owner.getId();
+
                 // When & Then
-                assertThatNoException()
-                                .isThrownBy(() -> checkers.check(product));
+                assertThatNoException().isThrownBy(() -> checkers.check(product, ownerId));
         }
 
         @Test
-        @DisplayName("Should throw when non-owner tries to delete")
+        @DisplayName("Should throw when non-owner tries to delete product")
         void shouldThrowWhenNonOwnerDeletes() {
-                // Given - Change product owner to someone else but check uses product's own
-                // user
-                Product otherProduct = Product.builder()
-                                .id(2L)
-                                .title("Other Product")
-                                .user(otherUser)
-                                .build();
+                // Given
+                Long otherUserId = otherUser.getId();
 
-                // When & Then - check method uses product.getUser().getId() as currentUserId
-                // This test verifies the internal logic
-                assertThatNoException()
-                                .isThrownBy(() -> checkers.check(otherProduct));
+                // When & Then
+                assertThatThrownBy(() -> checkers.check(product, otherUserId))
+                                .isInstanceOf(BusinessException.class)
+                                .hasMessageContaining("Only owner");
         }
 
         @Test
-        @DisplayName("Should throw when checkOnlyOwnerCanDelete fails")
-        void shouldThrowWhenCheckOnlyOwnerCanDeleteFails() {
-                // Given - Product owned by user 1, but passing user 2's ID
-                // Note: The current implementation has a limitation - it compares
-                // product.getUser().getId() with itself in check() method
-                // This test documents expected behavior if direct method was exposed
+        @DisplayName("Should throw when currentUserId is null")
+        void shouldThrowWhenCurrentUserIdIsNull() {
+                // When & Then
+                assertThatThrownBy(() -> checkers.check(product, null))
+                                .isInstanceOf(NullPointerException.class);
+        }
 
-                // The check() method internally calls:
-                // checkOnlyOwnerCanDelete(product, product.getUser().getId())
-                // This always passes because it compares user ID with itself
+        @Test
+        @DisplayName("Should throw when product is null")
+        void shouldThrowWhenProductIsNull() {
+                // Given
+                Long ownerId = owner.getId();
 
                 // When & Then
-                assertThatNoException()
-                                .isThrownBy(() -> checkers.check(product));
+                assertThatThrownBy(() -> checkers.check(null, ownerId))
+                                .isInstanceOf(NullPointerException.class);
+        }
+
+        @Test
+        @DisplayName("Should throw when product owner is null")
+        void shouldThrowWhenProductOwnerIsNull() {
+                // Given
+                Product productWithoutOwner = Product.builder()
+                                .id(2L)
+                                .title("No Owner Product")
+                                .user(null)
+                                .build();
+                Long ownerId = owner.getId();
+
+                // When & Then
+                assertThatThrownBy(() -> checkers.check(productWithoutOwner, ownerId))
+                                .isInstanceOf(NullPointerException.class);
         }
 }

@@ -9,13 +9,12 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ProductDeleteCheckers {
 
-    public void check(Product product) {
-        checkOnlyOwnerCanDelete(product, product.getUser().getId());
+    public void check(Product product, Long currentUserId) {
+        checkOnlyOwnerCanDelete(product, currentUserId);
     }
 
     private void checkOnlyOwnerCanDelete(Product product, Long currentUserId) {
 
-        //TODO: Ürün sahibi kontrolü
         if (!product.getUser().getId().equals(currentUserId)) {
             throw new BusinessException("Only owner user can delete products.");
         }
