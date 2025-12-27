@@ -32,6 +32,7 @@ import api from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
 import BidHistory from "../components/BidHistory";
 import BidModal from "../components/BidModal";
+import CountdownDisplay from "../components/CountdownDisplay";
 import { toast } from "react-toastify";
 
 type TabKey = "description" | "details" | "location";
@@ -711,6 +712,7 @@ export default function ProductDetailPage() {
               <h1 className="text-3xl font-bold mt-4 text-gray-900 dark:text-white">
                 {product.title}
               </h1>
+              <CountdownDisplay product={product} className="mt-2" />
               <div className="mt-4">
                 <div className="bg-white dark:bg-gray-800/50 rounded-xl p-5 border border-gray-200 dark:border-gray-700/50">
                   <div className="flex items-start gap-4">

@@ -93,6 +93,8 @@ export type ProductDto = {
   updatedAt?: string | null;
   sellerProfilePhotoUrl?: string | null; // Seller's profile photo URL
   images?: ImageDto[] | null;
+  auctionEndTime?: string | null; // ISO timestamp for auction end time
+  donationEndTime?: string | null; // ISO timestamp for donation end time
   // any other dynamic fields from backend (index signature)
   [key: string]: any;
 };
