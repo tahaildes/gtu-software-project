@@ -3,6 +3,7 @@ package com.campuslink.backend.product.delete.checker;
 import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.user.entity.User;
+import com.campuslink.backend.user.entity.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ class ProductDeleteCheckersTest {
 
         private User owner;
         private User otherUser;
+        private User adminUser;
         private Product product;
 
         @BeforeEach
@@ -29,11 +31,19 @@ class ProductDeleteCheckersTest {
                 owner = User.builder()
                                 .id(1L)
                                 .email("owner@gtu.edu.tr")
+                                .role(UserRole.USER)
                                 .build();
 
                 otherUser = User.builder()
                                 .id(2L)
                                 .email("other@gtu.edu.tr")
+                                .role(UserRole.USER)
+                                .build();
+
+                adminUser = User.builder()
+                                .id(3L)
+                                .email("admin@gtu.edu.tr")
+                                .role(UserRole.ADMIN)
                                 .build();
 
                 product = Product.builder()
@@ -46,42 +56,39 @@ class ProductDeleteCheckersTest {
         @Test
         @DisplayName("Should pass when owner deletes their own product")
         void shouldPassWhenOwnerDeletes() {
-                // Given
-                Long ownerId = owner.getId();
-
                 // When & Then
-                assertThatNoException().isThrownBy(() -> checkers.check(product, ownerId));
+                assertThatNoException().isThrownBy(() -> checkers.check(product, owner));
         }
 
         @Test
-        @DisplayName("Should throw when non-owner tries to delete product")
+        @DisplayName("Should pass when admin deletes any product")
+        void shouldPassWhenAdminDeletes() {
+                // When & Then
+                assertThatNoException().isThrownBy(() -> checkers.check(product, adminUser));
+        }
+
+        @Test
+        @DisplayName("Should throw when non-owner non-admin tries to delete product")
         void shouldThrowWhenNonOwnerDeletes() {
-                // Given
-                Long otherUserId = otherUser.getId();
-
                 // When & Then
-                assertThatThrownBy(() -> checkers.check(product, otherUserId))
+                assertThatThrownBy(() -> checkers.check(product, otherUser))
                                 .isInstanceOf(BusinessException.class)
-                                .hasMessageContaining("Only owner");
+                                .hasMessageContaining("Only owner or admin");
         }
 
         @Test
-        @DisplayName("Should throw BusinessException when currentUserId is null")
-        void shouldThrowWhenCurrentUserIdIsNull() {
+        @DisplayName("Should throw when currentUser is null")
+        void shouldThrowWhenCurrentUserIsNull() {
                 // When & Then
                 assertThatThrownBy(() -> checkers.check(product, null))
-                                .isInstanceOf(BusinessException.class)
-                                .hasMessageContaining("Only owner");
+                                .isInstanceOf(NullPointerException.class);
         }
 
         @Test
         @DisplayName("Should throw when product is null")
         void shouldThrowWhenProductIsNull() {
-                // Given
-                Long ownerId = owner.getId();
-
                 // When & Then
-                assertThatThrownBy(() -> checkers.check(null, ownerId))
+                assertThatThrownBy(() -> checkers.check(null, owner))
                                 .isInstanceOf(NullPointerException.class);
         }
 
@@ -94,10 +101,9 @@ class ProductDeleteCheckersTest {
                                 .title("No Owner Product")
                                 .user(null)
                                 .build();
-                Long ownerId = owner.getId();
 
                 // When & Then
-                assertThatThrownBy(() -> checkers.check(productWithoutOwner, ownerId))
+                assertThatThrownBy(() -> checkers.check(productWithoutOwner, owner))
                                 .isInstanceOf(NullPointerException.class);
         }
 }

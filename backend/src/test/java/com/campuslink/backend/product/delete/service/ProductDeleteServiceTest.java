@@ -5,6 +5,7 @@ import com.campuslink.backend.product.delete.actions.ProductDeleteActions;
 import com.campuslink.backend.product.delete.checker.ProductDeleteCheckers;
 import com.campuslink.backend.product.entity.Product;
 import com.campuslink.backend.user.entity.User;
+import com.campuslink.backend.user.entity.UserRole;
 import com.campuslink.backend.utils.response.RestResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,22 +35,20 @@ class ProductDeleteServiceTest {
     private Product product;
     private User owner;
     private User otherUser;
-    private Long ownerId;
-    private Long otherUserId;
 
     @BeforeEach
     void setUp() {
         owner = User.builder()
                 .id(1L)
                 .email("owner@gtu.edu.tr")
+                .role(UserRole.USER)
                 .build();
-        ownerId = owner.getId();
 
         otherUser = User.builder()
                 .id(2L)
                 .email("other@gtu.edu.tr")
+                .role(UserRole.USER)
                 .build();
-        otherUserId = otherUser.getId();
 
         product = Product.builder()
                 .id(1L)
@@ -62,12 +61,12 @@ class ProductDeleteServiceTest {
     @DisplayName("Should delete product successfully when owner deletes")
     void shouldDeleteProductSuccessfully() {
         // When
-        RestResponse<Void> response = productDeleteService.deleteProduct(product, ownerId);
+        RestResponse<Void> response = productDeleteService.deleteProduct(product, owner);
 
         // Then
         assertThat(response.isSuccess()).isTrue();
         assertThat(response.getMessage()).isEqualTo("Product deleted successfully.");
-        verify(productDeleteCheckers).check(product, ownerId);
+        verify(productDeleteCheckers).check(product, owner);
         verify(productDeleteActions).delete(product);
     }
 
@@ -75,11 +74,11 @@ class ProductDeleteServiceTest {
     @DisplayName("Should throw exception when non-owner tries to delete")
     void shouldThrowWhenNonOwnerDeletes() {
         // Given
-        doThrow(new BusinessException("Only owner user can delete products."))
-                .when(productDeleteCheckers).check(product, otherUserId);
+        doThrow(new BusinessException("Only owner or admin can delete products."))
+                .when(productDeleteCheckers).check(product, otherUser);
 
         // When & Then
-        assertThatThrownBy(() -> productDeleteService.deleteProduct(product, otherUserId))
+        assertThatThrownBy(() -> productDeleteService.deleteProduct(product, otherUser))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Only owner");
         verify(productDeleteActions, never()).delete(any());
@@ -89,21 +88,21 @@ class ProductDeleteServiceTest {
     @DisplayName("Should call checker before deleting")
     void shouldCallCheckerBeforeDeleting() {
         // When
-        productDeleteService.deleteProduct(product, ownerId);
+        productDeleteService.deleteProduct(product, owner);
 
         // Then
         var inOrder = inOrder(productDeleteCheckers, productDeleteActions);
-        inOrder.verify(productDeleteCheckers).check(product, ownerId);
+        inOrder.verify(productDeleteCheckers).check(product, owner);
         inOrder.verify(productDeleteActions).delete(product);
     }
 
     @Test
-    @DisplayName("Should pass correct currentUserId to checker")
-    void shouldPassCorrectCurrentUserIdToChecker() {
+    @DisplayName("Should pass correct current user to checker")
+    void shouldPassCorrectCurrentUserToChecker() {
         // When
-        productDeleteService.deleteProduct(product, ownerId);
+        productDeleteService.deleteProduct(product, owner);
 
         // Then
-        verify(productDeleteCheckers).check(product, ownerId);
+        verify(productDeleteCheckers).check(product, owner);
     }
 }

@@ -52,7 +52,8 @@ public class ProductService {
 
     public RestResponse<Void> delete(Long id, Long currentUserId) {
         Product product = findByIdInternal(id);
-        return productDeleteService.deleteProduct(product, currentUserId);
+        User currentUser = userService.findByIdInternal(currentUserId);
+        return productDeleteService.deleteProduct(product, currentUser);
     }
 
     public RestResponse<Void> markAsSold(Long productId) {

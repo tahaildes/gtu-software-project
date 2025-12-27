@@ -2,6 +2,8 @@ package com.campuslink.backend.product.delete.checker;
 
 import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.entity.Product;
+import com.campuslink.backend.user.entity.User;
+import com.campuslink.backend.user.entity.UserRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -9,14 +11,19 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ProductDeleteCheckers {
 
-    public void check(Product product, Long currentUserId) {
-        checkOnlyOwnerCanDelete(product, currentUserId);
+    public void check(Product product, User currentUser) {
+        checkOnlyOwnerOrAdminCanDelete(product, currentUser);
     }
 
-    private void checkOnlyOwnerCanDelete(Product product, Long currentUserId) {
+    private void checkOnlyOwnerOrAdminCanDelete(Product product, User currentUser) {
+        // Allow if user is admin
+        if (currentUser.getRole() == UserRole.ADMIN) {
+            return;
+        }
 
-        if (!product.getUser().getId().equals(currentUserId)) {
-            throw new BusinessException("Only owner user can delete products.");
+        // Allow if user is the owner
+        if (!product.getUser().getId().equals(currentUser.getId())) {
+            throw new BusinessException("Only owner or admin can delete products.");
         }
     }
 }

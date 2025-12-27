@@ -615,12 +615,12 @@ export default function Sidebar({
             icon={<Tag size={18} />}
           />
           <QuickBtn
-            label="Free"
+            label="Donation"
             filters={{ "status.eq": "ACTIVE", "isFree.bool": true }}
             icon={<Heart size={18} />}
           />
           <QuickBtn
-            label="Negotiable"
+            label="Auction"
             filters={{ "status.eq": "ACTIVE", "isNegotiable.bool": true }}
             icon={<Gavel size={18} />}
           />
