@@ -324,7 +324,6 @@ class DonationAuctionBidCreateActionsTest {
             DonationAuctionBidCreateRequestDTO dto = new DonationAuctionBidCreateRequestDTO(1L, 4L, 20);
             when(donationAuctionBidRepository.findByDonationAuction_IdAndUser_Id(1L, 4L))
                     .thenReturn(Collections.emptyList());
-            when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
             // When & Then
             assertThatThrownBy(() -> actions.create(dto, auction, null, poorBidder))
