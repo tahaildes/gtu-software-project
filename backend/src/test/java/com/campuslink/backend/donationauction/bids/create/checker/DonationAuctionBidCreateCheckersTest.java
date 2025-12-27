@@ -111,7 +111,6 @@ class DonationAuctionBidCreateCheckersTest {
                 @Test
                 @DisplayName("Should throw exception when bidding on own product")
                 void shouldThrowWhenBiddingOnOwnProduct() {
-                        // Given
                         // When & Then
                         assertThatThrownBy(() -> checkers.checkBidderIsNotOwnProductOwner(activeAuction, owner))
                                         .isInstanceOf(BusinessException.class)
