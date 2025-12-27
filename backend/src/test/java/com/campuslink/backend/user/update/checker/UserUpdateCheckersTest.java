@@ -62,8 +62,8 @@ class UserUpdateCheckersTest {
                         // When & Then
                         assertThatThrownBy(() -> checkers.checkPhoneUniqueness(userId, phoneNumber))
                                         .isInstanceOf(BusinessException.class)
-                                        .hasMessageContaining("telefon numarasi")
-                                        .hasMessageContaining("kullaniliyor");
+                                        .hasMessageContaining("telefon numarası")
+                                        .hasMessageContaining("kullanılıyor");
 
                         verify(userRepository).findByPhoneNumberAndIdNot(phoneNumber, userId);
                 }

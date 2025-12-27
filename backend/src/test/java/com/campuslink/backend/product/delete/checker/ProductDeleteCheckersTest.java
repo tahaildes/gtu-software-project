@@ -66,11 +66,12 @@ class ProductDeleteCheckersTest {
         }
 
         @Test
-        @DisplayName("Should throw when currentUserId is null")
+        @DisplayName("Should throw BusinessException when currentUserId is null")
         void shouldThrowWhenCurrentUserIdIsNull() {
                 // When & Then
                 assertThatThrownBy(() -> checkers.check(product, null))
-                                .isInstanceOf(NullPointerException.class);
+                                .isInstanceOf(BusinessException.class)
+                                .hasMessageContaining("Only owner");
         }
 
         @Test

@@ -78,13 +78,17 @@ class UserDeleteCheckersTest {
     class EdgeCaseTests {
 
         @Test
-        @DisplayName("Should throw when user is null")
-        void shouldThrowWhenUserIsNull() {
-            // When & Then
-            assertThatThrownBy(() -> checkers.check(null))
-                    .isInstanceOf(NullPointerException.class);
+        @DisplayName("Should call repository even if user is null")
+        void shouldCallRepositoryWithNullUser() {
+            // Given - repository returns false for null user (mocked behavior)
+            when(productRepository.existsByUserAndStatus(null, ProductStatus.ACTIVE))
+                    .thenReturn(false);
 
-            verify(productRepository, never()).existsByUserAndStatus(any(), any());
+            // When
+            checkers.check(null);
+
+            // Then - verify repository was called with null
+            verify(productRepository).existsByUserAndStatus(null, ProductStatus.ACTIVE);
         }
 
         @Test

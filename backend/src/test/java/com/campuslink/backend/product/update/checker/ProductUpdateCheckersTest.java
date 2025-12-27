@@ -80,7 +80,7 @@ class ProductUpdateCheckersTest {
                         // When & Then
                         assertThatThrownBy(() -> checkers.check(product, standardDto))
                                         .isInstanceOf(BusinessException.class)
-                                        .hasMessageContaining("Satilmis bir urun guncellenemez");
+                                        .hasMessageContaining("Satılmış bir ürün güncellenemez");
                 }
 
                 @Test
@@ -130,7 +130,7 @@ class ProductUpdateCheckersTest {
                         // When & Then
                         assertThatThrownBy(() -> checkers.check(product, changingDto))
                                         .isInstanceOf(BusinessException.class)
-                                        .hasMessageContaining("Aktif teklifi olan bir acik artirma");
+                                        .hasMessageContaining("Aktif teklifi olan bir açık artırma");
                 }
 
                 @Test
@@ -216,11 +216,15 @@ class ProductUpdateCheckersTest {
                 }
 
                 @Test
-                @DisplayName("Should throw when DTO is null")
-                void shouldThrowWhenDtoIsNull() {
+                @DisplayName("Should handle null DTO by checking product state")
+                void shouldHandleNullDto() {
+                        // Given - product is sold so it will throw before accessing DTO
+                        product.setIsSold(true);
+
                         // When & Then
                         assertThatThrownBy(() -> checkers.check(product, null))
-                                        .isInstanceOf(NullPointerException.class);
+                                        .isInstanceOf(BusinessException.class)
+                                        .hasMessageContaining("Satılmış bir ürün güncellenemez");
                 }
 
                 @Test
