@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 interface AdminSidebarProps {
@@ -71,13 +71,13 @@ export default function AdminSidebar({ activePage }: AdminSidebarProps) {
                 {navItems.map((item) => {
                     const isActive = currentPage === item.id;
                     return (
-                        <a
+                        <Link
                             key={item.id}
+                            to={item.href}
                             className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive
                                 ? 'bg-[#558f9e]/20'
                                 : 'text-[#6b7280] hover:bg-[#e0e1c6]'
                                 }`}
-                            href={item.href}
                         >
                             <span
                                 className={`material-symbols-outlined ${isActive ? 'text-[#558f9e]' : 'text-[#1f2937]'}`}
@@ -88,7 +88,7 @@ export default function AdminSidebar({ activePage }: AdminSidebarProps) {
                             <p className={`text-sm font-medium leading-normal ${isActive ? 'text-[#558f9e]' : 'text-[#1f2937]'}`}>
                                 {item.label}
                             </p>
-                        </a>
+                        </Link>
                     );
                 })}
             </nav>
@@ -106,3 +106,4 @@ export default function AdminSidebar({ activePage }: AdminSidebarProps) {
         </aside>
     );
 }
+
