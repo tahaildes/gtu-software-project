@@ -63,6 +63,10 @@ public class ProductDetailResponseDTO {
     // Images - ALL images (not just main)
     private List<ProductImageDTO> images;
 
+    // Auction/Donation end times
+    private LocalDateTime auctionEndTime;
+    private LocalDateTime donationEndTime;
+
     @Getter
     @Setter
     @NoArgsConstructor

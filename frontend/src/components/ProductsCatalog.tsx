@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import LoginModal from "./LoginModal";
+import CountdownDisplay from "./CountdownDisplay";
 import {
   getMyFavorites,
   createFavorite,
@@ -271,7 +272,8 @@ export default function ProductsCatalog({
           <p className="font-medium text-gray-800 dark:text-gray-200">
             {p.title}
           </p>
-          <p className="text-lg font-bold text-gray-900 dark:text-white">
+          <CountdownDisplay product={p} className="mt-1" />
+          <p className="text-lg font-bold text-gray-900 dark:text-white mt-2">
             {(() => {
               const donation =
                 Boolean(p.isFree) || (p as any)?.listingType === "DONATION";
@@ -356,6 +358,7 @@ export default function ProductsCatalog({
           <p className="font-medium text-gray-800 dark:text-gray-200">
             {p.title}
           </p>
+          <CountdownDisplay product={p} className="mt-1" />
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {p.description ?? ""}
           </p>
@@ -412,8 +415,8 @@ export default function ProductsCatalog({
         <div className="flex items-center gap-2">
           <button
             className={`p-2 rounded-lg ${view === "grid"
-                ? "bg-[#558f9e] text-white"
-                : "text-gray-500 dark:text-gray-400"
+              ? "bg-[#558f9e] text-white"
+              : "text-gray-500 dark:text-gray-400"
               }`}
             onClick={() => setView("grid")}
           >
@@ -421,8 +424,8 @@ export default function ProductsCatalog({
           </button>
           <button
             className={`p-2 rounded-lg ${view === "list"
-                ? "bg-[#558f9e] text-white"
-                : "text-gray-500 dark:text-gray-400"
+              ? "bg-[#558f9e] text-white"
+              : "text-gray-500 dark:text-gray-400"
               }`}
             onClick={() => setView("list")}
           >
@@ -473,8 +476,8 @@ export default function ProductsCatalog({
               key={p}
               onClick={() => setPageNo(p)}
               className={`flex size-9 items-center justify-center rounded-full text-sm ${p === pageNo
-                  ? "font-bold bg-[#558f9e] text-white"
-                  : "text-gray-600 dark:text-gray-300 hover:bg-[#e0e1c6]"
+                ? "font-bold bg-[#558f9e] text-white"
+                : "text-gray-600 dark:text-gray-300 hover:bg-[#e0e1c6]"
                 }`}
             >
               {p + 1}

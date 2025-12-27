@@ -113,4 +113,10 @@ public class ProductView {
 
     @Column(name = "main_image_url")
     private String mainImageUrl;
+
+    @Column(name = "auction_end_time")
+    private LocalDateTime auctionEndTime;
+
+    @Column(name = "donation_end_time")
+    private LocalDateTime donationEndTime;
 }

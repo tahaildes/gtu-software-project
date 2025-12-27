@@ -95,6 +95,13 @@ export default function AdminSidebar({ activePage }: AdminSidebarProps) {
 
             {/* Bottom Navigation */}
             <div className="flex flex-col gap-1">
+                <Link
+                    to="/"
+                    className="flex items-center gap-3 px-3 py-2 text-[#6b7280] hover:bg-[#e0e1c6] rounded-lg transition-colors"
+                >
+                    <span className="material-symbols-outlined text-[#1f2937]">home</span>
+                    <p className="text-sm font-medium leading-normal text-[#1f2937]">Go to Site</p>
+                </Link>
                 <button
                     onClick={handleLogout}
                     className="flex items-center gap-3 px-3 py-2 text-[#6b7280] hover:bg-[#e0e1c6] rounded-lg transition-colors w-full text-left"

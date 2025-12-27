@@ -105,6 +105,8 @@ public class ProductQueryService extends BaseQueryService<ProductView> {
                 .buyerLastName(productView.getBuyerLastName())
                 .categoryName(productView.getCategoryName())
                 .subcategoryName(productView.getSubcategoryName())
+                .auctionEndTime(productView.getAuctionEndTime())
+                .donationEndTime(productView.getDonationEndTime())
                 .images(imageDTOs)
                 .build();
     }
