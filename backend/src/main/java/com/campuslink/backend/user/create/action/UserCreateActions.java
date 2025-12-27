@@ -27,7 +27,7 @@ public class UserCreateActions {
                 .phoneNumber(dto.phoneNumber())
                 .profilePhotoUrl(dto.profilePhotoUrl())
                 .about(dto.about())
-                .donationPoints(5)
+                .donationPoints(150)
                 .isActive(true)
                 .isPhoneVisible(false)
                 .role(UserRole.USER)

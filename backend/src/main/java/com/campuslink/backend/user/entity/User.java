@@ -53,7 +53,7 @@ public class User {
 
     @Column(name = "donation_points", nullable = false)
     @Builder.Default
-    private Integer donationPoints = 5;
+    private Integer donationPoints = 150;
 
     @Column(name = "reserved_points", nullable = false)
     @Builder.Default
