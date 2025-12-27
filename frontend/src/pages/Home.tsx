@@ -1,6 +1,7 @@
 // src/pages/CampusExchange.tsx
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Plus } from "lucide-react";
 
 import Header from "../components/Header";
 import SidebarContainer from "../components/SidebarContainer";
@@ -113,7 +114,7 @@ export default function CampusExchange() {
     try {
       if (selectedCategory == null) sessionStorage.removeItem(STORAGE_SELECTED);
       else sessionStorage.setItem(STORAGE_SELECTED, selectedCategory);
-    } catch {}
+    } catch { }
   }, [selectedCategory]);
 
   useEffect(() => {
@@ -122,7 +123,7 @@ export default function CampusExchange() {
         sessionStorage.removeItem(STORAGE_SELECTED_LABEL);
       else
         sessionStorage.setItem(STORAGE_SELECTED_LABEL, selectedCategoryLabel);
-    } catch {}
+    } catch { }
   }, [selectedCategoryLabel]);
 
   useEffect(() => {
@@ -130,7 +131,7 @@ export default function CampusExchange() {
       if (selectedSubcategory == null)
         sessionStorage.removeItem(STORAGE_SELECTED_SUBCAT);
       else sessionStorage.setItem(STORAGE_SELECTED_SUBCAT, selectedSubcategory);
-    } catch {}
+    } catch { }
   }, [selectedSubcategory]);
 
   useEffect(() => {
@@ -142,14 +143,14 @@ export default function CampusExchange() {
           STORAGE_SELECTED_SUBCAT_LABEL,
           selectedSubcategoryLabel
         );
-    } catch {}
+    } catch { }
   }, [selectedSubcategoryLabel]);
 
   useEffect(() => {
     try {
       if (quickFilters == null) sessionStorage.removeItem(STORAGE_QUICK);
       else sessionStorage.setItem(STORAGE_QUICK, JSON.stringify(quickFilters));
-    } catch {}
+    } catch { }
   }, [quickFilters]);
 
   const handleSelectCategory = useCallback(
@@ -163,7 +164,7 @@ export default function CampusExchange() {
       clearSearch();
       try {
         window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch {}
+      } catch { }
     },
     [clearSearch]
   );
@@ -236,10 +237,10 @@ export default function CampusExchange() {
       sessionStorage.removeItem(STORAGE_SELECTED_SUBCAT);
       sessionStorage.removeItem(STORAGE_SELECTED_SUBCAT_LABEL);
       sessionStorage.removeItem(STORAGE_QUICK);
-    } catch {}
+    } catch { }
     try {
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {}
+    } catch { }
   }, [clearSearch]);
 
   const showBigCatalog =
@@ -251,14 +252,14 @@ export default function CampusExchange() {
     isSearching && query
       ? `Search: "${query}"`
       : selectedSubcategoryLabel
-      ? `${selectedCategoryLabel} > ${selectedSubcategoryLabel}`
-      : selectedCategoryLabel
-      ? selectedCategoryLabel
-      : selectedCategory
-      ? `Category ${selectedCategory}`
-      : quickFilters
-      ? "Filtered results"
-      : null;
+        ? `${selectedCategoryLabel} > ${selectedSubcategoryLabel}`
+        : selectedCategoryLabel
+          ? selectedCategoryLabel
+          : selectedCategory
+            ? `Category ${selectedCategory}`
+            : quickFilters
+              ? "Filtered results"
+              : null;
 
   const onBreadcrumbHome = useCallback(() => {
     closeBigCatalog();
@@ -299,24 +300,13 @@ export default function CampusExchange() {
                     </p>
                   </div>
 
-                  <div className="mt-6 flex gap-3">
+                  <div className="mt-6">
                     <button
                       onClick={() => navigate("/add-listing")}
-                      className="bg-[#558f9e] text-white text-sm font-bold rounded-lg h-12 px-6 transition-colors hover:bg-[#558f9e]/90"
+                      className="bg-gradient-to-r from-[#558f9e] to-[#469088] hover:from-[#469088] hover:to-[#3a7f7a] text-white text-sm font-bold rounded-lg h-12 px-6 transition-all hover:scale-105 flex items-center gap-2 shadow-md hover:shadow-lg"
                     >
-                      Post Ad
-                    </button>
-                    <button
-                      onClick={() => navigate("/add-listing?type=donation")}
-                      className="bg-[#469088] text-white text-sm font-bold rounded-lg h-12 px-6 transition-colors hover:bg-[#469088]/90"
-                    >
-                      Donate
-                    </button>
-                    <button
-                      onClick={() => navigate("/auctions")}
-                      className="bg-[#f9f9f9] dark:bg-[#101922] text-gray-900 dark:text-white text-sm font-bold rounded-lg h-12 px-6 transition-colors hover:bg-[#e0e1c6] dark:hover:bg-gray-800"
-                    >
-                      Browse Auctions
+                      <Plus size={20} strokeWidth={2.5} />
+                      <span>Add Listing</span>
                     </button>
                   </div>
                 </div>

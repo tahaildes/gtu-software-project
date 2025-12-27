@@ -18,6 +18,7 @@ public class DonationAuctionBidResponseDTO {
     private Long userId;
     private String userFirstName;
     private String userLastName;
+    private String userProfilePhotoUrl;
     private Integer bidPoints;
     private Boolean isWinning;
     private LocalDateTime createdAt;

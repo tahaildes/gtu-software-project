@@ -80,6 +80,7 @@ public class DonationAuctionBidQueryService {
                 .userId(bid.getUser().getId())
                 .userFirstName(bid.getUser().getFirstName())
                 .userLastName(bid.getUser().getLastName())
+                .userProfilePhotoUrl(bid.getUser().getProfilePhotoUrl())
                 .bidPoints(bid.getBidPoints())
                 .isWinning(bid.getIsWinning())
                 .createdAt(bid.getCreatedAt())

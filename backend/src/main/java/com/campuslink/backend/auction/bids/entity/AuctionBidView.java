@@ -73,4 +73,7 @@ public class AuctionBidView {
 
     @Column(name = "user_department")
     private String userDepartment;
+
+    @Column(name = "user_profile_photo_url")
+    private String userProfilePhotoUrl;
 }

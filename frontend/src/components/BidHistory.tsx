@@ -9,6 +9,7 @@ interface NormalizedBid {
     createdAt: string;
     userFirstName?: string;
     userLastName?: string;
+    userProfilePhotoUrl?: string;
     isWinning: boolean;
 }
 
@@ -23,11 +24,11 @@ export default function BidHistory({ productId, listingType, refreshKey }: BidHi
     const [loading, setLoading] = useState(true);
     const [hasAction, setHasAction] = useState(false); // Action exists?
 
-    // Helper to mask name: "Ahmet Yılmaz" -> "A*** Y"
+    // Helper to mask name: "Ahmet Yılmaz" -> "Ahmet Y***"
     const maskName = (firstName?: string, lastName?: string) => {
         if (!firstName) return "Anonymous";
-        const first = firstName.charAt(0).toUpperCase() + "***";
-        const last = lastName ? " " + lastName.charAt(0).toUpperCase() : "";
+        const first = firstName; // Show full first name
+        const last = lastName ? " " + lastName.charAt(0).toUpperCase() + "***" : "";
         return first + last;
     };
 
@@ -63,6 +64,7 @@ export default function BidHistory({ productId, listingType, refreshKey }: BidHi
                         createdAt: b.createdAt,
                         userFirstName: b.userFirstName,
                         userLastName: b.userLastName,
+                        userProfilePhotoUrl: b.userProfilePhotoUrl,
                         isWinning: idx === 0 // First element is winning
                     }));
 
@@ -114,6 +116,7 @@ export default function BidHistory({ productId, listingType, refreshKey }: BidHi
                         createdAt: b.bidCreatedAt,
                         userFirstName: b.userFirstName,
                         userLastName: b.userLastName,
+                        userProfilePhotoUrl: b.userProfilePhotoUrl,
                         isWinning: idx === 0
                     }));
 
@@ -171,10 +174,17 @@ export default function BidHistory({ productId, listingType, refreshKey }: BidHi
                                 }`}
                         >
                             <div className="flex items-center gap-3">
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${bid.isWinning ? "bg-orange-500 text-white" : "bg-gray-200 dark:bg-gray-700 text-gray-500"
-                                    }`}>
-                                    {bid.isWinning ? <Award size={16} /> : <UserIcon size={16} />}
-                                </div>
+                                {bid.userProfilePhotoUrl ? (
+                                    <img
+                                        src={bid.userProfilePhotoUrl}
+                                        alt="Bidder"
+                                        className={`w-8 h-8 rounded-full object-cover blur-sm ${bid.isWinning ? "ring-2 ring-orange-500" : ""}`}
+                                    />
+                                ) : (
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${bid.isWinning ? "bg-orange-500 text-white" : "bg-gray-200 dark:bg-gray-700 text-gray-500"}`}>
+                                        {bid.isWinning ? <Award size={16} /> : <UserIcon size={16} />}
+                                    </div>
+                                )}
                                 <div>
                                     <p className="text-sm font-semibold text-gray-900 dark:text-white">
                                         {maskName(bid.userFirstName, bid.userLastName)}
