@@ -12,6 +12,11 @@ import {
   ChevronDown,
   X,
   ChevronRight,
+  PenTool,
+  Dumbbell,
+  Headphones,
+  Camera,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { createPortal } from "react-dom";
@@ -55,14 +60,18 @@ const PRODUCT_CONDITIONS = [
 function getIconComponentForCategory(name?: string) {
   if (!name) return Tag;
   const key = name.toLowerCase();
+
+  // Main categories
+  if (key.includes("kitap") || key.includes("book")) return BookOpen;
   if (
     key.includes("elektronik") ||
     key.includes("laptop") ||
     key.includes("electronics")
   )
     return Laptop;
-  if (key.includes("kitap") || key.includes("book")) return BookOpen;
   if (
+    key.includes("home") ||
+    key.includes("living") ||
     key.includes("mobilya") ||
     key.includes("koltuk") ||
     key.includes("döşeme") ||
@@ -70,16 +79,59 @@ function getIconComponentForCategory(name?: string) {
   )
     return Armchair;
   if (
+    key.includes("stationery") ||
+    key.includes("office") ||
+    key.includes("kırtasiye")
+  )
+    return PenTool;
+  if (
+    key.includes("clothing") ||
+    key.includes("accessories") ||
     key.includes("giyim") ||
     key.includes("elbise") ||
-    key.includes("tişört") ||
-    key.includes("clothing")
+    key.includes("tişört")
   )
     return Shirt;
-  if (key.includes("oyun") || key.includes("konsol") || key.includes("gaming"))
+  if (
+    key.includes("sports") ||
+    key.includes("hobbies") ||
+    key.includes("spor") ||
+    key.includes("fitness")
+  )
+    return Dumbbell;
+  if (
+    key.includes("music") ||
+    key.includes("audio") ||
+    key.includes("müzik") ||
+    key.includes("ses")
+  )
+    return Headphones;
+  if (
+    key.includes("gaming") ||
+    key.includes("console") ||
+    key.includes("oyun") ||
+    key.includes("konsol")
+  )
     return Gamepad2;
+  if (
+    key.includes("photography") ||
+    key.includes("camera") ||
+    key.includes("fotoğraf") ||
+    key.includes("kamera")
+  )
+    return Camera;
+  if (
+    key.includes("cosmetics") ||
+    key.includes("personal care") ||
+    key.includes("kozmetik") ||
+    key.includes("bakım")
+  )
+    return Sparkles;
+
+  // Special filters
   if (key.includes("bağış") || key.includes("donate")) return Heart;
   if (key.includes("müzayede") || key.includes("auction")) return Gavel;
+
   return Tag;
 }
 
