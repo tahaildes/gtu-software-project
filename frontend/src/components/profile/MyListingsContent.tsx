@@ -1,7 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, AlertCircle, Package, ImageIcon, Heart } from 'lucide-react';
-import { getMyListings, deleteListing, type ListingItem } from '../../api/listingsService';
+import {
+    getMyListings,
+    deleteListing,
+    markAsSold,
+    type ListingItem
+} from '../../api/listingsService';
 
 type FilterType = 'All' | 'Active' | 'Sold';
 
@@ -77,6 +82,24 @@ export default function MyListingsContent() {
         } catch (err) {
             console.error('Failed to delete listing:', err);
             alert('An error occurred while deleting the listing.');
+        }
+    };
+
+    const handleMarkAsSold = async (listing: ListingItem) => {
+        const buyerEmail = window.prompt('Enter the buyer email:');
+        if (buyerEmail === null) return;
+        const trimmedEmail = buyerEmail.trim();
+        if (!trimmedEmail) {
+            alert('Please enter the buyer email.');
+            return;
+        }
+
+        try {
+            await markAsSold(listing.id, trimmedEmail);
+            fetchListings();
+        } catch (err) {
+            console.error('Failed to mark as sold:', err);
+            alert('Failed to mark as sold. Please try again.');
         }
     };
 
@@ -184,6 +207,7 @@ export default function MyListingsContent() {
                                     {/* Hide Sold button for donation/auction products */}
                                     {!listing.isSold && !listing.isFree && !listing.isNegotiable && (
                                         <button
+                                            onClick={() => handleMarkAsSold(listing)}
                                             className="bg-[#b2c89d] text-white font-bold py-2 px-4 rounded hover:bg-[#9ab589] transition-colors text-sm flex-1 md:flex-none"
                                         >
                                             Sold
@@ -211,5 +235,6 @@ export default function MyListingsContent() {
                 </div>
             )}
         </div>
+
     );
 }

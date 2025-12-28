@@ -20,6 +20,15 @@ export default function Register() {
   } = useRegister();
 
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const isPasswordVisible = showPassword || showRepeatPassword;
+  const togglePasswordVisibility = () => {
+    const nextValue = !isPasswordVisible;
+    setShowPassword(nextValue);
+    setShowRepeatPassword(nextValue);
+  };
+  const showPasswordMismatch =
+    formData.repeatPassword.length > 0 &&
+    formData.password !== formData.repeatPassword;
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-bg dark:bg-bg-dark">
@@ -214,7 +223,7 @@ export default function Register() {
                 <FormInput
                   id="password"
                   name="password"
-                  type={showPassword ? "text" : "password"}
+                  type={isPasswordVisible ? "text" : "password"}
                   placeholder="Password"
                   value={formData.password}
                   onChange={handleInputChange}
@@ -222,10 +231,10 @@ export default function Register() {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
+                  onClick={togglePasswordVisibility}
                   className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
                 >
-                  {showPassword ? "👁️" : "👁️‍🗨️"}
+                  {isPasswordVisible ? "👁️" : "👁️‍🗨️"}
                 </button>
               </div>
             </div>
@@ -242,7 +251,7 @@ export default function Register() {
                 <FormInput
                   id="repeatPassword"
                   name="repeatPassword"
-                  type={showRepeatPassword ? "text" : "password"}
+                  type={isPasswordVisible ? "text" : "password"}
                   placeholder="Repeat Password"
                   value={formData.repeatPassword}
                   onChange={handleInputChange}
@@ -250,12 +259,17 @@ export default function Register() {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowRepeatPassword(!showRepeatPassword)}
+                  onClick={togglePasswordVisibility}
                   className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
                 >
-                  {showRepeatPassword ? "👁️" : "👁️‍🗨️"}
+                  {isPasswordVisible ? "👁️" : "👁️‍🗨️"}
                 </button>
               </div>
+              {showPasswordMismatch && (
+                <p className="mt-1 text-xs text-red-500">
+                  Passwords do not match.
+                </p>
+              )}
             </div>
 
             {/* Terms */}
