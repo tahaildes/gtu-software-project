@@ -28,7 +28,8 @@ public class ReportController {
     @Operation(summary = "Create a report", description = "Submit a report for a product or a user.")
     @PostMapping("/create")
     public RestResponse<Void> createReport(@Valid @RequestBody ReportCreateRequestDTO dto) {
-        return reportService.create(dto);
+        User reporter = getCurrentUser();
+        return reportService.create(dto, reporter);
     }
 
     @Operation(
@@ -82,6 +83,18 @@ public class ReportController {
                                            @RequestParam Long reviewerUserId,
                                            @RequestParam String adminNotes) {
         return reportService.delete(id, reviewerUserId, adminNotes);
+    }
+
+    private User getCurrentUser() {
+        Object principal = SecurityContextHolder.getContext().getAuthentication() != null
+                ? SecurityContextHolder.getContext().getAuthentication().getPrincipal()
+                : null;
+
+        if (!(principal instanceof User)) {
+            throw new BusinessException("Authentication required.", HttpStatus.UNAUTHORIZED);
+        }
+
+        return (User) principal;
     }
 
 }

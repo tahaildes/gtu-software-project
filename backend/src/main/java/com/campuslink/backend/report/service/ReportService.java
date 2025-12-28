@@ -24,8 +24,10 @@ public class ReportService {
     private final UserService userService;
     private final ProductService productService;
 
-    public RestResponse<Void> create(final ReportCreateRequestDTO dto) {
-        User reporter = userService.findByIdInternal(dto.reporterUserId());
+    public RestResponse<Void> create(final ReportCreateRequestDTO dto, final User reporter) {
+        if (reporter == null) {
+            throw new BusinessException("Authentication required.");
+        }
 
         Product reportedProduct = null;
         User reportedUser = null;

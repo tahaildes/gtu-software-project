@@ -55,7 +55,6 @@ class ReportCreateActionsTest {
     void shouldCreateReportWithCorrectFields() {
         // Given
         ReportCreateRequestDTO dto = new ReportCreateRequestDTO(
-                1L, // reporterUserId
                 1L, // reportedProductId
                 2L, // reportedUserId
                 "SPAM",
@@ -83,7 +82,6 @@ class ReportCreateActionsTest {
         // Given
         ReportCreateRequestDTO dto = new ReportCreateRequestDTO(
                 1L,
-                1L,
                 null, // No reported user
                 "INAPPROPRIATE",
                 "Inappropriate listing");
@@ -110,7 +108,6 @@ class ReportCreateActionsTest {
     void shouldCreateReportWithNullProduct() {
         // Given
         ReportCreateRequestDTO dto = new ReportCreateRequestDTO(
-                1L,
                 null, // No product
                 2L,
                 "HARASSMENT",

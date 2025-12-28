@@ -1,14 +1,9 @@
 package com.campuslink.backend.report.dto.request;
 
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 
 public record ReportCreateRequestDTO(
-
-        @NotNull
-        Long reporterUserId,
-
         Long reportedProductId,
 
         Long reportedUserId,

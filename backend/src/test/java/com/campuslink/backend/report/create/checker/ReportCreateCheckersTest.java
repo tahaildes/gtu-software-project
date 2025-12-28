@@ -28,7 +28,6 @@ class ReportCreateCheckersTest {
         void shouldThrowWhenNoTargetProvided() {
             // Given - Both productId and userId are null
             ReportCreateRequestDTO dto = new ReportCreateRequestDTO(
-                    1L, // reporterUserId
                     null, // reportedProductId
                     null, // reportedUserId
                     "SPAM",
@@ -45,7 +44,6 @@ class ReportCreateCheckersTest {
         void shouldPassWhenProductIdProvided() {
             // Given
             ReportCreateRequestDTO dto = new ReportCreateRequestDTO(
-                    1L,
                     1L, // reportedProductId
                     null,
                     "SPAM",
@@ -61,7 +59,6 @@ class ReportCreateCheckersTest {
         void shouldPassWhenUserIdProvided() {
             // Given
             ReportCreateRequestDTO dto = new ReportCreateRequestDTO(
-                    1L,
                     null,
                     2L, // reportedUserId
                     "HARASSMENT",
@@ -77,7 +74,6 @@ class ReportCreateCheckersTest {
         void shouldPassWhenBothProvided() {
             // Given
             ReportCreateRequestDTO dto = new ReportCreateRequestDTO(
-                    1L,
                     1L, // reportedProductId
                     2L, // reportedUserId
                     "FRAUD",

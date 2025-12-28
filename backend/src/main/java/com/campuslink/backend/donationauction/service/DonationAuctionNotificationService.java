@@ -46,7 +46,7 @@ public class DonationAuctionNotificationService {
             messageBuilder.append("Delivery Method: ").append(product.getDeliveryMethod()).append("\n");
         }
 
-        String reportLink = reportLinkService.buildReportLink(winner.getId(), product.getId());
+        String reportLink = reportLinkService.buildReportLink(product.getId());
         messageBuilder.append("\nPlease contact the donor to arrange delivery.")
                 .append("\nIf anything goes wrong with the delivery, you can report it here: ")
                 .append(reportLink)
