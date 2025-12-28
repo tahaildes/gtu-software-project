@@ -112,8 +112,16 @@ export default function MyBidsContent() {
 
                 const response = await getMyBids({ status: statusParam, pageSize: 50 });
 
+                // Group bids by productId and keep only the latest bid for each product
+                const bidsByProduct = new Map<number, MyBid>();
+                response.content.forEach(bid => {
+                    const existingBid = bidsByProduct.get(bid.productId);
+                    if (!existingBid || new Date(bid.bidCreatedAt) > new Date(existingBid.bidCreatedAt)) {
+                        bidsByProduct.set(bid.productId, bid);
+                    }
+                });
 
-                let filteredBids = response.content;
+                let filteredBids = Array.from(bidsByProduct.values());
                 if (activeFilter === 'Won') {
                     filteredBids = filteredBids.filter(bid => bid.isWinning);
                 } else if (activeFilter === 'Lost') {
@@ -186,8 +194,19 @@ export default function MyBidsContent() {
                     })
                 );
 
-                // Apply filters
-                let filteredBids = enrichedBids;
+                // Group bids by productId and keep only the latest bid for each product
+                const bidsByProduct = new Map<number, typeof enrichedBids[0]>();
+                enrichedBids.forEach(bid => {
+                    if (bid.productId) {
+                        const existingBid = bidsByProduct.get(bid.productId);
+                        if (!existingBid || new Date(bid.createdAt) > new Date(existingBid.createdAt)) {
+                            bidsByProduct.set(bid.productId, bid);
+                        }
+                    }
+                });
+
+                // Apply filters on deduplicated bids
+                let filteredBids = Array.from(bidsByProduct.values());
                 if (activeFilter === 'Won') {
                     filteredBids = filteredBids.filter(bid => {
                         const status = getDonationBidStatus(bid);

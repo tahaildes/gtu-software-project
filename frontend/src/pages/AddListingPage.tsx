@@ -8,7 +8,7 @@ import { useAuth } from "../hooks/useAuth";
 import { fetchCategories, fetchSubcategories } from "../api/categories";
 import type { CategoryResponseDTO, SubCategoryResponseDTO } from "../types/api";
 import { updateListing } from "../api/listingsService";
-import { Trash2, Star } from "lucide-react";
+import { Trash2, Star, Loader2 } from "lucide-react";
 
 const MAX_IMAGES = 5;
 
@@ -460,9 +460,7 @@ export default function AddListingPage(): JSX.Element {
 
       {pageLoading && (
         <div className="flex items-center justify-center min-h-screen">
-          <span className="material-symbols-outlined animate-spin text-4xl text-[#558f9e]">
-            progress_activity
-          </span>
+          <Loader2 size={48} className="animate-spin text-[#558f9e]" />
         </div>
       )}
 

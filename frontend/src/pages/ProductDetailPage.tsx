@@ -20,6 +20,7 @@ import {
   Tag,
   X,
   HandHeart,
+  Loader2,
 } from "lucide-react";
 import type { ProductDto } from "../types/ProductDto";
 import Header from "../components/Header";
@@ -308,8 +309,6 @@ export default function ProductDetailPage() {
     };
   }, [product, sellerContactInfo]);
 
-  if (loading) return <div className="p-8">Loading...</div>;
-  if (!product) return <div className="p-8">Product not found.</div>;
 
   async function toggleFavorite() {
     // Check if user is authenticated
@@ -473,6 +472,18 @@ export default function ProductDetailPage() {
       description: description || undefined,
     });
   };
+
+  // Show loading state while product is being fetched
+  if (loading || !product) {
+    return (
+      <>
+        <Header />
+        <div className="flex items-center justify-center min-h-screen">
+          <Loader2 size={48} className="animate-spin text-[#558f9e]" />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -651,7 +662,7 @@ export default function ProductDetailPage() {
                           <p className="text-xl font-bold text-gray-900 dark:text-white">
                             {product.createdAt
                               ? new Date(product.createdAt).toLocaleDateString(
-                                "tr-TR",
+                                "en-US",
                                 {
                                   year: "numeric",
                                   month: "long",
@@ -1180,7 +1191,7 @@ export default function ProductDetailPage() {
                               <p className="text-[11px] text-gray-500 dark:text-gray-400">
                                 {p.createdAt
                                   ? new Date(p.createdAt).toLocaleDateString(
-                                    "tr-TR"
+                                    "en-US"
                                   )
                                   : ""}
                               </p>
