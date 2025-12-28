@@ -41,6 +41,11 @@ export default function MyListingsContent() {
     const [error, setError] = useState<string | null>(null);
     const [totalElements, setTotalElements] = useState(0);
     const [activeFilter, setActiveFilter] = useState<FilterType>('All');
+    const [isSoldModalOpen, setIsSoldModalOpen] = useState(false);
+    const [selectedListing, setSelectedListing] = useState<ListingItem | null>(null);
+    const [buyerEmail, setBuyerEmail] = useState('');
+    const [soldError, setSoldError] = useState<string | null>(null);
+    const [isMarkingSold, setIsMarkingSold] = useState(false);
 
     const filters: FilterType[] = ['All', 'Active', 'Sold'];
 
@@ -85,25 +90,44 @@ export default function MyListingsContent() {
         }
     };
 
-    const handleMarkAsSold = async (listing: ListingItem) => {
-        const buyerEmail = window.prompt('Enter the buyer email:');
-        if (buyerEmail === null) return;
+    const openSoldModal = (listing: ListingItem) => {
+        setSelectedListing(listing);
+        setBuyerEmail('');
+        setSoldError(null);
+        setIsSoldModalOpen(true);
+    };
+
+    const closeSoldModal = () => {
+        setIsSoldModalOpen(false);
+        setSelectedListing(null);
+        setBuyerEmail('');
+        setSoldError(null);
+    };
+
+    const handleMarkAsSold = async () => {
+        if (!selectedListing) return;
         const trimmedEmail = buyerEmail.trim();
         if (!trimmedEmail) {
-            alert('Please enter the buyer email.');
+            setSoldError('Please enter the buyer email.');
             return;
         }
 
+        setSoldError(null);
+        setIsMarkingSold(true);
         try {
-            await markAsSold(listing.id, trimmedEmail);
+            await markAsSold(selectedListing.id, trimmedEmail);
+            closeSoldModal();
             fetchListings();
         } catch (err) {
             console.error('Failed to mark as sold:', err);
-            alert('Failed to mark as sold. Please try again.');
+            setSoldError('Failed to mark as sold. Please try again.');
+        } finally {
+            setIsMarkingSold(false);
         }
     };
 
     return (
+        <>
         <div
             className="bg-white dark:bg-gray-900/50 rounded-lg shadow-sm p-6 md:p-8"
             style={{ boxShadow: '0 1px 2px 0 #b2c89d' }}
@@ -207,7 +231,7 @@ export default function MyListingsContent() {
                                     {/* Hide Sold button for donation/auction products */}
                                     {!listing.isSold && !listing.isFree && !listing.isNegotiable && (
                                         <button
-                                            onClick={() => handleMarkAsSold(listing)}
+                                            onClick={() => openSoldModal(listing)}
                                             className="bg-[#b2c89d] text-white font-bold py-2 px-4 rounded hover:bg-[#9ab589] transition-colors text-sm flex-1 md:flex-none"
                                         >
                                             Sold
@@ -236,5 +260,57 @@ export default function MyListingsContent() {
             )}
         </div>
 
+        {/* Sold Modal */}
+        {isSoldModalOpen && selectedListing && (
+            <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+                onClick={closeSoldModal}
+            >
+                <div
+                    className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <h3 className="text-lg font-bold text-gray-900">
+                        Mark as Sold
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-600">
+                        Enter the buyer email for <span className="font-semibold">{selectedListing.title}</span>.
+                    </p>
+
+                    <label className="mt-4 block text-sm font-medium text-gray-700">
+                        Buyer email
+                    </label>
+                    <input
+                        type="email"
+                        value={buyerEmail}
+                        onChange={(e) => setBuyerEmail(e.target.value)}
+                        className="mt-2 w-full rounded-lg border border-[#469088]/40 px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#558f9e]/40"
+                        placeholder="buyer@gtu.edu.tr"
+                    />
+
+                    {soldError && (
+                        <p className="mt-2 text-sm text-red-600">{soldError}</p>
+                    )}
+
+                    <div className="mt-6 flex gap-3">
+                        <button
+                            className="flex-1 rounded-lg border border-[#469088]/40 px-4 py-2 text-sm font-semibold text-[#469088] transition hover:bg-[#469088]/10"
+                            onClick={closeSoldModal}
+                            disabled={isMarkingSold}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            className="flex-1 rounded-lg bg-[#558f9e] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#469088] disabled:cursor-not-allowed disabled:opacity-70"
+                            onClick={handleMarkAsSold}
+                            disabled={isMarkingSold}
+                        >
+                            {isMarkingSold ? 'Saving...' : 'Confirm'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
+        </>
     );
 }
