@@ -67,14 +67,7 @@ const App: React.FC = () => {
             }
           />
 
-          <Route
-            path="/report"
-            element={
-              <ProtectedRoute>
-                <ReportProblemPage />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/report" element={<ReportProblemPage />} />
 
           {/* Public profile view for other users */}
           <Route path="/user/:userId" element={<ProfileView />} />

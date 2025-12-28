@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Mail, X, Users } from "lucide-react";
 
 import productsService from "../api/productsService";
 import * as reportService from "../api/reportService";
+import Header from "../components/Header";
+import LoginModal from "../components/LoginModal";
+import { useAuth } from "../hooks/useAuth";
 import type { ProductDto } from "../types/ProductDto";
 
 type ReasonOption = {
@@ -12,28 +15,45 @@ type ReasonOption = {
 };
 
 const reasonOptions: ReasonOption[] = [
-  { label: "Item did not arrive", value: "NOT_RECEIVED" },
-  { label: "Item arrived damaged", value: "DAMAGED" },
-  { label: "Received the wrong item", value: "WRONG_ITEM" },
-  { label: "Missing accessories or parts", value: "MISSING_PARTS" },
-  { label: "Pickup location issue", value: "PICKUP_ISSUE" },
-  { label: "Other", value: "OTHER" },
+  { label: "Not Received", value: "Not Received" },
+  { label: "Damaged", value: "Damaged" },
+  { label: "Wrong Item", value: "Wrong Item" },
+  { label: "Missing Parts", value: "Missing Parts" },
+  { label: "Pickup Issue", value: "Pickup Issue" },
+  { label: "Other", value: "Other" },
 ];
 
 const descriptionLimit = 500;
 
+const getProductPriceDisplay = (product: ProductDto | null): string => {
+  if (!product) return "—";
+  if (product.isFree) return "Free";
+  if (product.donationEndTime) return `${product.price || 0} Points (Donation)`;
+  if (product.auctionEndTime) return `₺${product.price || 0} (Auction)`;
+  return `₺${product.price || 0}`;
+};
+
+const teamMembers = [
+  { name: "Taha Emirhan İldeş", email: "t.ildes2023@gtu.edu.tr" },
+  { name: "Buse Koca", email: "b.koca2022@gtu.edu.tr" },
+  { name: "Ahmet Faruk Kemal Keskinsoy", email: "a.keskinsoy2019@gtu.edu.tr" },
+  { name: "Hamdi Enes Taşınma", email: "h.tasinma2023@gtu.edu.tr" },
+  { name: "Emirhan Çalışkan", email: "ecaliskan2022@gtu.edu.tr" },
+];
+
 export default function ReportProblemPage() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { user } = useAuth();
   const [product, setProduct] = useState<ProductDto | null>(null);
   const [productError, setProductError] = useState<string | null>(null);
-  const [isLoadingProduct, setIsLoadingProduct] = useState(false);
 
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
   const productId = useMemo(() => {
     const raw = searchParams.get("productId");
@@ -47,12 +67,13 @@ export default function ReportProblemPage() {
     product?.images?.[0]?.url ||
     "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23b2c89d'/><stop offset='1' stop-color='%23558f9e'/></linearGradient></defs><rect width='160' height='160' rx='24' fill='url(%23g)'/><path d='M45 105l25-25 18 18 27-27 35 34' stroke='%23f9f9f9' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>";
 
-  const productDate = product?.createdAt ? new Date(product.createdAt) : null;
-  const sellerName = product?.user
-    ? `${product.user.firstName ?? ""} ${product.user.lastName ?? ""}`.trim()
+  const sellerName = product
+    ? `${(product as any).sellerFirstName ?? product.user?.firstName ?? ""
+      } ${(product as any).sellerLastName ?? product.user?.lastName ?? ""}`.trim()
     : "";
+
   const sellerId =
-    product?.user?.id ?? (product as { userId?: number } | null)?.userId;
+    (product as any)?.sellerId ?? product?.user?.id ?? null;
 
   useEffect(() => {
     if (!productId) {
@@ -64,7 +85,6 @@ export default function ReportProblemPage() {
     let isActive = true;
     const controller = new AbortController();
 
-    setIsLoadingProduct(true);
     setProductError(null);
 
     productsService
@@ -82,7 +102,6 @@ export default function ReportProblemPage() {
       })
       .finally(() => {
         if (!isActive) return;
-        setIsLoadingProduct(false);
       });
 
     return () => {
@@ -131,109 +150,121 @@ export default function ReportProblemPage() {
   };
 
   return (
-    <div
-      className="min-h-screen bg-[#f9f9f9] text-slate-700"
-      style={{ fontFamily: '"Manrope", "Helvetica Neue", Arial, sans-serif' }}
-    >
-      <header className="border-b border-[#469088]/20 bg-white/70 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#469088]/40 bg-[#e0e1c6] text-sm font-semibold text-[#469088]">
-              CL
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-slate-700">
-                University Marketplace
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header searchDisabled={true} />
+
+      <main className="container mx-auto px-4 py-10">
+        <div className="max-w-3xl mx-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-gradient-to-br from-[#558f9e]/5 to-[#469088]/5 dark:from-[#558f9e]/10 dark:to-[#469088]/10 px-6 py-8 sm:px-10">
+              <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">
+                Report a Problem
+              </h1>
+              <p className="mt-3 text-base text-gray-600 dark:text-gray-300">
+                We're sorry to hear you're having issues. Please let us know
+                what went wrong with your item so we can help resolve it.
               </p>
-              <p className="text-xs text-slate-500">CampusLink</p>
             </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#469088] transition hover:text-[#558f9e]"
-              type="button"
-              onClick={() => navigate(-1)}
-            >
-              <ArrowLeft size={16} />
-              Back to Orders
-            </button>
-            <div className="h-9 w-9 rounded-full border border-[#469088]/30 bg-[#e0e1c6]" />
-          </div>
-        </div>
-      </header>
 
-      <main className="flex flex-col items-center px-4 py-10">
-        <div className="w-full max-w-2xl">
-          <div className="rounded-[26px] border border-[#469088]/30 bg-[#e0e1c6] shadow-[0_25px_60px_-45px_rgba(58,93,97,0.7)]">
-            <div className="p-7 sm:p-10">
-              <div>
-                <h1
-                  className="text-2xl font-semibold text-slate-700 sm:text-3xl"
-                  style={{
-                    fontFamily: '"Fraunces", "Georgia", serif',
-                    letterSpacing: "-0.01em",
-                  }}
-                >
-                  Report a Problem
-                </h1>
-                <p className="mt-3 text-sm text-slate-600 sm:text-base">
-                  We are sorry to hear you are having issues. Please let us know
-                  what went wrong with your auction or donation item so we can
-                  help resolve it.
-                </p>
-              </div>
+            <div className="p-6 sm:p-10">
 
-              <div className="mt-6 rounded-2xl border border-[#469088]/30 bg-[#f9f9f9] p-4 sm:p-5">
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   <img
                     alt={product?.title ?? "Product thumbnail"}
-                    className="h-20 w-20 rounded-2xl border border-[#469088]/40 object-cover shadow-sm"
+                    className="h-24 w-24 rounded-xl object-cover shadow-md ring-2 ring-gray-200 dark:ring-gray-600"
                     src={thumbnailUrl}
                   />
-                  <div>
-                    <p className="text-base font-semibold text-slate-700 sm:text-lg">
+                  <div className="flex-1">
+                    <p className="text-lg font-bold text-gray-900 dark:text-white">
                       {product?.title || "Loading product..."}
                     </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                      {productId && <span>#{productId}</span>}
-                      {productDate && (
-                        <span>{productDate.toLocaleDateString()}</span>
-                      )}
-                      {isLoadingProduct && <span>Loading details...</span>}
-                    </div>
-                    {sellerName && (
-                      <p className="mt-1 text-xs text-slate-500">
-                        Seller: {sellerName}
-                      </p>
+
+                    {/* Product Details Grid */}
+                    {product && (
+                      <div className="mt-3 text-sm">
+                        {product.category?.name && (
+                          <div className="mb-2">
+                            <span className="font-semibold text-gray-700 dark:text-gray-300">Category:</span>{" "}
+                            <span className="text-gray-600 dark:text-gray-400">
+                              {product.category.name}
+                              {product.subCategory?.name && ` / ${product.subCategory.name}`}
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                          {/* Left Column */}
+                          <div className="space-y-2">
+                            {sellerName && (
+                              <div>
+                                <span className="font-semibold text-gray-700 dark:text-gray-300">Seller:</span>{" "}
+                                <span className="text-gray-600 dark:text-gray-400">{sellerName}</span>
+                              </div>
+                            )}
+
+                            {product.meetingLocation && (
+                              <div>
+                                <span className="font-semibold text-gray-700 dark:text-gray-300">Pickup Location:</span>{" "}
+                                <span className="text-gray-600 dark:text-gray-400">{product.meetingLocation}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Right Column */}
+                          <div className="space-y-2">
+                            <div>
+                              <span className="font-semibold text-gray-700 dark:text-gray-300">Price:</span>{" "}
+                              <span className="text-gray-600 dark:text-gray-400">
+                                {getProductPriceDisplay(product)}
+                              </span>
+                            </div>
+
+                            {product.conditionStatus && (
+                              <div>
+                                <span className="font-semibold text-gray-700 dark:text-gray-300">Condition:</span>{" "}
+                                <span className="text-gray-600 dark:text-gray-400">{product.conditionStatus}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>
                 {productError && (
-                  <p className="mt-3 text-sm text-[#3f7f78]">
-                    {productError}
-                  </p>
+                  <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                    <p className="text-sm text-red-700 dark:text-red-400">
+                      {productError}
+                    </p>
+                  </div>
                 )}
               </div>
 
               {submitError && (
-                <div className="mt-5 rounded-2xl border border-[#469088]/40 bg-[#f9f9f9] p-4 text-sm text-slate-600">
-                  {submitError}
+                <div className="mt-5 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                  <p className="text-sm text-red-700 dark:text-red-400 font-medium">
+                    {submitError}
+                  </p>
                 </div>
               )}
 
               {submitSuccess && (
-                <div className="mt-5 rounded-2xl border border-[#b2c89d] bg-[#b2c89d]/40 p-4 text-sm text-slate-600">
-                  {submitSuccess}
+                <div className="mt-5 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+                  <p className="text-sm text-green-700 dark:text-green-400 font-medium">
+                    {submitSuccess}
+                  </p>
                 </div>
               )}
 
-              <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
-                <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">
+              <form className="mt-6 space-y-6" onSubmit={handleSubmit}>
+                <div>
+                  <label htmlFor="reason-select" className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                     What is the issue?
-                  </span>
+                  </label>
                   <select
-                    className="mt-2 w-full rounded-xl border border-[#469088]/40 bg-[#f9f9f9] px-3 py-2 text-sm text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#558f9e]/40"
+                    id="reason-select"
+                    className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-3 pr-10 text-sm text-gray-900 dark:text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-[#558f9e] focus:border-transparent transition-all appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] dark:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%239ca3af%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_0.5rem_center] bg-no-repeat"
                     value={reason}
                     onChange={(event) => setReason(event.target.value)}
                     required
@@ -247,45 +278,141 @@ export default function ReportProblemPage() {
                       </option>
                     ))}
                   </select>
-                </label>
+                </div>
 
-                <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">
+                <div>
+                  <label htmlFor="description-textarea" className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                     Description
-                  </span>
+                  </label>
                   <textarea
-                    className="mt-2 min-h-[160px] w-full resize-none rounded-xl border border-[#469088]/40 bg-[#f9f9f9] px-3 py-3 text-sm text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#558f9e]/40"
+                    id="description-textarea"
+                    className="min-h-[180px] w-full resize-none rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#558f9e] focus:border-transparent transition-all"
                     placeholder="Please provide as much detail as possible. If the item is damaged, describe the extent of the damage."
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     maxLength={descriptionLimit}
                     required
                   />
-                  <p className="mt-1 text-right text-xs text-slate-500">
+                  <p className="mt-2 text-right text-xs text-gray-500 dark:text-gray-400">
                     {description.length}/{descriptionLimit} characters
                   </p>
-                </label>
+                </div>
 
-                <button
-                  className="inline-flex w-full items-center justify-center rounded-xl bg-[#558f9e] px-6 py-3 text-sm font-semibold text-[#f9f9f9] shadow-[0_15px_30px_-20px_rgba(73,127,136,0.9)] transition hover:bg-[#4d8190] focus:outline-none focus:ring-2 focus:ring-[#558f9e]/40 disabled:cursor-not-allowed disabled:bg-[#7aa9b3]"
-                  type="submit"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? "Submitting..." : "Submit Report"}
-                </button>
-
-                <p className="text-xs text-slate-500">
-                  By submitting this report, you agree to our terms of service
-                  regarding dispute resolution.
-                </p>
+                {user ? (
+                  <button
+                    className="w-full rounded-lg bg-gradient-to-r from-[#558f9e] to-[#469088] px-6 py-3.5 text-sm font-bold text-white shadow-lg hover:shadow-xl hover:from-[#469088] hover:to-[#3a7f7a] focus:outline-none focus:ring-2 focus:ring-[#558f9e] focus:ring-offset-2 dark:focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                    type="submit"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? "Submitting..." : "Submit Report"}
+                  </button>
+                ) : (
+                  <button
+                    className="w-full rounded-lg bg-gradient-to-r from-[#558f9e] to-[#469088] px-6 py-3.5 text-sm font-bold text-white shadow-lg hover:shadow-xl hover:from-[#469088] hover:to-[#3a7f7a] focus:outline-none focus:ring-2 focus:ring-[#558f9e] focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                    type="button"
+                    onClick={() => setShowLoginModal(true)}
+                  >
+                    Login to Report
+                  </button>
+                )}
               </form>
             </div>
           </div>
-          <p className="mt-6 text-center text-xs text-slate-500">
-            Need help with this form? Contact Support
+          <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
+            Need help with this form? <button onClick={() => setShowContactModal(true)} className="text-[#558f9e] hover:text-[#469088] font-semibold hover:underline transition">Contact Support</button>
           </p>
         </div>
       </main>
+
+      {/* Contact Us Modal */}
+      {showContactModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setShowContactModal(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setShowContactModal(false);
+          }}
+        >
+          <div
+            role="document"
+            className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md transform transition-all"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="bg-gradient-to-r from-[#558f9e] to-[#469088] p-6 rounded-t-2xl flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Users size={24} className="text-white" />
+                </div>
+                <div>
+                  <h3 id="contact-modal-title" className="text-xl font-bold text-white">Contact Us</h3>
+                  <p className="text-sm text-white/80">Our Development Team</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowContactModal(false)}
+                className="text-white/80 hover:text-white transition-colors p-1"
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
+              {teamMembers.map((member) => (
+                <div
+                  key={member.email}
+                  className="group bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-800/50 rounded-xl p-4 hover:shadow-md transition-all duration-200"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-[#558f9e] to-[#469088] flex items-center justify-center shadow-md">
+                      <span className="text-white font-bold text-sm">
+                        {member.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                        {member.name}
+                      </p>
+                      <a
+                        href={`mailto:${member.email}`}
+                        className="text-xs text-[#558f9e] hover:text-[#469088] dark:text-[#b2c89d] dark:hover:text-[#c4d8af] transition-colors flex items-center gap-1"
+                      >
+                        <Mail size={12} />
+                        {member.email}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 pb-6">
+              <p className="text-xs text-center text-gray-500 dark:text-gray-400 mb-4">
+                PentaLink
+              </p>
+              <button
+                onClick={() => setShowContactModal(false)}
+                className="w-full py-3 px-4 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Login Modal */}
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        message="Please log in to report a problem with this item"
+      />
     </div>
   );
 }
