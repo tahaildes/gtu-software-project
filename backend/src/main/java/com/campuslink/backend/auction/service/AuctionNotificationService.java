@@ -45,7 +45,7 @@ public class AuctionNotificationService {
             messageBuilder.append("Delivery Method: ").append(product.getDeliveryMethod()).append("\n");
         }
 
-        String reportLink = reportLinkService.buildReportLink(winner.getId(), product.getId());
+        String reportLink = reportLinkService.buildReportLink(product.getId());
         messageBuilder.append("\nPlease contact the seller to arrange delivery.")
                 .append("\nIf the product is not delivered or is incorrect, you can report it here: ")
                 .append(reportLink)

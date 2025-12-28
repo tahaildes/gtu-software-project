@@ -1,7 +1,6 @@
 import api from "./axios";
 
 export interface ReportListingRequest {
-  reporterUserId: number;
   reportedProductId: number;
   reportedUserId?: number;
   reason: string;

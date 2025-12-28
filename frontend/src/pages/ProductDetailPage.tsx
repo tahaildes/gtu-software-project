@@ -466,7 +466,6 @@ export default function ProductDetailPage() {
     if (!user?.userId || !product?.id) return;
 
     await reportService.reportListing({
-      reporterUserId: user.userId,
       reportedProductId: product.id,
       reportedUserId: product.userId,
       reason,

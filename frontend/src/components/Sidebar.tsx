@@ -10,11 +10,14 @@ import {
   Shirt,
   Gamepad2,
   ChevronDown,
-  X,
   ChevronRight,
+  PenTool,
+  Dumbbell,
+  Headphones,
+  Camera,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
-import { createPortal } from "react-dom";
 import { fetchSubcategories } from "../api/categories";
 import type { SubCategoryResponseDTO } from "../types/api";
 
@@ -55,14 +58,18 @@ const PRODUCT_CONDITIONS = [
 function getIconComponentForCategory(name?: string) {
   if (!name) return Tag;
   const key = name.toLowerCase();
+
+  // Main categories
+  if (key.includes("kitap") || key.includes("book")) return BookOpen;
   if (
     key.includes("elektronik") ||
     key.includes("laptop") ||
     key.includes("electronics")
   )
     return Laptop;
-  if (key.includes("kitap") || key.includes("book")) return BookOpen;
   if (
+    key.includes("home") ||
+    key.includes("living") ||
     key.includes("mobilya") ||
     key.includes("koltuk") ||
     key.includes("döşeme") ||
@@ -70,109 +77,63 @@ function getIconComponentForCategory(name?: string) {
   )
     return Armchair;
   if (
+    key.includes("stationery") ||
+    key.includes("office") ||
+    key.includes("kırtasiye")
+  )
+    return PenTool;
+  if (
+    key.includes("clothing") ||
+    key.includes("accessories") ||
     key.includes("giyim") ||
     key.includes("elbise") ||
-    key.includes("tişört") ||
-    key.includes("clothing")
+    key.includes("tişört")
   )
     return Shirt;
-  if (key.includes("oyun") || key.includes("konsol") || key.includes("gaming"))
+  if (
+    key.includes("sports") ||
+    key.includes("hobbies") ||
+    key.includes("spor") ||
+    key.includes("fitness")
+  )
+    return Dumbbell;
+  if (
+    key.includes("music") ||
+    key.includes("audio") ||
+    key.includes("müzik") ||
+    key.includes("ses")
+  )
+    return Headphones;
+  if (
+    key.includes("gaming") ||
+    key.includes("console") ||
+    key.includes("oyun") ||
+    key.includes("konsol")
+  )
     return Gamepad2;
+  if (
+    key.includes("photography") ||
+    key.includes("camera") ||
+    key.includes("fotoğraf") ||
+    key.includes("kamera")
+  )
+    return Camera;
+  if (
+    key.includes("cosmetics") ||
+    key.includes("personal care") ||
+    key.includes("kozmetik") ||
+    key.includes("bakım")
+  )
+    return Sparkles;
+
+  // Special filters
   if (key.includes("bağış") || key.includes("donate")) return Heart;
   if (key.includes("müzayede") || key.includes("auction")) return Gavel;
+
   return Tag;
 }
 
-// Modal untuk semua kategori
-function CategoriesModal({
-  isOpen,
-  onClose,
-  categories,
-  selectedCategory,
-  onSelectCategory,
-  onQuickFilter,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  categories: CategoryDTO[];
-  selectedCategory: string | null;
-  onSelectCategory: (catId: string | null, catLabel?: string | null) => void;
-  onQuickFilter: (filters: Record<string, any> | null, label?: string) => void;
-}) {
-  if (!isOpen) return null;
 
-  const handleSelect = (cat: CategoryDTO) => {
-    const key = String(cat.id);
-    const next =
-      selectedCategory !== null && selectedCategory === key ? null : key;
-    onSelectCategory(next, next ? cat.name ?? null : null);
-    onQuickFilter(null);
-    onClose();
-  };
-
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40 dark:bg-black/60"
-        onClick={onClose}
-      />
-
-      {/* Modal */}
-      <div className="relative w-full bg-white dark:bg-gray-900 rounded-t-2xl shadow-2xl max-h-[80vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            All Categories
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition"
-          >
-            <X size={20} className="text-gray-700 dark:text-gray-300" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="overflow-y-auto flex-1 p-4">
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-            {categories.map((cat) => {
-              const Icon = getIconComponentForCategory(cat.name);
-              const key = String(cat.id);
-              const active = selectedCategory === key;
-
-              return (
-                <button
-                  key={key}
-                  onClick={() => handleSelect(cat)}
-                  className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${active
-                    ? "bg-[#558f9e]/25 ring-2 ring-[#558f9e]"
-                    : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/60 dark:hover:bg-gray-700"
-                    }`}
-                  title={cat.description ?? cat.name}
-                >
-                  {cat.iconUrl ? (
-                    <img
-                      src={cat.iconUrl}
-                      alt={cat.name}
-                      className="w-8 h-8 object-contain"
-                    />
-                  ) : (
-                    <Icon size={24} className="text-[#558f9e]" />
-                  )}
-                  <span className="mt-1 text-xs font-medium text-gray-700 dark:text-gray-300 text-center line-clamp-2">
-                    {cat.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>,
-    document.body
-  );
-}
 
 // Price Range Filter
 function PriceFilter({
@@ -261,7 +222,7 @@ export default function Sidebar({
   const reservedPoints = user?.reservedPoints ?? 0;
   const availablePoints = totalPoints - reservedPoints;
 
-  const [showAllCategoriesModal, setShowAllCategoriesModal] = useState(false);
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -442,7 +403,8 @@ export default function Sidebar({
   };
 
   return (
-    <aside className="col-span-3 space-y-6">
+    <aside className="col-span-3 space-y-6 sticky top-8 self-start">
+
       {/* Donation Points Card */}
       {user && (
         <div className="bg-gradient-to-br from-[#558f9e]/15 to-[#558f9e]/5 dark:from-[#558f9e]/25 dark:to-[#558f9e]/10 p-5 rounded-xl border border-[#558f9e]/20 dark:border-[#558f9e]/30">
@@ -491,18 +453,10 @@ export default function Sidebar({
                     : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/50 dark:hover:bg-gray-700 hover:shadow-sm"
                     }`}
                 >
-                  {cat.iconUrl ? (
-                    <img
-                      src={cat.iconUrl}
-                      alt={cat.name}
-                      className="w-8 h-8 object-contain"
-                    />
-                  ) : (
-                    <Icon
-                      size={28}
-                      className="text-[#558f9e] dark:text-[#2c9980]"
-                    />
-                  )}
+                  <Icon
+                    size={28}
+                    className="text-[#558f9e] dark:text-[#2c9980]"
+                  />
                   <span
                     className={`mt-2 text-xs font-medium text-center line-clamp-2 ${active
                       ? "text-[#1f5a52] dark:text-[#e6fbf7]"
@@ -517,17 +471,68 @@ export default function Sidebar({
           )}
         </div>
 
-        {/* More Categories Button */}
-        {hasMoreCategories && (
-          <div className="mt-3 px-4">
+        {/* More Categories Button - Only show when collapsed */}
+        {hasMoreCategories && !showAllCategories && (
+          <div className="mt-3">
             <button
-              onClick={() => setShowAllCategoriesModal(true)}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg font-medium hover:bg-[#e0e1c6]/50 dark:hover:bg-gray-700 transition"
+              onClick={() => setShowAllCategories(true)}
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 text-gray-600 dark:text-gray-400 text-sm font-medium hover:text-[#558f9e] dark:hover:text-[#2c9980] transition"
             >
               <span>More Categories</span>
-              <ChevronDown size={18} />
+              <ChevronDown size={16} />
             </button>
           </div>
+        )}
+
+        {/* Expandable Categories */}
+        {showAllCategories && hasMoreCategories && (
+          <>
+            <div className="mt-3 px-4 grid grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
+              {visibleCategories.slice(6).map((cat) => {
+                const Icon = getIconComponentForCategory(cat.name);
+                const key = String(cat.id);
+                const active = selCatStr === key;
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleCategoryClick(cat)}
+                    title={cat.description ?? cat.name}
+                    aria-pressed={active}
+                    className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all transform ${active
+                      ? "bg-gradient-to-b from-[#558f9e]/25 to-[#558f9e]/12 dark:from-[#2c6b63]/30 dark:to-[#2c6b63]/12 shadow-md scale-105 ring-2 ring-[#558f9e] dark:ring-[#2c9980]"
+                      : "bg-gray-100 dark:bg-gray-800 hover:bg-[#e0e1c6]/50 dark:hover:bg-gray-700 hover:shadow-sm"
+                      }`}
+                  >
+                    <Icon
+                      size={28}
+                      className="text-[#558f9e] dark:text-[#2c9980]"
+                    />
+                    <span
+                      className={`mt-2 text-xs font-medium text-center line-clamp-2 ${active
+                        ? "text-[#1f5a52] dark:text-[#e6fbf7]"
+                        : "text-gray-700 dark:text-gray-300"
+                        }`}
+                    >
+                      {cat.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Show Less Button - After all categories */}
+            <div className="mt-3">
+              <button
+                onClick={() => setShowAllCategories(false)}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 text-gray-600 dark:text-gray-400 text-sm font-medium hover:text-[#558f9e] dark:hover:text-[#2c9980] transition"
+              >
+                <span>Show Less</span>
+                <ChevronDown size={16} className="transition-transform rotate-180" />
+              </button>
+            </div>
+          </>
         )}
       </div>
 
@@ -686,15 +691,7 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* Categories Modal */}
-      <CategoriesModal
-        isOpen={showAllCategoriesModal}
-        onClose={() => setShowAllCategoriesModal(false)}
-        categories={visibleCategories}
-        selectedCategory={selCatStr}
-        onSelectCategory={onSelectCategory ?? (() => { })}
-        onQuickFilter={onQuickFilter ?? (() => { })}
-      />
+
     </aside>
   );
 }

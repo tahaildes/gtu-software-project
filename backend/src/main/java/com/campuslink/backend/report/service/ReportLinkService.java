@@ -13,17 +13,15 @@ public class ReportLinkService {
         this.reportBasePath = StringUtils.hasText(reportBasePath) ? reportBasePath : "/report";
     }
 
-    public String buildReportLink(Long userId, Long productId) {
+    public String buildReportLink(Long productId) {
         StringBuilder builder = new StringBuilder(reportBasePath);
         if (!reportBasePath.contains("?")) {
-            builder.append("?userId=").append(userId);
+            builder.append("?productId=").append(productId);
         } else if (reportBasePath.endsWith("?") || reportBasePath.endsWith("&")) {
-            builder.append("userId=").append(userId);
+            builder.append("productId=").append(productId);
         } else {
-            builder.append("&userId=").append(userId);
+            builder.append("&productId=").append(productId);
         }
-
-        builder.append("&productId=").append(productId);
         return builder.toString();
     }
 }

@@ -193,11 +193,10 @@ export default function AdminComplaintsPage() {
                       setStatusFilter("all");
                       setPage(0);
                     }}
-                    className={`flex h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 transition-colors ${
-                      statusFilter === "all"
-                        ? "bg-[#558f9e] text-white"
-                        : "bg-white border border-[#e0e1c6] text-[#1f2937] hover:bg-gray-50"
-                    }`}
+                    className={`flex h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 transition-colors ${statusFilter === "all"
+                      ? "bg-[#558f9e] text-white"
+                      : "bg-white border border-[#e0e1c6] text-[#1f2937] hover:bg-gray-50"
+                      }`}
                   >
                     <p className="text-sm font-medium leading-normal">All</p>
                   </button>
@@ -207,11 +206,10 @@ export default function AdminComplaintsPage() {
                       setStatusFilter("open");
                       setPage(0);
                     }}
-                    className={`flex h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 transition-colors ${
-                      statusFilter === "open"
-                        ? "bg-[#558f9e] text-white"
-                        : "bg-white border border-[#e0e1c6] text-[#1f2937] hover:bg-gray-50"
-                    }`}
+                    className={`flex h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 transition-colors ${statusFilter === "open"
+                      ? "bg-[#558f9e] text-white"
+                      : "bg-white border border-[#e0e1c6] text-[#1f2937] hover:bg-gray-50"
+                      }`}
                   >
                     <p className="text-sm font-medium leading-normal">Open</p>
                   </button>
@@ -221,11 +219,10 @@ export default function AdminComplaintsPage() {
                       setStatusFilter("resolved");
                       setPage(0);
                     }}
-                    className={`flex h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 transition-colors ${
-                      statusFilter === "resolved"
-                        ? "bg-[#558f9e] text-white"
-                        : "bg-white border border-[#e0e1c6] text-[#1f2937] hover:bg-gray-50"
-                    }`}
+                    className={`flex h-12 shrink-0 items-center justify-center rounded-lg px-4 py-2 transition-colors ${statusFilter === "resolved"
+                      ? "bg-[#558f9e] text-white"
+                      : "bg-white border border-[#e0e1c6] text-[#1f2937] hover:bg-gray-50"
+                      }`}
                   >
                     <p className="text-sm font-medium leading-normal">
                       Resolved
@@ -410,7 +407,7 @@ export default function AdminComplaintsPage() {
         {/* Report Detail Modal */}
         {isReportDetailOpen && selectedReport && (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="bg-white rounded-lg shadow-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
               {/* Header */}
               <div className="sticky top-0 bg-white border-b border-[#e0e1c6] px-6 py-4 flex items-center justify-between">
                 <h2 className="text-xl font-bold text-[#1f2937]">
@@ -497,7 +494,7 @@ export default function AdminComplaintsPage() {
                   <label className="block text-sm font-medium text-[#1f2937] mb-2">
                     Description
                   </label>
-                  <p className="text-sm text-[#6b7280] whitespace-pre-wrap">
+                  <p className="text-sm text-[#6b7280] whitespace-pre-wrap break-words">
                     {selectedReport.reportDescription ||
                       "No description provided"}
                   </p>
