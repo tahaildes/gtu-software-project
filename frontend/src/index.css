@@ -14,3 +14,8 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial;
 }
+
+/* Hide scrollbar for sidebar */
+aside::-webkit-scrollbar {
+  display: none;
+}
