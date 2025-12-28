@@ -403,7 +403,7 @@ export default function Sidebar({
   };
 
   return (
-    <aside className="col-span-3 space-y-6 sticky top-8 self-start">
+    <aside className="col-span-3 space-y-6">
 
       {/* Donation Points Card */}
       {user && (

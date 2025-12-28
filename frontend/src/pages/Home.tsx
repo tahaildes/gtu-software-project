@@ -277,21 +277,27 @@ export default function CampusExchange() {
   }, [closeBigCatalog, navigate]);
 
   return (
-    <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden bg-[#f9f9f9] dark:bg-[#101922] font-sans text-gray-800 dark:text-gray-200">
-      <div className="flex h-full grow flex-col">
-        <Header />
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#f9f9f9] dark:bg-[#101922] font-sans text-gray-800 dark:text-gray-200">
+      {/* Fixed Header */}
+      <Header />
 
-        <main className="grid grid-cols-12 gap-8 p-8">
-          <SidebarContainer
-            selectedCategory={selectedCategory}
-            selectedSubcategory={selectedSubcategory}
-            selectedFilterLabel={selectedFilterLabel}
-            onSelectCategory={handleSelectCategory}
-            onSelectSubcategory={handleSelectSubcategory}
-            onQuickFilter={handleQuickFilter}
-          />
+      {/* Scrollable Main Content */}
+      <main className="flex-1 overflow-hidden">
+        <div className="h-full grid grid-cols-12 gap-8 p-8 overflow-hidden">
+          {/* Scrollable Sidebar */}
+          <div className="col-span-3 h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+            <SidebarContainer
+              selectedCategory={selectedCategory}
+              selectedSubcategory={selectedSubcategory}
+              selectedFilterLabel={selectedFilterLabel}
+              onSelectCategory={handleSelectCategory}
+              onSelectSubcategory={handleSelectSubcategory}
+              onQuickFilter={handleQuickFilter}
+            />
+          </div>
 
-          <div className="col-span-9 space-y-6">
+          {/* Scrollable Content Area */}
+          <div className="col-span-9 h-full overflow-y-auto space-y-6">
             {!showBigCatalog ? (
               <>
                 <div
@@ -386,113 +392,114 @@ export default function CampusExchange() {
               </div>
             )}
           </div>
-        </main>
+        </div>
+      </main>
 
-        <footer className="border-t border-[#e0e1c6] dark:border-gray-700 mt-auto py-6 px-10 bg-white dark:bg-gray-900">
-          <div className="grid grid-cols-3 gap-8 items-center">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {stats.totalProducts.toLocaleString()}
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Total Active Listings
-              </p>
-            </div>
-            <div className="text-center">
+      {/* Fixed Footer */}
+      <footer className="border-t border-[#e0e1c6] dark:border-gray-700 py-6 px-10 bg-white dark:bg-gray-900">
+        <div className="grid grid-cols-3 gap-8 items-center">
+          <div className="text-center">
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">
+              {stats.totalProducts.toLocaleString()}
+            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Total Active Listings
+            </p>
+          </div>
+          <div className="text-center">
+            <button
+              onClick={() => setShowContactModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
+            >
+              <Users size={16} />
+              Contact Us
+            </button>
+          </div>
+          <div className="text-center">
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">
+              {stats.totalUsers.toLocaleString()}
+            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Total Registered Users
+            </p>
+          </div>
+        </div>
+      </footer>
+
+      {/* Contact Us Modal */}
+      {showContactModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setShowContactModal(false)}
+        >
+          <div
+            className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md transform transition-all"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="bg-gradient-to-r from-[#558f9e] to-[#469088] p-6 rounded-t-2xl flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Users size={24} className="text-white" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white">Contact Us</h3>
+                  <p className="text-sm text-white/80">Our Development Team</p>
+                </div>
+              </div>
               <button
-                onClick={() => setShowContactModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
+                onClick={() => setShowContactModal(false)}
+                className="text-white/80 hover:text-white transition-colors p-1"
               >
-                <Users size={16} />
-                Contact Us
+                <X size={24} />
               </button>
             </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {stats.totalUsers.toLocaleString()}
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Total Registered Users
-              </p>
-            </div>
-          </div>
-        </footer>
 
-        {/* Contact Us Modal */}
-        {showContactModal && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-            onClick={() => setShowContactModal(false)}
-          >
-            <div
-              className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md transform transition-all"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="bg-gradient-to-r from-[#558f9e] to-[#469088] p-6 rounded-t-2xl flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                    <Users size={24} className="text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-white">Contact Us</h3>
-                    <p className="text-sm text-white/80">Our Development Team</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setShowContactModal(false)}
-                  className="text-white/80 hover:text-white transition-colors p-1"
+            {/* Content */}
+            <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
+              {teamMembers.map((member, index) => (
+                <div
+                  key={index}
+                  className="group bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-800/50 rounded-xl p-4 hover:shadow-md transition-all duration-200"
                 >
-                  <X size={24} />
-                </button>
-              </div>
-
-              {/* Content */}
-              <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
-                {teamMembers.map((member, index) => (
-                  <div
-                    key={index}
-                    className="group bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-800/50 rounded-xl p-4 hover:shadow-md transition-all duration-200"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-[#558f9e] to-[#469088] flex items-center justify-center shadow-md">
-                        <span className="text-white font-bold text-sm">
-                          {member.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
-                        </span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-900 dark:text-white text-sm">
-                          {member.name}
-                        </p>
-                        <a
-                          href={`mailto:${member.email}`}
-                          className="text-xs text-[#558f9e] hover:text-[#469088] dark:text-[#b2c89d] dark:hover:text-[#c4d8af] transition-colors flex items-center gap-1"
-                        >
-                          <Mail size={12} />
-                          {member.email}
-                        </a>
-                      </div>
+                  <div className="flex items-center gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-[#558f9e] to-[#469088] flex items-center justify-center shadow-md">
+                      <span className="text-white font-bold text-sm">
+                        {member.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                        {member.name}
+                      </p>
+                      <a
+                        href={`mailto:${member.email}`}
+                        className="text-xs text-[#558f9e] hover:text-[#469088] dark:text-[#b2c89d] dark:hover:text-[#c4d8af] transition-colors flex items-center gap-1"
+                      >
+                        <Mail size={12} />
+                        {member.email}
+                      </a>
                     </div>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
+            </div>
 
-              {/* Footer */}
-              <div className="px-6 pb-6">
-                <p className="text-xs text-center text-gray-500 dark:text-gray-400 mb-4">
-                  PentaLink
-                </p>
-                <button
-                  onClick={() => setShowContactModal(false)}
-                  className="w-full py-3 px-4 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200"
-                >
-                  Close
-                </button>
-              </div>
+            {/* Footer */}
+            <div className="px-6 pb-6">
+              <p className="text-xs text-center text-gray-500 dark:text-gray-400 mb-4">
+                PentaLink
+              </p>
+              <button
+                onClick={() => setShowContactModal(false)}
+                className="w-full py-3 px-4 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200"
+              >
+                Close
+              </button>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
