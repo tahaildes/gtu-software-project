@@ -1,6 +1,6 @@
 // hooks/useRegister.tsx
-import {useEffect, useRef, useState} from "react";
-import {type RegisterPayloadToSend, registerRequest, sendVerificationCodeRequest,} from "../api/auth";
+import { useEffect, useRef, useState } from "react";
+import { type RegisterPayloadToSend, registerRequest, sendVerificationCodeRequest, } from "../api/auth";
 
 export type LocalRegisterForm = {
   email: string;
@@ -46,6 +46,19 @@ export function useRegister() {
   const [registerError, setRegisterError] = useState<string | null>(null);
   const [registerSuccess, setRegisterSuccess] = useState<string | null>(null);
 
+  // Field-specific validation errors
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    verificationCode?: string;
+    firstName?: string;
+    lastName?: string;
+    faculty?: string;
+    classYear?: string;
+    password?: string;
+    repeatPassword?: string;
+    termsAccepted?: string;
+  }>({});
+
   useEffect(() => {
     // cleanup on unmount
     return () => {
@@ -86,6 +99,14 @@ export function useRegister() {
       ...prev,
       [name]: value,
     }));
+
+    // Clear field-specific error when user starts typing
+    if (fieldErrors[name as keyof typeof fieldErrors]) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        [name]: undefined,
+      }));
+    }
   };
 
   // Yeni: backende email gönderip verification code isteği atar
@@ -114,7 +135,7 @@ export function useRegister() {
       setSendSuccess("Verification code sent.");
 
       // Eğer backend data.expiresInSeconds verdiyse cooldown'u ona göre başlat, yoksa 60s default
-      const ttl = res.data?.expiresInSeconds ?? 900;
+      const ttl = res.data?.expiresInSeconds ?? 60;
       startCooldown(ttl);
     } catch (err: any) {
       console.error("send-code error:", err);
@@ -128,26 +149,65 @@ export function useRegister() {
     e.preventDefault();
     setRegisterError(null);
     setRegisterSuccess(null);
+    setFieldErrors({}); // Clear all field errors
 
-    // Client-side kontroller
-    if (!formData.termsAccepted) {
-      setRegisterError("You must accept the terms of use to register.");
-      return;
+    const errors: typeof fieldErrors = {};
+
+    // Validate email
+    if (formData.email) {
+      const gtuEmailRegex = /^[A-Za-z0-9._%+-]+@gtu\.edu\.tr$/;
+      if (!gtuEmailRegex.test(formData.email)) {
+        errors.email = "Please enter a valid @gtu.edu.tr email address.";
+      }
+    } else {
+      errors.email = "Email is required.";
     }
 
-    if (formData.password !== formData.repeatPassword) {
-      setRegisterError("Passwords do not match.");
-      return;
-    }
-
-    const gtuEmailRegex = /^[A-Za-z0-9._%+-]+@gtu\.edu\.tr$/;
-    if (!gtuEmailRegex.test(formData.email)) {
-      setRegisterError("Please enter a valid @gtu.edu.tr email address.");
-      return;
-    }
-
+    // Validate verification code
     if (!formData.verificationCode) {
-      setRegisterError("Please enter the verification code sent to your email.");
+      errors.verificationCode = "Verification code is required.";
+    }
+
+    // Validate first name
+    if (!formData.firstName) {
+      errors.firstName = "First name is required.";
+    }
+
+    // Validate last name
+    if (!formData.lastName) {
+      errors.lastName = "Last name is required.";
+    }
+
+    // Validate department
+    if (!formData.faculty) {
+      errors.faculty = "Department is required.";
+    }
+
+    // Validate class year
+    if (!formData.classYear) {
+      errors.classYear = "Class year is required.";
+    }
+
+    // Validate password
+    if (!formData.password) {
+      errors.password = "Password is required.";
+    }
+
+    // Validate repeat password
+    if (!formData.repeatPassword) {
+      errors.repeatPassword = "Please repeat your password.";
+    } else if (formData.password !== formData.repeatPassword) {
+      errors.repeatPassword = "Passwords do not match.";
+    }
+
+    // Validate terms
+    if (!formData.termsAccepted) {
+      errors.termsAccepted = "You must accept the terms of use to register.";
+    }
+
+    // If there are any errors, set them and return
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
 
@@ -165,7 +225,7 @@ export function useRegister() {
     };
 
     try {
-        await registerRequest(payloadToSend);
+      await registerRequest(payloadToSend);
 
       // Kayıt başarılı → login sayfasına yönlendir
       setRegisterSuccess("User created successfully.");
@@ -174,10 +234,6 @@ export function useRegister() {
       setRegisterError("Registration failed. Please try again.");
       console.error("register error:", error);
     }
-  };
-
-  const clearRegisterSuccess = () => {
-    setRegisterSuccess(null);
   };
 
   return {
@@ -197,6 +253,6 @@ export function useRegister() {
     cooldown, // seconds remaining
     registerError,
     registerSuccess,
-    clearRegisterSuccess,
+    fieldErrors, // Field-specific validation errors
   };
 }
