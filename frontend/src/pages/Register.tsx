@@ -1,6 +1,8 @@
 // src/pages/Register.tsx
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import FormInput from "../components/FormInput";
 import { useRegister } from "../hooks/useRegister";
 import PrivacyModal from "../components/PrivacyModal";
@@ -18,8 +20,14 @@ export default function Register() {
     isSendingCode,
     codeSent,
     cooldown,
+    sendError,
+    sendSuccess,
+    registerError,
+    registerSuccess,
+    fieldErrors,
   } = useRegister();
 
+  const navigate = useNavigate();
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const isPasswordVisible = showPassword || showRepeatPassword;
   const togglePasswordVisibility = () => {
@@ -27,9 +35,17 @@ export default function Register() {
     setShowPassword(nextValue);
     setShowRepeatPassword(nextValue);
   };
-  const showPasswordMismatch =
-    formData.repeatPassword.length > 0 &&
-    formData.password !== formData.repeatPassword;
+
+  // Auto-redirect to login on successful registration
+  useEffect(() => {
+    if (registerSuccess) {
+      toast.success(registerSuccess);
+      // Redirect after a short delay to let user see the toast
+      setTimeout(() => {
+        navigate("/login");
+      }, 750);
+    }
+  }, [registerSuccess, navigate]);
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-bg dark:bg-bg-dark">
@@ -71,13 +87,12 @@ export default function Register() {
                     }
                 `}
                 >
-                  {isSendingCode
-                    ? "Sending..."
-                    : cooldown > 0
-                      ? `Wait ${cooldown}s`
-                      : codeSent
-                        ? "Resend"
-                        : "Send Code"}
+                  {(() => {
+                    if (isSendingCode) return "Sending...";
+                    if (cooldown > 0) return `Wait ${cooldown}s`;
+                    if (codeSent) return "Resend";
+                    return "Send Code";
+                  })()}
                 </button>
               </div>
 
@@ -85,6 +100,15 @@ export default function Register() {
                 Use your GTÜ email (example@gtu.edu.tr). We will send a
                 verification code.
               </p>
+              {sendError && (
+                <p className="mt-1 text-xs text-red-500">{sendError}</p>
+              )}
+              {!sendError && sendSuccess && (
+                <p className="mt-1 text-xs text-[#469088]">{sendSuccess}</p>
+              )}
+              {fieldErrors.email && (
+                <p className="mt-1 text-xs text-red-500">{fieldErrors.email}</p>
+              )}
             </div>
 
             {/* Verification Code */}
@@ -104,6 +128,9 @@ export default function Register() {
                 onChange={handleInputChange}
                 className="border border-border dark:border-border-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark rounded-lg p-2 w-full"
               />
+              {fieldErrors.verificationCode && (
+                <p className="mt-1 text-xs text-red-500">{fieldErrors.verificationCode}</p>
+              )}
             </div>
 
             {/* First + Last Name */}
@@ -127,6 +154,9 @@ export default function Register() {
                     onChange={handleInputChange}
                     className="border border-border dark:border-border-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark rounded-lg p-2 w-full"
                   />
+                  {fieldErrors[field] && (
+                    <p className="mt-1 text-xs text-red-500">{fieldErrors[field]}</p>
+                  )}
                 </div>
               ))}
             </div>
@@ -186,6 +216,9 @@ export default function Register() {
                     <option value="Urban and Regional Planning">Urban and Regional Planning</option>
                   </optgroup>
                 </select>
+                {fieldErrors.faculty && (
+                  <p className="mt-1 text-xs text-red-500">{fieldErrors.faculty}</p>
+                )}
               </div>
 
               <div>
@@ -209,6 +242,9 @@ export default function Register() {
                   <option value="4">4th Year</option>
                   <option value="Extension">Extension Year</option>
                 </select>
+                {fieldErrors.classYear && (
+                  <p className="mt-1 text-xs text-red-500">{fieldErrors.classYear}</p>
+                )}
               </div>
             </div>
 
@@ -238,6 +274,9 @@ export default function Register() {
                   {isPasswordVisible ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
+              {fieldErrors.password && (
+                <p className="mt-1 text-xs text-red-500">{fieldErrors.password}</p>
+              )}
             </div>
 
             {/* Repeat Password */}
@@ -266,32 +305,35 @@ export default function Register() {
                   {isPasswordVisible ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
-              {showPasswordMismatch && (
-                <p className="mt-1 text-xs text-red-500">
-                  Passwords do not match.
-                </p>
+              {fieldErrors.repeatPassword && (
+                <p className="mt-1 text-xs text-red-500">{fieldErrors.repeatPassword}</p>
               )}
             </div>
 
             {/* Terms */}
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                name="termsAccepted"
-                checked={formData.termsAccepted}
-                onChange={handleInputChange}
-                className="h-4 w-4 rounded border-border text-primary focus:ring-primary dark:border-border-dark dark:bg-surface-dark"
-              />
-              <label className="ml-2 block text-sm text-text dark:text-text-dark">
-                I agree to the{" "}
-                <button
-                  type="button"
-                  onClick={() => setPrivacyOpen(true)}
-                  className="font-medium text-primary hover:underline"
-                >
-                  Terms of Use and Privacy Policy
-                </button>
-              </label>
+            <div>
+              <div className="flex items-center">
+                <input
+                  type="checkbox"
+                  name="termsAccepted"
+                  checked={formData.termsAccepted}
+                  onChange={handleInputChange}
+                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary dark:border-border-dark dark:bg-surface-dark"
+                />
+                <label className="ml-2 block text-sm text-text dark:text-text-dark">
+                  I agree to the{" "}
+                  <button
+                    type="button"
+                    onClick={() => setPrivacyOpen(true)}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    Terms of Use and Privacy Policy
+                  </button>
+                </label>
+              </div>
+              {fieldErrors.termsAccepted && (
+                <p className="mt-1 text-xs text-red-500">{fieldErrors.termsAccepted}</p>
+              )}
             </div>
 
             <button
@@ -300,18 +342,21 @@ export default function Register() {
             >
               Register
             </button>
+            {registerError && (
+              <p className="text-sm text-red-500">{registerError}</p>
+            )}
           </form>
 
           <div className="flex flex-col items-center justify-center text-center mt-4">
-            <label className="block text-sm text-text dark:text-text-dark">
-              Already have an account?
+            <p className="block text-sm text-text dark:text-text-dark">
+              Already have an account?{" "}
               <a
                 href="/login"
-                className="font-medium text-primary hover:underline ml-1"
+                className="font-medium text-primary hover:underline"
               >
                 Login
               </a>
-            </label>
+            </p>
           </div>
         </div>
       </main>
