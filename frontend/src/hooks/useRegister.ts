@@ -1,6 +1,5 @@
 // hooks/useRegister.tsx
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   registerRequest,
   sendVerificationCodeRequest,
@@ -23,7 +22,6 @@ export type LocalRegisterForm = {
 };
 
 export function useRegister() {
-  const navigate = useNavigate();
   const [formData, setFormData] = useState<LocalRegisterForm>({
     email: "",
     verificationCode: "",
@@ -46,8 +44,11 @@ export function useRegister() {
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [sendSuccess, setSendSuccess] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState<number>(0); // seconds
   const cooldownRef = useRef<number | null>(null);
+  const [registerError, setRegisterError] = useState<string | null>(null);
+  const [registerSuccess, setRegisterSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     // cleanup on unmount
@@ -94,17 +95,16 @@ export function useRegister() {
   // Yeni: backende email gönderip verification code isteği atar
   const handleSendCode = async () => {
     setSendError(null);
+    setSendSuccess(null);
 
     if (!formData.email) {
-      setSendError("Lütfen önce e-posta adresinizi girin.");
-      alert("Lütfen önce e-posta adresinizi girin.");
+      setSendError("Please enter your email address first.");
       return;
     }
 
     const gtuEmailRegex = /^[A-Za-z0-9._%+-]+@gtu\.edu\.tr$/;
     if (!gtuEmailRegex.test(formData.email)) {
-      setSendError("Lütfen @gtu.edu.tr uzantılı geçerli bir e-posta girin.");
-      alert("Lütfen @gtu.edu.tr uzantılı geçerli bir e-posta girin.");
+      setSendError("Please enter a valid @gtu.edu.tr email address.");
       return;
     }
 
@@ -115,16 +115,14 @@ export function useRegister() {
 
       // backend başarılıysa res.message gösterilir, data içinde TTL olabilir
       setCodeSent(true);
-      alert(res.message || "Doğrulama kodu gönderildi.");
+      setSendSuccess("Verification code sent.");
 
       // Eğer backend data.expiresInSeconds verdiyse cooldown'u ona göre başlat, yoksa 60s default
-      const ttl = res.data?.expiresInSeconds ?? 60;
+      const ttl = res.data?.expiresInSeconds ?? 900;
       startCooldown(ttl);
     } catch (err: any) {
       console.error("send-code error:", err);
-      const msg = err?.message || "Doğrulama kodu gönderilirken hata oluştu.";
-      setSendError(msg);
-      alert(msg);
+      setSendError("Failed to send verification code. Please try again.");
     } finally {
       setIsSendingCode(false);
     }
@@ -132,26 +130,28 @@ export function useRegister() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setRegisterError(null);
+    setRegisterSuccess(null);
 
     // Client-side kontroller
     if (!formData.termsAccepted) {
-      alert("Kayıt için kullanım koşullarını kabul etmelisiniz.");
+      setRegisterError("You must accept the terms of use to register.");
       return;
     }
 
     if (formData.password !== formData.repeatPassword) {
-      alert("Şifreler eşleşmiyor!");
+      setRegisterError("Passwords do not match.");
       return;
     }
 
     const gtuEmailRegex = /^[A-Za-z0-9._%+-]+@gtu\.edu\.tr$/;
     if (!gtuEmailRegex.test(formData.email)) {
-      alert("Lütfen @gtu.edu.tr uzantılı geçerli bir e-posta girin.");
+      setRegisterError("Please enter a valid @gtu.edu.tr email address.");
       return;
     }
 
     if (!formData.verificationCode) {
-      alert("Lütfen e-posta ile gönderilen doğrulama kodunu girin.");
+      setRegisterError("Please enter the verification code sent to your email.");
       return;
     }
 
@@ -172,17 +172,16 @@ export function useRegister() {
       const res = await registerRequest(payloadToSend);
 
       // Kayıt başarılı → login sayfasına yönlendir
-      alert(res.message || "Kayıt başarılı!");
-      navigate("/login", { replace: true });
+      setRegisterSuccess("User created successfully.");
     } catch (error: any) {
       // backend validasyon hataları burada yakalanır
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Kayıt sırasında hata oluştu!";
-      alert(msg);
+      setRegisterError("Registration failed. Please try again.");
       console.error("register error:", error);
     }
+  };
+
+  const clearRegisterSuccess = () => {
+    setRegisterSuccess(null);
   };
 
   return {
@@ -198,6 +197,10 @@ export function useRegister() {
     isSendingCode,
     codeSent,
     sendError,
+    sendSuccess,
     cooldown, // seconds remaining
+    registerError,
+    registerSuccess,
+    clearRegisterSuccess,
   };
 }

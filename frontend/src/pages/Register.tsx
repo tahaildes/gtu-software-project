@@ -1,5 +1,6 @@
 // src/pages/Register.tsx
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import FormInput from "../components/FormInput";
 import { useRegister } from "../hooks/useRegister";
 import PrivacyModal from "../components/PrivacyModal";
@@ -17,8 +18,14 @@ export default function Register() {
     isSendingCode,
     codeSent,
     cooldown,
+    sendError,
+    sendSuccess,
+    registerError,
+    registerSuccess,
+    clearRegisterSuccess,
   } = useRegister();
 
+  const navigate = useNavigate();
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const isPasswordVisible = showPassword || showRepeatPassword;
   const togglePasswordVisibility = () => {
@@ -84,6 +91,12 @@ export default function Register() {
                 Use your GTÜ email (example@gtu.edu.tr). We will send a
                 verification code.
               </p>
+              {sendError && (
+                <p className="mt-1 text-xs text-red-500">{sendError}</p>
+              )}
+              {!sendError && sendSuccess && (
+                <p className="mt-1 text-xs text-[#469088]">{sendSuccess}</p>
+              )}
             </div>
 
             {/* Verification Code */}
@@ -299,6 +312,9 @@ export default function Register() {
             >
               Register
             </button>
+            {registerError && (
+              <p className="text-sm text-red-500">{registerError}</p>
+            )}
           </form>
 
           <div className="flex flex-col items-center justify-center text-center mt-4">
@@ -319,6 +335,30 @@ export default function Register() {
         isOpen={privacyOpen}
         onClose={() => setPrivacyOpen(false)}
       />
+
+      {registerSuccess && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={clearRegisterSuccess}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-lg font-bold text-gray-900">
+              User created successfully
+            </h3>
+            <p className="mt-2 text-sm text-gray-600">{registerSuccess}</p>
+            <button
+              type="button"
+              className="mt-5 w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-contrast hover:bg-accent"
+              onClick={() => navigate("/login")}
+            >
+              Log in
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
