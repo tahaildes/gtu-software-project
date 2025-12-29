@@ -426,7 +426,7 @@ export default function Sidebar({
       <div>
         <div className="flex items-center justify-between px-4 pb-4">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Popular Categories
+            Categories
           </h2>
         </div>
 
