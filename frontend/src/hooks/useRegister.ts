@@ -1,10 +1,6 @@
 // hooks/useRegister.tsx
-import { useState, useEffect, useRef } from "react";
-import {
-  registerRequest,
-  sendVerificationCodeRequest,
-  type RegisterPayloadToSend,
-} from "../api/auth";
+import {useEffect, useRef, useState} from "react";
+import {type RegisterPayloadToSend, registerRequest, sendVerificationCodeRequest,} from "../api/auth";
 
 export type LocalRegisterForm = {
   email: string;
@@ -169,7 +165,7 @@ export function useRegister() {
     };
 
     try {
-      const res = await registerRequest(payloadToSend);
+        await registerRequest(payloadToSend);
 
       // Kayıt başarılı → login sayfasına yönlendir
       setRegisterSuccess("User created successfully.");
