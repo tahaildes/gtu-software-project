@@ -1,5 +1,6 @@
 // src/pages/Register.tsx
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import FormInput from "../components/FormInput";
 import { useRegister } from "../hooks/useRegister";
 import PrivacyModal from "../components/PrivacyModal";
@@ -234,7 +235,7 @@ export default function Register() {
                   onClick={togglePasswordVisibility}
                   className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
                 >
-                  {isPasswordVisible ? "👁️" : "👁️‍🗨️"}
+                  {isPasswordVisible ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
             </div>
@@ -262,7 +263,7 @@ export default function Register() {
                   onClick={togglePasswordVisibility}
                   className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
                 >
-                  {isPasswordVisible ? "👁️" : "👁️‍🗨️"}
+                  {isPasswordVisible ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
               {showPasswordMismatch && (
