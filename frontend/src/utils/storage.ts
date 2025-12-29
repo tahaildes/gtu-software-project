@@ -10,10 +10,12 @@ export const storage = {
 
   setTokenLocal: (token: string): void => {
     localStorage.setItem(TOKEN_KEY, token);
+    sessionStorage.removeItem(TOKEN_KEY);
   },
 
   setTokenSession: (token: string): void => {
     sessionStorage.setItem(TOKEN_KEY, token);
+    localStorage.removeItem(TOKEN_KEY);
   },
 
   // -------------- USER ----------------
@@ -39,10 +41,12 @@ export const storage = {
 
   setUserLocal: (user: User): void => {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
+    sessionStorage.removeItem(USER_KEY);
   },
 
   setUserSession: (user: User): void => {
     sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+    localStorage.removeItem(USER_KEY);
   },
 
   // -------------- CLEAR ----------------

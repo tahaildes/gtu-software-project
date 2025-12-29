@@ -283,7 +283,7 @@ export default function CampusExchange() {
 
       {/* Scrollable Main Content */}
       <main className="flex-1 overflow-hidden">
-        <div className="h-full grid grid-cols-12 gap-8 p-8 overflow-hidden">
+        <div className="h-full grid grid-cols-12 gap-8 p-4 overflow-hidden">
           {/* Scrollable Sidebar */}
           <div className="col-span-3 h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             <SidebarContainer
@@ -396,7 +396,7 @@ export default function CampusExchange() {
       </main>
 
       {/* Fixed Footer */}
-      <footer className="border-t border-[#e0e1c6] dark:border-gray-700 py-6 px-10 bg-white dark:bg-gray-900">
+      <footer className="border-t border-[#e0e1c6] dark:border-gray-700 py-3 px-10 bg-white dark:bg-gray-900">
         <div className="grid grid-cols-3 gap-8 items-center">
           <div className="text-center">
             <p className="text-2xl font-bold text-gray-900 dark:text-white">

@@ -89,4 +89,12 @@ public class UserService {
         return userRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("User not found."));
     }
+
+    public User findByEmailInternal(String email) {
+        if (email == null || email.isBlank()) {
+            throw new BusinessException("Email is required.");
+        }
+        return userRepository.findByEmailIgnoreCase(email.trim())
+                .orElseThrow(() -> new BusinessException("User not found."));
+    }
 }

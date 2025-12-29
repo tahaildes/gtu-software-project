@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.campuslink.backend.exception.BusinessException;
 import com.campuslink.backend.product.dto.request.ProductCreateRequestDTO;
+import com.campuslink.backend.product.dto.request.ProductMarkSoldRequestDTO;
 import com.campuslink.backend.product.dto.request.ProductUpdateRequestDTO;
 import com.campuslink.backend.product.entity.ProductView;
 import com.campuslink.backend.product.enums.ProductCondition;
@@ -143,8 +144,13 @@ public class ProductController {
     // ------------------------------------------------------------------------------
     @Operation(summary = "Mark product as sold", description = "Marks a product as sold and sets soldAt timestamp")
     @PutMapping("/{id}/mark-sold")
-    public RestResponse<Void> markAsSold(@PathVariable Long id) {
-        return productService.markAsSold(id);
+    public RestResponse<Void> markAsSold(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductMarkSoldRequestDTO dto,
+            Authentication authentication
+    ) {
+        User user = (User) authentication.getPrincipal();
+        return productService.markAsSold(id, user, dto.buyerEmail());
     }
 
     // DELETE

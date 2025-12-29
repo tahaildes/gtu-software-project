@@ -56,12 +56,45 @@ public class ProductService {
         return productDeleteService.deleteProduct(product, currentUser);
     }
 
-    public RestResponse<Void> markAsSold(Long productId) {
+    public RestResponse<Void> markAsSold(Long productId, User currentUser, String buyerEmail) {
+        if (currentUser == null) {
+            throw new BusinessException("Authentication required.");
+        }
+
         Product product = findByIdInternal(productId);
 
+        if (product.getUser() == null || !product.getUser().getId().equals(currentUser.getId())) {
+            throw new BusinessException("Only the product owner can mark it as sold.",
+                    org.springframework.http.HttpStatus.FORBIDDEN);
+        }
+
+        if (Boolean.TRUE.equals(product.getIsSold())) {
+            throw new BusinessException("Product is already sold.",
+                    org.springframework.http.HttpStatus.BAD_REQUEST);
+        }
+
+        if (Boolean.TRUE.equals(product.getIsFree()) || Boolean.TRUE.equals(product.getIsNegotiable())) {
+            throw new BusinessException("Only for-sale products can be marked as sold.",
+                    org.springframework.http.HttpStatus.BAD_REQUEST);
+        }
+
+        User buyer;
+        try {
+            buyer = userService.findByEmailInternal(buyerEmail);
+        } catch (BusinessException e) {
+            throw new BusinessException("No user found with email: " + buyerEmail,
+                    org.springframework.http.HttpStatus.NOT_FOUND);
+        }
+
+        if (buyer.getId().equals(currentUser.getId())) {
+            throw new BusinessException("Buyer cannot be the seller.",
+                    org.springframework.http.HttpStatus.BAD_REQUEST);
+        }
+
+        product.setBuyer(buyer);
         product.setIsSold(true);
         product.setSoldAt(java.time.LocalDateTime.now());
-        product.setStatus(com.campuslink.backend.product.enums.ProductStatus.PASSIVE);
+        product.setStatus(com.campuslink.backend.product.enums.ProductStatus.SOLD);
 
         productRepository.save(product);
 
