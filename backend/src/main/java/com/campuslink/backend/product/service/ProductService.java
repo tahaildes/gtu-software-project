@@ -78,7 +78,14 @@ public class ProductService {
                     org.springframework.http.HttpStatus.BAD_REQUEST);
         }
 
-        User buyer = userService.findByEmailInternal(buyerEmail);
+        User buyer;
+        try {
+            buyer = userService.findByEmailInternal(buyerEmail);
+        } catch (BusinessException e) {
+            throw new BusinessException("No user found with email: " + buyerEmail,
+                    org.springframework.http.HttpStatus.NOT_FOUND);
+        }
+
         if (buyer.getId().equals(currentUser.getId())) {
             throw new BusinessException("Buyer cannot be the seller.",
                     org.springframework.http.HttpStatus.BAD_REQUEST);

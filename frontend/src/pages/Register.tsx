@@ -1,5 +1,6 @@
 // src/pages/Register.tsx
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import FormInput from "../components/FormInput";
 import { useRegister } from "../hooks/useRegister";
@@ -27,6 +28,7 @@ export default function Register() {
 
   const navigate = useNavigate();
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [repeatTouched, setRepeatTouched] = useState(false);
   const isPasswordVisible = showPassword || showRepeatPassword;
   const togglePasswordVisibility = () => {
     const nextValue = !isPasswordVisible;
@@ -34,6 +36,7 @@ export default function Register() {
     setShowRepeatPassword(nextValue);
   };
   const showPasswordMismatch =
+    repeatTouched &&
     formData.repeatPassword.length > 0 &&
     formData.password !== formData.repeatPassword;
 
@@ -247,7 +250,7 @@ export default function Register() {
                   onClick={togglePasswordVisibility}
                   className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
                 >
-                  {isPasswordVisible ? "👁️" : "👁️‍🗨️"}
+                  {isPasswordVisible ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
             </div>
@@ -268,6 +271,7 @@ export default function Register() {
                   placeholder="Repeat Password"
                   value={formData.repeatPassword}
                   onChange={handleInputChange}
+                  onBlur={() => setRepeatTouched(true)}
                   className="border border-border dark:border-border-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark pr-10 rounded-lg p-2 w-full"
                 />
                 <button
@@ -275,7 +279,7 @@ export default function Register() {
                   onClick={togglePasswordVisibility}
                   className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted dark:text-muted-dark hover:text-text dark:hover:text-text-dark"
                 >
-                  {isPasswordVisible ? "👁️" : "👁️‍🗨️"}
+                  {isPasswordVisible ? <Eye size={20} /> : <EyeOff size={20} />}
                 </button>
               </div>
               {showPasswordMismatch && (
