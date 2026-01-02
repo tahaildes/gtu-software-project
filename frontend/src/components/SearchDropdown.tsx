@@ -67,13 +67,13 @@ export default function SearchDropdown() {
           )}
         </div>
 
-        {/* Category dropdown */}
-        <div className="relative" ref={dropdownRef}>
+        {/* Category dropdown - Hidden on mobile */}
+        <div className="relative hidden md:block" ref={dropdownRef}>
           <button
             className="flex items-center gap-2 px-4 h-[42px] bg-gradient-to-r from-[#558f9e] to-[#469088] dark:from-[#558f9e]/80 dark:to-[#469088]/80 hover:from-[#469088] hover:to-[#3a7f7a] text-white rounded-full text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
             onClick={() => setOpen(!open)}
           >
-            <span className="hidden sm:inline text-sm">
+            <span className="text-sm">
               {category?.name || "Categories"}
             </span>
             <ChevronDown
@@ -103,8 +103,8 @@ export default function SearchDropdown() {
                     setOpen(false);
                   }}
                   className={`px-4 py-3 cursor-pointer hover:bg-[#558f9e]/10 dark:hover:bg-[#558f9e]/20 transition-colors duration-150 text-gray-900 dark:text-white border-t border-gray-100 dark:border-gray-700 ${category?.id === c.id
-                      ? "bg-[#558f9e]/5 dark:bg-[#558f9e]/10 font-medium"
-                      : ""
+                    ? "bg-[#558f9e]/5 dark:bg-[#558f9e]/10 font-medium"
+                    : ""
                     }`}
                 >
                   {c.name}
@@ -114,9 +114,9 @@ export default function SearchDropdown() {
           )}
         </div>
 
-        {/* Search button */}
+        {/* Search button - Hidden on mobile */}
         <button
-          className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#558f9e] to-[#469088] hover:from-[#469088] hover:to-[#3a7f7a] text-white font-medium text-sm transition-all duration-200 shadow-md hover:shadow-lg hover:scale-105 active:scale-95 whitespace-nowrap"
+          className="hidden md:block px-6 py-2.5 rounded-full bg-gradient-to-r from-[#558f9e] to-[#469088] hover:from-[#469088] hover:to-[#3a7f7a] text-white font-medium text-sm transition-all duration-200 shadow-md hover:shadow-lg hover:scale-105 active:scale-95 whitespace-nowrap"
           onClick={handleSearch}
         >
           Search

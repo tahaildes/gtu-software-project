@@ -55,7 +55,7 @@ export default function DonationsScroller({
       if (typeof v.path === "string") return v.path;
       try {
         if (typeof v.toString === "function") return String(v.toString());
-      } catch {}
+      } catch { }
     }
     return null;
   };
@@ -144,7 +144,7 @@ export default function DonationsScroller({
       {error && <p className="text-sm text-red-500 mb-2">{error}</p>}
       {loading && <p className="text-sm text-gray-500 mb-2">Loading...</p>}
 
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
         {items.map((it) => (
           <div
             key={it.id}
