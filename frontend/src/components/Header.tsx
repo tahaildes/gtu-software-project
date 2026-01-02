@@ -16,9 +16,11 @@ import SearchDropdown from "./SearchDropdown";
 
 interface HeaderProps {
   searchDisabled?: boolean;
+  onMenuClick?: () => void;
+  showMenuButton?: boolean;
 }
 
-export default function Header({ searchDisabled = false }: HeaderProps) {
+export default function Header({ searchDisabled = false, onMenuClick, showMenuButton = false }: HeaderProps) {
   const navigate = useNavigate();
   const {
     user: ctxUser,
@@ -46,7 +48,8 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{
     top: number;
-    left: number;
+    left?: number;
+    right?: number;
     minWidth?: number;
   } | null>(null);
 
@@ -78,8 +81,10 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
     const rect = btn.getBoundingClientRect();
     const gap = 8;
     const top = rect.bottom + gap;
-    const left = Math.max(8, rect.left);
-    setPos({ top, left, minWidth: Math.max(rect.width, 160) });
+    // Align to right edge on mobile, left edge on desktop
+    const right = window.innerWidth - rect.right;
+    const left = window.innerWidth < 768 ? undefined : Math.max(8, rect.left);
+    setPos({ top, left, right: window.innerWidth < 768 ? Math.max(8, right) : undefined, minWidth: Math.max(rect.width, 160) });
   };
 
   useEffect(() => {
@@ -95,17 +100,48 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
   };
 
   return (
-    <header className="flex items-center justify-between whitespace-nowrap border-b border-[#e0e1c6] dark:border-gray-700 px-10 py-3 bg-white dark:bg-gray-900">
+    <header className="flex items-center justify-between whitespace-nowrap border-b border-[#e0e1c6] dark:border-gray-700 px-4 md:px-10 py-3 bg-white dark:bg-gray-900">
       {/* LOGO */}
-      <div className="flex items-center gap-8">
-        <div className="flex items-center gap-3 text-gray-900 dark:text-white">
+      <div className="flex items-center gap-3 md:gap-8">
+        {/* Hamburger Menu - Only on mobile */}
+        {showMenuButton && (
+          <button
+            onClick={onMenuClick}
+            className="md:hidden p-2 -ml-2 text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+            aria-label="Open menu"
+          >
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </button>
+        )}
+
+        <div
+          className="flex items-center gap-3 text-gray-900 dark:text-white cursor-pointer"
+          onClick={() => navigate("/")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              navigate("/");
+            }
+          }}
+        >
           <div className="size-6 text-teal-700">
             <LucideLink size={24} strokeWidth={1.5} />
           </div>
-          <h2
-            className="text-xl font-bold cursor-pointer"
-            onClick={() => navigate("/")}
-          >
+          <h2 className={`text-lg md:text-xl font-bold ${searchDisabled ? '' : 'hidden md:block'}`}>
             CampusLink
           </h2>
         </div>
@@ -113,7 +149,7 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
 
       {/* SEARCH + CATEGORY */}
       {!searchDisabled && (
-        <div className="flex-1 max-w-2xl px-8">
+        <div className="flex-1 max-w-2xl px-2 md:px-8">
           <SearchDropdown />
         </div>
       )}
@@ -125,7 +161,6 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
             <button
               ref={buttonRef}
               onClick={() => setOpen((prev) => !prev)}
-              onMouseEnter={() => setOpen(true)}
               aria-haspopup="menu"
               aria-expanded={open}
               className="flex items-center gap-3 rounded-full px-2 py-1.5 hover:bg-gradient-to-r hover:from-[#558f9e]/10 hover:to-[#469088]/10 dark:hover:from-[#558f9e]/20 dark:hover:to-[#469088]/20 transition-all duration-200 border border-transparent hover:border-[#558f9e]/30"
@@ -155,6 +190,7 @@ export default function Header({ searchDisabled = false }: HeaderProps) {
                   style={{
                     top: pos.top,
                     left: pos.left,
+                    right: pos.right,
                     minWidth: pos.minWidth,
                     position: "fixed",
                   }}

@@ -452,7 +452,7 @@ export default function ProductsCatalog({
       {!loading && !error && items.length > 0 && (
         <div
           className={
-            view === "grid" ? "grid grid-cols-3 gap-6" : "flex flex-col gap-4"
+            view === "grid" ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6" : "flex flex-col gap-4"
           }
         >
           {items.map((p) =>

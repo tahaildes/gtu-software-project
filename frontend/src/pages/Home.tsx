@@ -21,6 +21,9 @@ export default function CampusExchange() {
   const navigate = useNavigate();
   const { query, category, isSearching, clearSearch } = useSearch();
 
+  // Mobile sidebar state
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     () => {
       try {
@@ -279,13 +282,16 @@ export default function CampusExchange() {
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-[#f9f9f9] dark:bg-[#101922] font-sans text-gray-800 dark:text-gray-200">
       {/* Fixed Header */}
-      <Header />
+      <Header
+        showMenuButton={true}
+        onMenuClick={() => setIsMobileSidebarOpen(true)}
+      />
 
       {/* Scrollable Main Content */}
       <main className="flex-1 overflow-hidden">
-        <div className="h-full grid grid-cols-12 gap-8 p-4 overflow-hidden">
-          {/* Scrollable Sidebar */}
-          <div className="col-span-3 h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+        <div className="h-full md:grid md:grid-cols-12 md:gap-8 p-4 overflow-hidden">
+          {/* Desktop Sidebar - Hidden on mobile */}
+          <div className="hidden md:block md:col-span-3 h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             <SidebarContainer
               selectedCategory={selectedCategory}
               selectedSubcategory={selectedSubcategory}
@@ -296,8 +302,55 @@ export default function CampusExchange() {
             />
           </div>
 
+          {/* Mobile Sidebar Overlay */}
+          {isMobileSidebarOpen && (
+            <>
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 bg-black/50 z-40 md:hidden"
+                onClick={() => setIsMobileSidebarOpen(false)}
+              />
+
+              {/* Sidebar */}
+              <div className="fixed inset-0 z-50 md:hidden bg-white dark:bg-[#101922] overflow-y-auto">
+                {/* Close button */}
+                <div className="sticky top-0 bg-white dark:bg-[#101922] border-b border-[#e0e1c6] dark:border-gray-700 p-4 flex items-center justify-between z-10">
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white">Categories & Filters</h2>
+                  <button
+                    onClick={() => setIsMobileSidebarOpen(false)}
+                    className="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                    aria-label="Close menu"
+                  >
+                    <X size={24} />
+                  </button>
+                </div>
+
+                {/* Sidebar Content */}
+                <div className="p-4">
+                  <SidebarContainer
+                    selectedCategory={selectedCategory}
+                    selectedSubcategory={selectedSubcategory}
+                    selectedFilterLabel={selectedFilterLabel}
+                    onSelectCategory={(catId, catLabel) => {
+                      handleSelectCategory(catId, catLabel);
+                      setIsMobileSidebarOpen(false);
+                    }}
+                    onSelectSubcategory={(subCatId, subCatLabel) => {
+                      handleSelectSubcategory(subCatId, subCatLabel);
+                      setIsMobileSidebarOpen(false);
+                    }}
+                    onQuickFilter={(filters: Record<string, any> | null, label?: string) => {
+                      handleQuickFilter(filters, label);
+                      setIsMobileSidebarOpen(false);
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
           {/* Scrollable Content Area */}
-          <div className="col-span-9 h-full overflow-y-auto space-y-6">
+          <div className="col-span-12 md:col-span-9 h-full overflow-y-auto space-y-6">
             {!showBigCatalog ? (
               <>
                 <div
@@ -396,31 +449,32 @@ export default function CampusExchange() {
       </main>
 
       {/* Fixed Footer */}
-      <footer className="border-t border-[#e0e1c6] dark:border-gray-700 py-3 px-10 bg-white dark:bg-gray-900">
-        <div className="grid grid-cols-3 gap-8 items-center">
+      <footer className="border-t border-[#e0e1c6] dark:border-gray-700 py-2 md:py-3 px-2 md:px-10 bg-white dark:bg-gray-900">
+        <div className="grid grid-cols-3 gap-2 md:gap-8 items-center">
           <div className="text-center">
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">
+            <p className="text-base md:text-2xl font-bold text-gray-900 dark:text-white">
               {stats.totalProducts.toLocaleString()}
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Total Active Listings
+            <p className="text-[10px] md:text-sm text-gray-500 dark:text-gray-400">
+              Active Listings
             </p>
           </div>
           <div className="text-center">
             <button
               onClick={() => setShowContactModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
+              className="inline-flex items-center gap-1 md:gap-2 px-2 md:px-4 py-1.5 md:py-2 text-gray-600 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition-colors text-xs md:text-sm"
             >
-              <Users size={16} />
-              Contact Us
+              <Users size={14} className="md:w-4 md:h-4" />
+              <span className="hidden sm:inline">Contact Us</span>
+              <span className="sm:hidden">Contact</span>
             </button>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">
+            <p className="text-base md:text-2xl font-bold text-gray-900 dark:text-white">
               {stats.totalUsers.toLocaleString()}
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Total Registered Users
+            <p className="text-[10px] md:text-sm text-gray-500 dark:text-gray-400">
+              Total Users
             </p>
           </div>
         </div>
