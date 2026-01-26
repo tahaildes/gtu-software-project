@@ -22,6 +22,7 @@ import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminProductsPage from "./pages/AdminProductsPage";
 import AdminComplaintsPage from "./pages/AdminComplaintsPage";
 import ReportProblemPage from "./pages/ReportProblemPage";
+import TreeDemoPage from "./pages/TreeDemoPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
 
@@ -68,6 +69,9 @@ const App: React.FC = () => {
           />
 
           <Route path="/report" element={<ReportProblemPage />} />
+
+          {/* Tree Demo - Public access */}
+          <Route path="/tree-demo" element={<TreeDemoPage />} />
 
           {/* Public profile view for other users */}
           <Route path="/user/:userId" element={<ProfileView />} />

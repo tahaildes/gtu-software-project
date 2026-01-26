@@ -1,0 +1,173 @@
+/* TreeDemo Page Styles */
+.tree-demo-page {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+.tree-demo-header {
+  height: 60px;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.tree-demo-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+.tree-demo-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.flow-canvas {
+  flex: 1;
+  position: relative;
+}
+
+/* Custom Node Styles */
+.custom-node {
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-node:hover {
+  transform: scale(1.02);
+}
+
+.custom-node.selected {
+  border-color: #2563eb !important;
+}
+
+.add-button:hover {
+  transform: scale(1.1) !important;
+}
+
+/* Editor Panel Styles */
+.flow-editor-panel {
+  width: 350px;
+  background: white;
+  border-left: 1px solid #e2e8f0;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.05);
+}
+
+.editor-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.save-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.save-button:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.save-button:active {
+  transform: translateY(0);
+}
+
+/* React Flow Overrides */
+.react-flow__node.selected .custom-node {
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);
+}
+
+.react-flow__edge.selected path {
+  stroke: #2563eb;
+  stroke-width: 3px;
+}
+
+.react-flow__controls {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.react-flow__controls button {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.react-flow__controls button:hover {
+  background: #f1f5f9;
+}
+
+/* Scrollbar Styles */
+.flow-editor-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.flow-editor-panel::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.flow-editor-panel::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.flow-editor-panel::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
